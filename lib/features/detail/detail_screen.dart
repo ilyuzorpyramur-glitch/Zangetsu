@@ -389,8 +389,13 @@ SearchScreen detailTitleSearchScreen({
 );
 
 class DetailScreen extends StatelessWidget {
-  const DetailScreen({super.key, required this.item, this.prefer});
+  const DetailScreen({super.key, required this.item, this.prefer, this.autoPlay = false});
   final MediaItem item;
+
+  /// Start playback as soon as the episode list is resolved. Used by the
+  /// schedule's "Смотреть" — the episode has already aired, so the viewer
+  /// wants the video, not another page to tap through.
+  final bool autoPlay;
 
   /// Read this title from a specific metadata catalogue. Set when it was
   /// opened from a tracker that has one, so an AniList library entry shows
@@ -398,10 +403,14 @@ class DetailScreen extends StatelessWidget {
   final PreferredProvider? prefer;
 
   /// Opens with a Cue spring while the lightweight tapped-title preview shows.
-  static Route<void> route(MediaItem item, {PreferredProvider? prefer}) =>
-      _CueDetailRoute(
-        pageBuilder: (_, _, _) => DetailScreen(item: item, prefer: prefer),
-      );
+  static Route<void> route(
+    MediaItem item, {
+    PreferredProvider? prefer,
+    bool autoPlay = false,
+  }) => _CueDetailRoute(
+    pageBuilder: (_, _, _) =>
+        DetailScreen(item: item, prefer: prefer, autoPlay: autoPlay),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -418,7 +427,7 @@ class DetailScreen extends StatelessWidget {
         // label agree instead of one naming AniList over MAL's data.
         prefer: prefer ?? _preferFromName(item.savedFrom),
       )..load(),
-      child: _DetailView(item: item, prefer: prefer),
+      child: _DetailView(item: item, prefer: prefer, autoPlay: autoPlay),
     );
   }
 }
@@ -460,8 +469,11 @@ class _CueDetailRoute extends PageRouteBuilder<void>
 // ─────────────────────────────────────────────────────────────────────────────
 
 class _DetailView extends StatefulWidget {
-  const _DetailView({required this.item, this.prefer});
+  const _DetailView({required this.item, this.prefer, this.autoPlay = false});
   final MediaItem item;
+
+  /// Play as soon as the episode list lands (schedule's "Смотреть").
+  final bool autoPlay;
 
   /// The catalogue this title was opened from, so the name matches the data.
   final PreferredProvider? prefer;
@@ -475,6 +487,7 @@ class _DetailViewState extends State<_DetailView>
   static const double _expandedHeight = 320;
   bool _showAppBarTitle = false;
   bool _hasEntered = false;
+  bool _autoPlayed = false;
   Animation<double>? _routeAnimation;
 
   // The episode url we've already kicked a background source-prefetch for, so we
@@ -2418,6 +2431,15 @@ class _DetailViewState extends State<_DetailView>
     // remained on the detail page. Reading providers do not resolve video.
     if (!isReading && eps.isNotEmpty) {
       _maybePrefetch(eps[resumeIdx].url, item.sourceId);
+    }
+    // Opened from the schedule's "Смотреть" on an aired episode: the viewer
+    // asked for the video, so start it once — after this frame, never during
+    // build. A title with no matched source keeps the ordinary page.
+    if (widget.autoPlay && !_autoPlayed && !isReading && eps.isNotEmpty) {
+      _autoPlayed = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _openPlayer(eps, resumeIdx, detail, category);
+      });
     }
     final hasAnyMark = eps.any(
       (e) => store.get(item.sourceId, item.url, e.id) != null,

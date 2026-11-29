@@ -70,6 +70,7 @@ void openCanonical(
   required String? id,
   required String title,
   String? coverUrl,
+  bool autoPlay = false,
 }) {
   if (id == null || id.isEmpty) {
     openTitle(context, title);
@@ -94,6 +95,7 @@ void openCanonical(
         sourceId: ZmodeIds.sourceId,
         cover: coverUrl,
       ),
+      autoPlay: autoPlay,
     ),
   );
 }
@@ -813,16 +815,7 @@ class _ScheduleBodyState extends State<ScheduleBody>
         );
         lastSlot = slot;
       }
-      rows.add(
-        _TimelineRow(
-          entry: e,
-          status: _airStatus(l10n, e.airsAtLocal, now),
-          timeParts: _timeParts(e.airsAtLocal, locale),
-          episodeLabel: l10n.episodeLabel(e.episode),
-          last:
-              i == list.length - 1 ||
-              _slotLabel(l10n, list[i + 1].airsAtLocal.hour) != slot,
-          onTap: () => openCanonical(
+      void open({bool play = false}) => openCanonical(
             context,
             kind: ZKind.anime,
             // The catalogue's detail route is keyed by AniList id; a MAL id
@@ -832,7 +825,24 @@ class _ScheduleBodyState extends State<ScheduleBody>
                 : (e.malId == null ? null : 'mal:${e.malId}'),
             title: e.title,
             coverUrl: e.coverUrl,
-          ),
+            autoPlay: play,
+          );
+      // The server sends the clock string already ("01:00", Moscow) — the app
+      // does not format times any more, which is what printed "1:00 AM".
+      final localParts = _timeParts(e.airsAtLocal, locale);
+      rows.add(
+        _TimelineRow(
+          entry: e,
+          status: _airStatus(l10n, e.airsAtLocal, now),
+          timeParts: e.timeLabel != null
+              ? (hm: e.timeLabel!, ap: '')
+              : localParts,
+          episodeLabel: l10n.episodeLabel(e.episode),
+          last:
+              i == list.length - 1 ||
+              _slotLabel(l10n, list[i + 1].airsAtLocal.hour) != slot,
+          onTap: open,
+          onWatch: () => open(play: true),
         ),
       );
     }
@@ -890,6 +900,7 @@ class _TimelineRow extends StatelessWidget {
     required this.episodeLabel,
     required this.last,
     required this.onTap,
+    required this.onWatch,
   });
   final AiringEntry entry;
   final ({String text, bool live}) status;
@@ -897,6 +908,7 @@ class _TimelineRow extends StatelessWidget {
   final String episodeLabel;
   final bool last;
   final VoidCallback onTap;
+  final VoidCallback onWatch;
 
   @override
   Widget build(BuildContext context) {
@@ -921,14 +933,15 @@ class _TimelineRow extends StatelessWidget {
                       color: AppColors.textSecondary,
                     ),
                   ),
-                  Text(
-                    t.ap,
-                    style: AppText.caption.copyWith(
-                      fontSize: 8,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.textTertiary,
+                  if (t.ap.isNotEmpty)
+                    Text(
+                      t.ap,
+                      style: AppText.caption.copyWith(
+                        fontSize: 8,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.textTertiary,
+                      ),
                     ),
-                  ),
                   if (!last)
                     Expanded(
                       child: Container(
@@ -974,7 +987,9 @@ class _TimelineRow extends StatelessWidget {
                             ),
                             const SizedBox(height: 2),
                             Text(
-                              episodeLabel,
+                              entry.channel == null
+                                  ? episodeLabel
+                                  : '$episodeLabel · ${entry.channel}',
                               style: AppText.caption.copyWith(
                                 fontSize: 10.5,
                                 fontWeight: FontWeight.w700,
@@ -985,17 +1000,60 @@ class _TimelineRow extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(width: 8),
-                      Text(
-                        status.text,
-                        style: AppText.caption.copyWith(
-                          fontSize: 10,
-                          fontWeight: FontWeight.w800,
-                          color: live ? _live : AppColors.accent,
+                      // Aired: the point of the row is to watch it now, so the
+                      // status text becomes the action. Still to come: the
+                      // countdown stays text, because there is nothing to play.
+                      if (entry.aired ?? (status.text == context.l10n.scheduleAired))
+                        _WatchChip(onTap: onWatch)
+                      else
+                        Text(
+                          status.text,
+                          style: AppText.caption.copyWith(
+                            fontSize: 10,
+                            fontWeight: FontWeight.w800,
+                            color: live ? _live : AppColors.accent,
+                          ),
                         ),
-                      ),
                     ],
                   ),
                 ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// "Смотреть" — pressed on an already-aired episode: opens the title with the
+/// player starting as soon as the episode list is resolved.
+class _WatchChip extends StatelessWidget {
+  const _WatchChip({required this.onTap});
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(20),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        decoration: BoxDecoration(
+          color: AppColors.accent.withValues(alpha: 0.14),
+          borderRadius: BorderRadius.circular(20),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.play_arrow_rounded, size: 15, color: AppColors.accent),
+            const SizedBox(width: 3),
+            Text(
+              'Смотреть',
+              style: AppText.caption.copyWith(
+                fontSize: 10,
+                fontWeight: FontWeight.w800,
+                color: AppColors.accent,
               ),
             ),
           ],

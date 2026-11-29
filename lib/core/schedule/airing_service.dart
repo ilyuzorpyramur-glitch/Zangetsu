@@ -187,6 +187,9 @@ query ($start: Int, $end: Int, $page: Int) {
           format: (j['format'] as String?) ?? '',
           bannerUrl: j['banner'] as String?,
           synopsis: j['synopsis'] as String?,
+          timeLabel: j['time_label'] as String?,
+          channel: j['channel'] as String?,
+          aired: j['aired'] as bool?,
         ));
       }
       return out;

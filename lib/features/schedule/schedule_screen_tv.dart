@@ -221,7 +221,10 @@ class _AiringRail extends StatelessWidget {
         return _PosterTile(
           title: e.title,
           imageUrl: e.coverUrl,
-          subtitle: l10n.epWithTime('${e.episode}', _fmtTime(e.airsAtLocal, locale)),
+          subtitle: l10n.epWithTime(
+            '${e.episode}',
+            e.timeLabel ?? _fmtTime(e.airsAtLocal, locale),
+          ),
           pill: _airPill(l10n, e.airsAtLocal, now),
           onTap: () => openTitle(context, e.title),
         );

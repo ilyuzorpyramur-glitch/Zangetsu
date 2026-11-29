@@ -13,6 +13,9 @@ class AiringEntry extends Equatable {
     this.altTitle,
     this.bannerUrl,
     this.synopsis,
+    this.timeLabel,
+    this.channel,
+    this.aired,
   });
 
   final int? malId;
@@ -40,10 +43,24 @@ class AiringEntry extends Equatable {
   /// Plain-text synopsis (AniList `description`), or null.
   final String? synopsis;
 
+  /// "01:00" exactly as the catalogue server prints it (Moscow time).
+  ///
+  /// The app used to format this itself and a Russian UI showed "1:00 AM":
+  /// the server builds every display string now, so nothing here depends on
+  /// the device locale or on the intl clock patterns.
+  final String? timeLabel;
+
+  /// Japanese TV channel the episode airs on ("TV Tokyo"), when the
+  /// catalogue knows it — AniList lists the broadcaster among the studios.
+  final String? channel;
+
+  /// Whether the episode has already aired (server clock).
+  final bool? aired;
+
   @override
   List<Object?> get props =>
       [malId, anilistId, title, altTitle, coverUrl, episode, airsAtLocal,
-       format, bannerUrl, synopsis];
+       format, bannerUrl, synopsis, timeLabel, channel, aired];
 }
 
 /// One upcoming movie/TV title (from TMDB upcoming / on_the_air).
