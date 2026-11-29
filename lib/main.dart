@@ -27,7 +27,6 @@ import 'core/discord/discord_rpc.dart';
 import 'core/environment.dart';
 import 'core/supabase/auth_route.dart';
 import 'features/auth/auth_connection_screen.dart';
-import 'features/onboarding/intro_video.dart';
 import 'core/stremio/stremio_sync.dart';
 import 'core/logging/app_logger.dart';
 import 'core/logging/crash_reports.dart';
@@ -915,17 +914,6 @@ class _WatchAppState extends State<WatchApp> with WidgetsBindingObserver {
   void _pushShellRouteIfNeeded() {
     if (isAppleTv) return;
     if (_shellRoutePushed || !_bootReady || _bootFailed || !_depsReady) return;
-    // The intro clip plays once on the splash, and boot usually finishes first.
-    // Hold the shell until it ends (or errors/timeout), then resume — the gate
-    // releases immediately for every other splash style.
-    if (!SplashIntroGate.finished) {
-      unawaited(
-        SplashIntroGate.done.then((_) {
-          if (mounted) _pushShellRouteIfNeeded();
-        }),
-      );
-      return;
-    }
     final nav = rootNavigatorKey.currentState;
     if (nav == null) return;
     nav.pushReplacement(

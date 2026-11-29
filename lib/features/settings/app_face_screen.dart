@@ -314,18 +314,6 @@ class _SplashCardState extends State<_SplashCard>
                 animation: _c,
                 builder: (context, _) => widget.option.id == 'bankai'
                     ? Center(child: BankaiSplash(progress: _t, size: 72))
-                    : widget.option.id == SplashStyle.introId
-                    ? Center(
-                        child: Opacity(
-                          opacity: _t.clamp(0.0, 1.0),
-                          child: Image.asset(
-                            'assets/icon/app_icon.png',
-                            width: 64,
-                            height: 64,
-                            fit: BoxFit.contain,
-                          ),
-                        ),
-                      )
                     : Center(
                         child: Opacity(
                           opacity: _t.clamp(0.0, 1.0),

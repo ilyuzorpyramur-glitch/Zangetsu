@@ -138,7 +138,8 @@ class _FeaturedHeroState extends State<FeaturedHero> {
   }
 
   /// Tall phone artwork uses TMDB's portrait poster when available.
-  String? _art(MediaItem item) => mobileHeroArt(item.cover, _bannerFor(item));
+  String? _art(MediaItem item) =>
+      mobileHeroArt(item.cover, _bannerFor(item), sourceId: item.sourceId);
 
   String? _bannerFor(MediaItem item) => tmdbBannerFor(item, _tmdbBanners);
 

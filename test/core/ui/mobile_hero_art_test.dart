@@ -57,6 +57,19 @@ void main() {
     );
   });
 
+
+  test('Hataru catalogue heroes wear the poster, not the trailer still', () {
+    const poster =
+        'https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx1-abc.jpg';
+    const still = 'https://catalogue.example/api/v1/trailers/1.jpg';
+    expect(
+      mobileHeroArt(poster, still, sourceId: 'zm'),
+      'https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx1-abc.jpg',
+    );
+    expect(mobileHeroArt(poster, still), still);
+    expect(mobileHeroArt(null, still, sourceId: 'zm'), still);
+  });
+
   test('does not change non-TMDB artwork', () {
     expect(
       mobileHeroArt('https://anime/cover.jpg', 'https://anime/banner.jpg'),

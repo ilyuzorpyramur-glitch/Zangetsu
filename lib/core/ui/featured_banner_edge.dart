@@ -201,7 +201,7 @@ class _FeaturedBannerEdgeState extends State<FeaturedBannerEdge>
     }
     final item = _pages[_index];
     final banner = _bannerFor(item);
-    final art = mobileHeroArt(item.cover, banner);
+    final art = mobileHeroArt(item.cover, banner, sourceId: item.sourceId);
     if (art == null || art.isEmpty) {
       widget.onArtColor?.call(null);
       return;
@@ -238,7 +238,7 @@ class _FeaturedBannerEdgeState extends State<FeaturedBannerEdge>
         _pages,
         _index,
         artwork: (item) {
-          final url = mobileHeroArt(item.cover, _bannerFor(item));
+          final url = mobileHeroArt(item.cover, _bannerFor(item), sourceId: item.sourceId);
           return url == null || url.isEmpty
               ? null
               : ResizeImage(
@@ -409,7 +409,7 @@ class _FeaturedBannerEdgeState extends State<FeaturedBannerEdge>
   }
 
   Widget _artwork(MediaItem item) {
-    final url = mobileHeroArt(item.cover, _bannerFor(item));
+    final url = mobileHeroArt(item.cover, _bannerFor(item), sourceId: item.sourceId);
     final provider = url == null || url.isEmpty
         ? null
         : nativeCoverProvider(url, item.coverHeaders);

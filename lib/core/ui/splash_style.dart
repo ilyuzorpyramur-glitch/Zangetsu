@@ -24,17 +24,10 @@ class SplashStyle {
   static const String _key = 'splashStyleId';
 
   /// Used when no splash choice has been saved.
-  static const String defaultId = 'intro';
-
-  /// The video intro the owner supplied (assets/brand/hataru_intro.mp4).
-  static const String introId = 'intro';
-
-  /// How long the splash must stay up for the intro to finish playing.
-  static const Duration introHold = Duration(milliseconds: 4200);
+  static const String defaultId = 'bankai';
 
   /// [defaultId] first, so the picker leads with what a fresh install wears.
   static const List<SplashStyleOption> options = [
-    SplashStyleOption(id: 'intro', label: 'Интро'),
     SplashStyleOption(id: 'bankai', label: 'Логотип'),
     SplashStyleOption(id: 'wordmark', label: 'Название'),
   ];
