@@ -105,6 +105,12 @@ Map<String, String> cloudStreamIconUrls() {
 /// NSFW sources are kept separate and only surfaced when the Privacy toggle is
 /// on. CS rows are prefixed "CS · " and interleaved alphabetically. Each row's
 /// label carries a small trailing " · repo" tag so the origin repo is visible.
+/// Built-in sources only: the app ships its own site list and has no
+/// extension repositories, APK extensions or addons to install. The legacy
+/// ecosystem rows stay compiled (a backup restore or an old install may still
+/// carry them) but are never listed while this is false.
+const bool kLegacyEcosystemsEnabled = false;
+
 SourceBuckets categorizedSources() {
   final reg = sl<ProviderRegistry>();
   final nsfwEnabled = sl<PlaybackPrefs>().nsfwSources;
@@ -209,7 +215,7 @@ SourceBuckets categorizedSources() {
   } catch (_) {
     /* tags are cosmetic */
   }
-  for (final p in mgr.enabled) {
+  if (kLegacyEcosystemsEnabled) for (final p in mgr.enabled) {
     final repo = csRepoById[p.sourceId];
     final csRow = (
       id: p.sourceId,
@@ -244,7 +250,7 @@ SourceBuckets categorizedSources() {
       langOf: (p) => p is AniyomiProvider ? p.info.lang : '',
     );
   }
-  for (final p in aniSources) {
+  if (kLegacyEcosystemsEnabled) for (final p in aniSources) {
     // The source object carries no icon — the repo index does, and
     // SourceIconStore keeps what it saw. Null until that repo has been read
     // once, which just means the letter tile.
@@ -265,7 +271,7 @@ SourceBuckets categorizedSources() {
   // nothing else, and an unguarded lookup would turn every one of them into a
   // GetIt "not registered" crash. NSFW reuses the general `nsfwSources` toggle
   // (there is no Mihon-specific pref), matching SourceRepository.loadedSources.
-  if (sl.isRegistered<MihonManager>()) {
+  if (kLegacyEcosystemsEnabled && sl.isRegistered<MihonManager>()) {
     // Only surface sources in the user's enabled languages. A multi-language
     // extension (MangaDex, MANGA Plus) is a SourceFactory that yields one source
     // PER LANGUAGE, so without this the picker floods with dozens of identical
@@ -310,7 +316,7 @@ SourceBuckets categorizedSources() {
   // block above (LnReaderManager is registered even later than MihonManager,
   // so plenty of existing tests still build a GetIt without it).
   // `installedSources` is SYNC and reads stored meta only — no runtime build.
-  if (sl.isRegistered<LnReaderManager>()) {
+  if (kLegacyEcosystemsEnabled && sl.isRegistered<LnReaderManager>()) {
     final lnr = sl<LnReaderManager>();
     for (final p in lnr.installedSources) {
       // p.id is already the `lnr:`-prefixed sourceId; metaFor wants the bare
@@ -324,7 +330,7 @@ SourceBuckets categorizedSources() {
       ));
     }
   }
-  if (sl.isRegistered<MangayomiManager>()) {
+  if (kLegacyEcosystemsEnabled && sl.isRegistered<MangayomiManager>()) {
     var mangayomiSources = sl<MangayomiManager>().all
         .where((p) => !p.source.isNsfw || nsfwEnabled)
         .toList();

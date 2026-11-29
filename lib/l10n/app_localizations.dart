@@ -4425,7 +4425,7 @@ abstract class AppLocalizations {
   /// No description provided for @openZangetsuOnYourNphoneAndScan.
   ///
   /// In en, this message translates to:
-  /// **'Open Zangetsu on your\\nphone and scan'**
+  /// **'Open Zangetsu on your\nphone and scan'**
   String get openZangetsuOnYourNphoneAndScan;
 
   /// No description provided for @noApp.
@@ -4539,7 +4539,7 @@ abstract class AppLocalizations {
   /// No description provided for @onTheZangetsuAppOnYourPhoneOpenNPairATVAndEnterThisCodeOrScanTheQR.
   ///
   /// In en, this message translates to:
-  /// **'On the Zangetsu app on your phone, open\\n\"Pair a TV\" and enter this code — or scan the QR.'**
+  /// **'On the Zangetsu app on your phone, open\n\"Pair a TV\" and enter this code — or scan the QR.'**
   String get onTheZangetsuAppOnYourPhoneOpenNPairATVAndEnterThisCodeOrScanTheQR;
 
   /// No description provided for @signingIn.
@@ -4575,7 +4575,7 @@ abstract class AppLocalizations {
   /// No description provided for @signInToYourAccountFirstNthenPairYourTV.
   ///
   /// In en, this message translates to:
-  /// **'Sign in to your account first,\\nthen pair your TV.'**
+  /// **'Sign in to your account first,\nthen pair your TV.'**
   String get signInToYourAccountFirstNthenPairYourTV;
 
   /// No description provided for @enterTheCodeFromYourTV.
@@ -5043,7 +5043,7 @@ abstract class AppLocalizations {
   /// No description provided for @noAniyomiReposAddedYetNPressAddAniyomiRepoToAddOne.
   ///
   /// In en, this message translates to:
-  /// **'No Aniyomi repos added yet.\\nPress \"Add Aniyomi repo\" to add one.'**
+  /// **'No Aniyomi repos added yet.\nPress \"Add Aniyomi repo\" to add one.'**
   String get noAniyomiReposAddedYetNPressAddAniyomiRepoToAddOne;
 
   /// No description provided for @addRepository.
@@ -5295,7 +5295,7 @@ abstract class AppLocalizations {
   /// No description provided for @noMihonReposAddedYetNTapAddMihonRepoToAddOne.
   ///
   /// In en, this message translates to:
-  /// **'No Mihon repos added yet.\\nTap \"Add Mihon repo\" to add one.'**
+  /// **'No Mihon repos added yet.\nTap \"Add Mihon repo\" to add one.'**
   String get noMihonReposAddedYetNTapAddMihonRepoToAddOne;
 
   /// No description provided for @n1Update.
@@ -5325,7 +5325,7 @@ abstract class AppLocalizations {
   /// No description provided for @noAniyomiReposAddedYetNTapAddAniyomiRepoToAddOne.
   ///
   /// In en, this message translates to:
-  /// **'No Aniyomi repos added yet.\\nTap \"Add Aniyomi repo\" to add one.'**
+  /// **'No Aniyomi repos added yet.\nTap \"Add Aniyomi repo\" to add one.'**
   String get noAniyomiReposAddedYetNTapAddAniyomiRepoToAddOne;
 
   /// No description provided for @clearAll.
@@ -5607,7 +5607,7 @@ abstract class AppLocalizations {
   /// No description provided for @noTrackersConnectedNConnectOneInSettingsConnections.
   ///
   /// In en, this message translates to:
-  /// **'No trackers connected.\\nConnect one in Settings → Connections.'**
+  /// **'No trackers connected.\nConnect one in Settings → Connections.'**
   String get noTrackersConnectedNConnectOneInSettingsConnections;
 
   /// No description provided for @syncAllAtOnce.

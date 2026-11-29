@@ -384,7 +384,8 @@ class HomeCubit extends Cubit<HomeState> {
     final rowSections = providerRowSections(sections, isTv: isTv);
     final withTrackerRows = kind != null;
     final layoutKey = _layoutKey;
-    final withRail = streamingRailForLayout(layoutKey);
+    // The TMDB watch-provider rail was removed (mostly non-Russian audio).
+    const withRail = false;
     final available = availableRowIds(
       rowSections,
       withTrackerRows: withTrackerRows,

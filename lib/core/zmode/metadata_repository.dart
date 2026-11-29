@@ -22,6 +22,7 @@ import '../playback/playback_prefs.dart';
 import '../profiles/viewer_profile.dart';
 import 'metadata_filters.dart';
 import 'metadata_provider_prefs.dart';
+import 'shikimori_catalogue.dart';
 import 'simkl_catalogue.dart';
 import 'video_catalogue.dart';
 import 'match_store.dart';
@@ -46,6 +47,7 @@ class MetadataRepository implements CatalogueRepository {
     required ZKind Function() browseKind,
     List<({String id, String name})> Function(ZKind)? searchCandidates,
     MalCatalogue? mal,
+    ShikimoriCatalogue? shikimori,
     SimklCatalogue? simkl,
     MetadataProviderPrefs? providerPrefs,
     void Function(String message)? onProviderFallback,
@@ -54,6 +56,7 @@ class MetadataRepository implements CatalogueRepository {
   }) : _al = anilist,
        _tmdb = tmdb,
        _mal = mal,
+       _shiki = shikimori,
        _simkl = simkl,
        _providerPrefs = providerPrefs,
        _onFallback = onProviderFallback,
@@ -101,6 +104,11 @@ class MetadataRepository implements CatalogueRepository {
 
   final AniListCatalogue _al;
   final MalCatalogue? _mal;
+
+  /// The app's anime catalogue. When present it is the ONLY one: Shikimori is
+  /// the Russian database, so falling back to AniList/MAL would quietly swap
+  /// Russian titles and synopses for English ones.
+  final ShikimoriCatalogue? _shiki;
   final SimklCatalogue? _simkl;
   final MetadataProviderPrefs? _providerPrefs;
 
@@ -207,6 +215,8 @@ class MetadataRepository implements CatalogueRepository {
   /// [MalCatalogue.detail] throws rather than guessing, which lands us back on
   /// the original error below.
   (AnimeCatalogue, AnimeCatalogue?) get _animeChain {
+    final shiki = _shiki;
+    if (shiki != null) return (shiki, null);
     final mal = _mal;
     if (mal == null) return (_al, null);
     return _providerPrefs?.anime == AnimeProvider.mal ? (mal, _al) : (_al, mal);
@@ -294,8 +304,11 @@ class MetadataRepository implements CatalogueRepository {
     }
   }
 
-  static String _fallbackName(AnimeCatalogue c) =>
-      c is MalCatalogue ? 'MyAnimeList' : 'AniList';
+  static String _fallbackName(AnimeCatalogue c) => switch (c) {
+    ShikimoriCatalogue() => 'Shikimori',
+    MalCatalogue() => 'MyAnimeList',
+    _ => 'AniList',
+  };
 
   /// The movie/TV twin of [_animeChain].
   (VideoCatalogue, VideoCatalogue?) get _videoChain {

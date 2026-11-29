@@ -8,26 +8,21 @@ import '../../core/di/injector.dart';
 import '../../core/lnreader/lnreader_manager.dart';
 import '../../core/mangayomi/mangayomi_manager.dart';
 import '../../core/mihon/mihon_manager.dart';
-import '../../core/models/provider_info.dart';
 import '../../core/provider/cloudstream_provider.dart';
 import '../../core/provider/provider_manager.dart';
 import '../../core/provider/provider_registry.dart';
 import '../../core/stremio/stremio_manager.dart';
-import '../../core/stremio/stremio_ref.dart';
 import '../../core/provider/provider_repo_registry.dart';
 import '../../core/state/active_source_cubit.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text.dart';
 import '../../core/tv/tv_back_button.dart';
 import '../../core/tv/tv_list_focusable.dart';
-import '../../core/ui/source_switcher.dart';
 import 'aniyomi_sources_screen.dart';
 import 'bloc/sources_state.dart';
 import 'cloudstream_sources_screen.dart';
 import 'stremio_sources_screen.dart';
-import 'lnreader_sources_screen.dart';
 import 'mangayomi_sources_screen.dart';
-import 'mihon_sources_screen.dart';
 import 'zangetsu_sources_screen.dart';
 import '../../l10n/l10n.dart';
 
@@ -112,7 +107,6 @@ class _HubPhoneView extends StatelessWidget {
 
     final csGroups = sl<CloudStreamManager>().repoGroups;
     final csInstalled = csGroups.fold<int>(0, (s, g) => s + g.sources.length);
-    final csRepos = csGroups.length;
     final aniCount = sl<AniyomiManager>().all.length;
     final mihonCount = sl<MihonManager>().all.length;
     final lnrCount = showLnReader
@@ -150,7 +144,6 @@ class _HubPhoneView extends StatelessWidget {
     final activeIsCs = activeId.startsWith('cs:');
     final activeIsAni = activeId.startsWith('ani:');
     final activeIsMihon = activeId.startsWith('mihon:');
-    final activeIsLnReader = activeId.startsWith('lnr:');
     final activeIsMangayomi = activeId.startsWith('mg:');
     final activeIsZangetsu =
         activeId.isNotEmpty &&
@@ -164,13 +157,6 @@ class _HubPhoneView extends StatelessWidget {
     // separate from streaming. sourceTypeOf is the app's one ProviderType
     // resolver (core/ui/source_switcher.dart) — reused rather than
     // re-deriving a manga/novel check here.
-    bool isReadingType(ProviderType t) =>
-        t == ProviderType.manga || t == ProviderType.novel;
-    // Still needed after the Zangetsu reading row was dropped: a JS reading
-    // source can still be installed and active, and the Zangetsu STREAMING row
-    // must not light up as ACTIVE when it is.
-    final activeIsReading =
-        activeIsZangetsu && isReadingType(sourceTypeOf(activeId));
 
     return Scaffold(
       backgroundColor: AppColors.bg,
@@ -189,131 +175,22 @@ class _HubPhoneView extends StatelessWidget {
             totalUpdates: totalUpdates,
           ),
           const SizedBox(height: 24),
-          if (mangayomi != null) ...[
-            const _SectionLabel('ALL'),
-            const SizedBox(height: 12),
-            _EcoRow(
-              icon: Icons.extension_rounded,
-              title: 'Mangayomi',
-              desc: 'Streaming, manga, and novel sources',
-              info:
-                  '$mangayomiCount sources · ${mangayomi.repositories.length} repos',
-              active: activeIsMangayomi,
-              updateCount: mangayomi.updateCount,
-              onTap: () => open(const MangayomiSourcesScreen()),
-            ),
-            const SizedBox(height: 28),
-          ],
-          const _SectionLabel('STREAMING'),
-          const SizedBox(height: 12),
+          // Sites are built in. There is no repository browser and no
+          // extension ecosystem to add: the app ships its own site list, so
+          // this hub is just the built-in providers screen.
           _EcoRow(
             icon: Icons.dns_rounded,
             title: context.l10n.zangetsu,
-            desc: 'Built-in JS providers',
+            desc: 'Встроенные сайты',
             info: '$zangetsuCount sources',
-            // Reading sources are Zangetsu providers too (activeIsZangetsu
-            // alone doesn't distinguish), so exclude them here — the Manga &
-            // Novel row owns the badge when a reading source is active. When
-            // the active source is anime/movie, activeIsReading is false and
-            // this is byte-identical to plain activeIsZangetsu, as before.
-            active: activeIsZangetsu && !activeIsReading,
+            active: activeIsZangetsu,
             updateCount: zUpdates,
             onTap: () => open(const ZangetsuSourcesScreen()),
           ),
-          if (sl.isRegistered<StremioManager>()) ...[
-            const SizedBox(height: 12),
-            _EcoRow(
-              icon: Icons.movie_filter_outlined,
-              title: 'Stremio',
-              desc: 'Addon catalogues, links and subtitles',
-              info:
-                  '${sl<StremioManager>().installations.length} addon'
-                  '${sl<StremioManager>().installations.length == 1 ? '' : 's'}',
-              active: activeId == stremioSourceId,
-              updateCount: 0,
-              onTap: () => open(const StremioSourcesScreen()),
-            ),
-          ],
-          if (showCs) ...[
-            const SizedBox(height: 12),
-            _EcoRow(
-              icon: Icons.extension_outlined,
-              title: context.l10n.cloudStream,
-              desc: 'CloudStream extensions',
-              info:
-                  '$csInstalled sources · $csRepos repo${csRepos == 1 ? '' : 's'}',
-              active: activeIsCs,
-              updateCount: csUpdates,
-              onTap: () => open(const CloudStreamSourcesScreen()),
-            ),
-          ],
-          if (showAniyomi) ...[
-            const SizedBox(height: 12),
-            _EcoRow(
-              icon: Icons.movie_filter_outlined,
-              title: context.l10n.aniyomi,
-              desc: 'Aniyomi extensions',
-              info: '$aniCount sources',
-              active: activeIsAni,
-              updateCount: aniUpdates,
-              onTap: () => open(const AniyomiSourcesScreen()),
-            ),
-          ],
-          // Reading ecosystems live under their own header so a manga/novel
-          // source never reads as a streaming one. Mihon (manga) and LNReader
-          // (novel) sit side by side here — the Zangetsu reading row was
-          // dropped because those JS sources are search-only (no
-          // popular/latest), which left Home with nothing to render.
-          //
-          // Guarded on showMihon || showLnReader: Mihon is Android-only and
-          // LNReader is gated on registration (see showLnReader above), so
-          // the header only renders when at least one row will follow it —
-          // otherwise off-Android it would show as a header with no rows.
-          if (showMihon || showLnReader) ...[
-            const SizedBox(height: 28),
-            const _SectionLabel('MANGA & NOVEL'),
-            const SizedBox(height: 12),
-            if (showMihon)
-              _EcoRow(
-                icon: Icons.menu_book_outlined,
-                title: context.l10n.mihon,
-                desc: 'Mihon manga extensions',
-                info: '$mihonCount sources',
-                active: activeIsMihon,
-                updateCount: mihonUpdates,
-                onTap: () => open(const MihonSourcesScreen()),
-              ),
-            if (showMihon && showLnReader) const SizedBox(height: 12),
-            if (showLnReader)
-              _EcoRow(
-                icon: Icons.auto_stories_outlined,
-                title: context.l10n.lnreader,
-                desc: 'Novel sources',
-                info: '$lnrCount sources',
-                active: activeIsLnReader,
-                updateCount: 0,
-                onTap: () => open(const LnReaderSourcesScreen()),
-              ),
-          ],
         ],
       ),
     );
   }
-}
-
-/// Small all-caps label that groups the ecosystem rows into Streaming vs
-/// Manga & Novel. Uses the same [AppText.overline] the tracker sheet's section
-/// labels use, so the hub matches the rest of the app.
-class _SectionLabel extends StatelessWidget {
-  const _SectionLabel(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsetsDirectional.only(start: 4),
-    child: Text(text, style: AppText.overline),
-  );
 }
 
 /// Resolves an active-source id to its display name, mirroring the Settings

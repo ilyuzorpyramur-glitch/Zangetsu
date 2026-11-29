@@ -25,6 +25,7 @@ import 'source_order_prefs.dart';
 import 'source_score_store.dart';
 import 'zmode_source_prefs.dart';
 import 'metadata_repository.dart';
+import 'shikimori_catalogue.dart';
 import 'source_matcher.dart';
 import 'tmdb_catalogue.dart';
 import 'zmode_ids.dart';
@@ -75,6 +76,10 @@ Future<void> registerZangetsuMode(GetIt sl) async {
       tmdb: TmdbCatalogue(TmdbCatalogue.dioGet(sl<Dio>())),
       searchCandidates: sweepCandidates,
       mal: MalCatalogue(sl<Dio>()),
+      // Anime metadata comes from Shikimori only (Russian names, synopses,
+      // characters and voice actors). AniList/MAL stay constructed for the
+      // tracker code but are never asked for this app's anime pages.
+      shikimori: ShikimoriCatalogue(sl<Dio>()),
       simkl: SimklCatalogue(sl<Dio>()),
       providerPrefs: providerPrefs,
       // Say it out loud when the chosen provider was unreachable — silently

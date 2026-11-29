@@ -30,9 +30,10 @@ class HomeCataloguePrefs {
   static final ValueNotifier<int> revision = ValueNotifier<int>(0);
 
   static String _savedKind() {
-    if (!Hive.isBoxOpen(boxName)) return 'metadata';
-    final value = Hive.box(boxName).get(_modeKey);
-    return value is String && value.isNotEmpty ? value : 'metadata';
+    // Home always shows the Shikimori catalogue. Per-site catalogues and the
+    // Stremio addon catalogue are gone: a site is only ever picked inside a
+    // title, from the "источники" list there.
+    return 'metadata';
   }
 
   static HomeCatalogueKind get catalogueKind {

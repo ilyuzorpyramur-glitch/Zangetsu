@@ -265,7 +265,13 @@ class _RootShellState extends State<RootShell>
   /// The dock as actually rendered. Every tab suits every content mode now
   /// that Schedule lives on Home instead (see `_scheduleCard` there), so this
   /// is just the user's order.
-  List<DockTab> _visibleTabs() => _navPrefs.tabs;
+  /// Tabs the app shows. The Sources tab is gone: sites are built in and the
+  /// only place to pick one is a title's own page, so there is no per-site
+  /// catalogue to browse any more. Site management lives in Settings.
+  List<DockTab> _visibleTabs() => [
+    for (final t in _navPrefs.tabs)
+      if (t != DockTab.sources) t,
+  ];
 
   @override
   void dispose() {

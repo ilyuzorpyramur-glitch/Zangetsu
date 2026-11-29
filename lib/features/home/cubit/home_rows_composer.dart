@@ -203,7 +203,10 @@ List<HomeRow> mergeHomeRows({
     if (e.id == localContinueRowId) {
       out.add(const LocalContinueHomeRow());
     } else if (e.id == streamingServicesRowId) {
-      out.add(const StreamingServicesHomeRow());
+      // Removed: the rail listed TMDB's watch providers for the region, most
+      // of them without Russian audio. Nothing replaces it — the row is simply
+      // gone, including from layouts saved while it existed.
+      continue;
     } else if (isTrackerRowId(e.id)) {
       final r = trackersById[e.id];
       if (r != null) out.add(r); // empty/offline → dropped silently

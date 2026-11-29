@@ -16,6 +16,34 @@ const String kProviderKeySep = '::';
 /// lookups behave consistently.
 const String kBundledRepoUrl = 'bundled://';
 
+/// Sites that ship inside the APK. Each entry is seeded into the registry on
+/// boot (`installFromBundled`), so the app starts with a working site list and
+/// never asks the user to add a repository.
+class BuiltinProvider {
+  const BuiltinProvider({
+    required this.name,
+    required this.title,
+    required this.asset,
+  });
+
+  /// sourceId used by the JS file itself (getInfo().name is only display).
+  final String name;
+
+  /// Title shown next to the site in the sources list.
+  final String title;
+
+  /// Asset path of the provider's JS.
+  final String asset;
+}
+
+const List<BuiltinProvider> kBuiltinProviders = [
+  BuiltinProvider(
+    name: 'anilibria',
+    title: 'AniLibria',
+    asset: 'providers/anilibria.js',
+  ),
+];
+
 /// True if [candidate] is a newer version than [current] (numeric, dot-split
 /// semver; non-numeric segments count as 0). Used to flag source updates when
 /// a repo manifest advertises a higher version than the installed entry.

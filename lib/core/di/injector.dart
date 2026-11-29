@@ -81,6 +81,7 @@ import '../zmode/genre_catalog.dart';
 import '../zmode/metadata_repository.dart';
 import '../zmode/source_score_store.dart';
 import '../zmode/zmode_module.dart';
+import '../mode/content_mode.dart';
 import '../zmode/zmode_ids.dart';
 import '../zmode/zmode_prefs.dart';
 import '../theme/app_font_prefs.dart';
@@ -902,11 +903,23 @@ Future<void> initDependencies({bool Function()? isOffline}) async {
     await manager.loadExtractor(extractorId: ex, jsSource: js);
   }
 
-  // The app ships with NO built-in providers — every source comes from a repo
-  // (the Zangetsu repo is installed on first launch via onboarding). Drop any
-  // legacy `bundled://` entries left by older installs, then load the
-  // repo-installed providers persisted from previous launches.
-  await registry.purgeBundled();
+  // Built-in sites: seed the providers shipped in the APK. There is no
+  // user-facing repository support any more, so this is the only source list
+  // the app has. Idempotent — an existing entry keeps its enabled toggle.
+  for (final builtin in kBuiltinProviders) {
+    try {
+      final js = await rootBundle.loadString(builtin.asset);
+      await registry.installFromBundled(
+        name: builtin.name,
+        jsSource: js,
+        displayName: builtin.title,
+      );
+    } catch (e) {
+      debugPrint('[builtin] ${builtin.name} seed failed: $e');
+    }
+  }
+  // Load the providers persisted from previous launches (installed sites and
+  // anything a backup restored).
   // Load repo-installed JS providers into the runtime. Bounded so a provider
   // whose JS HANGS (flutter_js can deadlock) can't trap the splash — the
   // reported "stuck on the splash for minutes":
@@ -1140,6 +1153,12 @@ Future<void> initDependencies({bool Function()? isOffline}) async {
   sl.registerSingleton<ContentModeCubit>(
     await ContentModeCubit.create(sl<ActiveSourceCubit>()),
   );
+
+  // Anime browsing is catalogue-driven (Shikimori). A saved site pick from an
+  // older build would otherwise open Home on that site's own rows.
+  if (sl<ContentModeCubit>().state == ContentMode.anime) {
+    sl<ActiveSourceCubit>().setSource(ZmodeIds.sourceId);
+  }
 
   // Configured addon URLs stay in secure storage on this device.
   final stremioManager = StremioManager();

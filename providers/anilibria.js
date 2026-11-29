@@ -55,9 +55,9 @@ function _item(r) {
   };
 }
 
+// No "Онгоинги" row: it listed the same titles as "Новинки".
 var ROWS = [
   { id: 'fresh', title: 'Новинки', q: 'f[sorting]=FRESH_AT_DESC' },
-  { id: 'ongoing', title: 'Онгоинги', q: 'f[is_ongoing]=true&f[sorting]=FRESH_AT_DESC' },
   { id: 'top', title: 'Топ по рейтингу', q: 'f[sorting]=RATING_DESC' },
   { id: 'movies', title: 'Фильмы', q: 'f[types][]=MOVIE&f[sorting]=RATING_DESC' },
 ];

@@ -36,6 +36,8 @@ class _ZPhoneViewState extends State<_ZPhoneView> {
   @override
   Widget build(BuildContext context) {
     final readingOnly = widget.scopeToReading && !_showAll;
+    // Sites are built in: no repository tab and no "add repository'" button.
+    // The screen is the list of installed sites plus their search.
     return BlocListener<SourcesBloc, SourcesState>(
       listenWhen: (a, b) =>
           b.notice != null &&
@@ -45,111 +47,68 @@ class _ZPhoneViewState extends State<_ZPhoneView> {
           context,
         ).showSnackBar(SnackBar(content: Text(state.notice!)));
       },
-      child: DefaultTabController(
-        length: 2,
-        initialIndex: widget.openToRepos ? 1 : 0,
-        child: Scaffold(
-          backgroundColor: AppColors.bg,
-          appBar: AppBar(
-            title: Text(
-              widget.scopeToReading
-                  ? 'Manga & Novel providers'
-                  : context.l10n.zangetsuProviders,
-              style: AppText.barTitle,
-            ),
-            bottom: TabBar(
-              indicatorColor: AppColors.accent,
-              indicatorSize: TabBarIndicatorSize.label,
-              labelColor: AppColors.textPrimary,
-              unselectedLabelColor: AppColors.textSecondary,
-              labelStyle: AppText.headline,
-              unselectedLabelStyle: AppText.headline,
-              dividerHeight: 0,
-              tabs: [
-                Tab(text: context.l10n.installed),
-                Tab(text: context.l10n.repositories),
-              ],
-            ),
+      child: Scaffold(
+        backgroundColor: AppColors.bg,
+        appBar: AppBar(
+          title: Text(
+            widget.scopeToReading
+                ? 'Manga & Novel providers'
+                : context.l10n.zangetsuProviders,
+            style: AppText.barTitle,
           ),
-          floatingActionButton: FloatingActionButton.extended(
-            backgroundColor: AppColors.accent,
-            foregroundColor: Colors.white,
-            onPressed: () => _showAddRepoDialog(context),
-            icon: const Icon(Icons.add),
-            label: Text(
-              context.l10n.addZangetsuRepo,
-              style: AppText.button.copyWith(color: Colors.white),
-            ),
-          ),
-          body: Column(
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-                child: SourcesSearchField(
-                  controller: _searchCtrl,
-                  onChanged: (q) => setState(() => _query = q),
-                ),
+        ),
+        body: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+              child: SourcesSearchField(
+                controller: _searchCtrl,
+                onChanged: (q) => setState(() => _query = q),
               ),
-              // Scoped-entry affordance (Task E3 fix round 1): only shown
-              // when opened from the Manga & Novel row. Guarantees the user
-              // can always reach every installed source, scoped or not.
-              if (widget.scopeToReading)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          _showAll
-                              ? context.l10n.showingEveryInstalledProvider
-                              : context.l10n.showingMangaNovelProviders,
-                          style: AppText.caption,
-                        ),
-                      ),
-                      TextButton(
-                        onPressed: () => setState(() => _showAll = !_showAll),
-                        child: Text(
-                          _showAll
-                              ? context.l10n.mangaNovelOnly
-                              : context.l10n.showAllProviders,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              Expanded(
-                child: TabBarView(
+            ),
+            // Scoped-entry affordance (Task E3 fix round 1): only shown
+            // when opened from the Manga & Novel row. Guarantees the user
+            // can always reach every installed source, scoped or not.
+            if (widget.scopeToReading)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
+                child: Row(
                   children: [
-                    ListView(
-                      padding: const EdgeInsets.fromLTRB(16, 12, 16, 96),
-                      children: [
-                        _ZInstalledSection(
-                          query: _query,
-                          readingOnly: readingOnly,
-                        ),
-                      ],
+                    Expanded(
+                      child: Text(
+                        _showAll
+                            ? context.l10n.showingEveryInstalledProvider
+                            : context.l10n.showingMangaNovelProviders,
+                        style: AppText.caption,
+                      ),
                     ),
-                    ListView(
-                      padding: const EdgeInsets.fromLTRB(16, 12, 16, 96),
-                      children: [_ZReposSection(query: _query)],
+                    TextButton(
+                      onPressed: () => setState(() => _showAll = !_showAll),
+                      child: Text(
+                        _showAll
+                            ? context.l10n.mangaNovelOnly
+                            : context.l10n.showAllProviders,
+                      ),
                     ),
                   ],
                 ),
               ),
-            ],
-          ),
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
+                children: [
+                  _ZInstalledSection(
+                    query: _query,
+                    readingOnly: readingOnly,
+                  ),
+                ],
+              ),
+            ),
+          ],
         ),
       ),
     );
   }
-}
-
-Future<void> _showAddRepoDialog(BuildContext context) {
-  final bloc = context.read<SourcesBloc>();
-  return showDialog<void>(
-    context: context,
-    builder: (_) => _ZAddRepoDialog(bloc: bloc),
-  );
 }
 
 /// Installed zone body for phone — the JS provider groups by origin repo.
@@ -246,54 +205,6 @@ class _ZInstalledSection extends StatelessWidget {
 bool _isReadingEntry(ProviderRegistryEntry e) {
   final t = sourceTypeOf(e.name);
   return t == ProviderType.manga || t == ProviderType.novel;
-}
-
-/// Repositories zone body for phone — repo rows with browse/install.
-class _ZReposSection extends StatelessWidget {
-  const _ZReposSection({this.query = ''});
-
-  final String query;
-
-  @override
-  Widget build(BuildContext context) {
-    final searching = query.trim().isNotEmpty;
-    return BlocBuilder<SourcesBloc, SourcesState>(
-      buildWhen: (a, b) => a.repos != b.repos || a.installed != b.installed,
-      builder: (context, state) {
-        // Search: keep only repos with at least one matching source.
-        final all = !searching
-            ? state.repos
-            : [
-                for (final r in state.repos)
-                  if (r.sources.any(
-                    (s) => sourceSearchMatches(query, s.name, s.lang),
-                  ))
-                    r,
-              ];
-        if (all.isEmpty) {
-          return EmptyState(
-            icon: Icons.cloud_off_rounded,
-            message: searching
-                ? context.l10n.noProvidersMatchQuery(query.trim())
-                : context.l10n.noReposAddedYetTap(context.l10n.addRepo),
-          );
-        }
-        final installedKeys = state.installedKeys;
-        final updatableKeys = state.updatableKeys;
-        return Column(
-          children: [
-            for (final repo in all)
-              _ZRepoSection(
-                repo: repo,
-                installedKeys: installedKeys,
-                updatableKeys: updatableKeys,
-                query: query,
-              ),
-          ],
-        );
-      },
-    );
-  }
 }
 
 // ---------------------------------------------------------------------------

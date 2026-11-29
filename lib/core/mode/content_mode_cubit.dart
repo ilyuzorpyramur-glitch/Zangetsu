@@ -8,6 +8,7 @@ import 'package:hive/hive.dart';
 import '../di/injector.dart';
 import '../repository/source_repository.dart';
 import '../state/active_source_cubit.dart';
+import '../zmode/zmode_ids.dart';
 import 'content_mode.dart';
 
 /// App-wide content mode (anime | manga | novel), persisted across launches.
@@ -97,6 +98,10 @@ class ContentModeCubit extends Cubit<ContentMode> {
       // on the anime source that was active; land on a source of this mode.
       _fallBackToModeSource(m);
     }
+
+    // Anime browsing always runs on the Shikimori catalogue: sites are only
+    // chosen inside a title, never as a browse source.
+    if (m == ContentMode.anime) _active.setSource(ZmodeIds.sourceId);
 
     // Fire-and-forget; Hive serializes writes so ordering is preserved (same
     // rationale as ActiveSourceCubit.setSource). Each write catches its own

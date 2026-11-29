@@ -280,8 +280,9 @@ flutter:
     # Shared with Android's native network security configuration.
     - android/app/src/main/res/raw/trusted_roots.pem
     - LICENSE-MPL-2.0.txt
-    # No built-in providers — sources are installed from the Zangetsu repo.
-    # Extractors stay bundled (shared video-host helpers, not providers).
+    # Built-in sites: JS providers shipped in the APK and seeded on boot.
+    # No user-added repositories — the app carries its own site list.
+    - providers/anilibria.js
     - extractors/example_embed.js
     - extractors/okru.js
     - extractors/mp4upload.js
