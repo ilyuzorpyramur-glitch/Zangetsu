@@ -205,9 +205,16 @@ class RemoteCatalogue {
   }
 
   /// Same title, addressed by its MAL id (the schedule's fallback identity).
-  Future<Map<String, dynamic>?> titleByMal(int malId) async {
+  Future<Map<String, dynamic>?> titleByMal(int malId, {ZKind? kind}) async {
+    // MAL numbers anime and manga separately: a manga relation opening its
+    // prequel must say so, or the catalogue answers with the anime that shares
+    // the number (or with nothing).
     final r = await _dio.get<Map<String, dynamic>>(
       '/api/v1/titles/by-mal/$malId',
+      // The catalogue knows two modes: a novel lives under manga there.
+      queryParameters: kind == null
+          ? null
+          : {'kind': kind == ZKind.anime ? 'anime' : 'manga'},
     );
     return r.data;
   }
@@ -276,6 +283,10 @@ class RemoteCatalogue {
             relation: r['relation'] as String?,
             malId: (r['mal_id'] as num?)?.toInt(),
             anilistId: (r['anilist_id'] as num?)?.toInt(),
+            // The catalogue tags every relation with its own kind: a manga
+            // card's "Адаптация" is the anime, and the anime card's is the
+            // manga. Without this the row opened a manga as if it were a film.
+            isReading: (r['kind'] as String?) == 'manga',
           ),
       ],
       synonyms: const [],

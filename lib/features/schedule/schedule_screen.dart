@@ -797,7 +797,11 @@ class _ScheduleBodyState extends State<ScheduleBody>
     String? lastSlot;
     for (var i = 0; i < list.length; i++) {
       final e = list[i];
-      final slot = _slotLabel(l10n, e.airsAtLocal.hour);
+      // A manga row is a release, not an airtime: it gets its own group
+      // label instead of "Ночь" (its date carries no clock).
+      final slot = e.isManga
+          ? (e.releaseLabel ?? 'Манга')
+          : _slotLabel(l10n, e.airsAtLocal.hour);
       if (slot != lastSlot) {
         rows.add(
           Padding(
@@ -817,7 +821,7 @@ class _ScheduleBodyState extends State<ScheduleBody>
       }
       void open({bool play = false}) => openCanonical(
             context,
-            kind: ZKind.anime,
+            kind: e.isManga ? ZKind.manga : ZKind.anime,
             // The catalogue's detail route is keyed by AniList id; a MAL id
             // alone would open nothing in it.
             id: e.anilistId != null
@@ -825,7 +829,7 @@ class _ScheduleBodyState extends State<ScheduleBody>
                 : (e.malId == null ? null : 'mal:${e.malId}'),
             title: e.title,
             coverUrl: e.coverUrl,
-            autoPlay: play,
+            autoPlay: play && !e.isManga,
           );
       // The server sends the clock string already ("01:00", Moscow) — the app
       // does not format times any more, which is what printed "1:00 AM".
@@ -834,14 +838,19 @@ class _ScheduleBodyState extends State<ScheduleBody>
         _TimelineRow(
           entry: e,
           status: _airStatus(l10n, e.airsAtLocal, now),
-          timeParts: e.timeLabel != null
-              ? (hm: e.timeLabel!, ap: '')
-              : localParts,
+          timeParts: e.isManga
+              ? (hm: '', ap: '')
+              : (e.timeLabel != null
+                    ? (hm: e.timeLabel!, ap: '')
+                    : localParts),
           // The catalogue names the episode when it knows it; the calendar
           // prints the name after the number instead of a bare "Серия 7".
-          episodeLabel: (e.episodeTitle?.trim().isNotEmpty ?? false)
-              ? '${l10n.episodeLabel(e.episode)} · ${e.episodeTitle!.trim()}'
-              : l10n.episodeLabel(e.episode),
+          // A manga row prints the server's own "Выход манги".
+          episodeLabel: e.isManga
+              ? (e.releaseLabel ?? '')
+              : ((e.episodeTitle?.trim().isNotEmpty ?? false)
+                    ? '${l10n.episodeLabel(e.episode)} · ${e.episodeTitle!.trim()}'
+                    : l10n.episodeLabel(e.episode)),
           last:
               i == list.length - 1 ||
               _slotLabel(l10n, list[i + 1].airsAtLocal.hour) != slot,
@@ -1008,7 +1017,10 @@ class _TimelineRow extends StatelessWidget {
                       // status text becomes the action. Still to come: the
                       // countdown stays text, because there is nothing to play.
                       if (entry.aired ?? (status.text == context.l10n.scheduleAired))
-                        _WatchChip(onTap: onWatch)
+                        _WatchChip(
+                          onTap: onWatch,
+                          label: entry.isManga ? 'Читать' : null,
+                        )
                       else
                         Text(
                           status.text,
@@ -1033,8 +1045,11 @@ class _TimelineRow extends StatelessWidget {
 /// "Смотреть" — pressed on an already-aired episode: opens the title with the
 /// player starting as soon as the episode list is resolved.
 class _WatchChip extends StatelessWidget {
-  const _WatchChip({required this.onTap});
+  const _WatchChip({required this.onTap, this.label});
   final VoidCallback onTap;
+
+  /// "Смотреть" for an episode, "Читать" for a manga release.
+  final String? label;
 
   @override
   Widget build(BuildContext context) {
@@ -1050,10 +1065,16 @@ class _WatchChip extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.play_arrow_rounded, size: 15, color: AppColors.accent),
+            Icon(
+              label == null
+                  ? Icons.play_arrow_rounded
+                  : Icons.menu_book_rounded,
+              size: 15,
+              color: AppColors.accent,
+            ),
             const SizedBox(width: 3),
             Text(
-              'Смотреть',
+              label ?? 'Смотреть',
               style: AppText.caption.copyWith(
                 fontSize: 10,
                 fontWeight: FontWeight.w800,

@@ -17,6 +17,8 @@ class AiringEntry extends Equatable {
     this.channel,
     this.aired,
     this.episodeTitle,
+    this.kind = 'anime',
+    this.releaseLabel,
   });
 
   final int? malId;
@@ -62,10 +64,21 @@ class AiringEntry extends Equatable {
   /// calendar row prints "Серия 7 · Название" instead of a bare number.
   final String? episodeTitle;
 
+  /// `anime` or `manga`: the calendar shows both kinds now. A manga row has no
+  /// airtime and no episode — it marks the day a title is released.
+  final String kind;
+
+  /// Server-printed label for a manga row ("Выход манги"), so the phone never
+  /// invents its own wording.
+  final String? releaseLabel;
+
+  bool get isManga => kind == 'manga';
+
   @override
   List<Object?> get props =>
       [malId, anilistId, title, altTitle, coverUrl, episode, airsAtLocal,
-       format, bannerUrl, synopsis, timeLabel, channel, aired, episodeTitle];
+       format, bannerUrl, synopsis, timeLabel, channel, aired, episodeTitle,
+       kind, releaseLabel];
 }
 
 /// One upcoming movie/TV title (from TMDB upcoming / on_the_air).

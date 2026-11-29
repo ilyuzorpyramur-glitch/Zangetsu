@@ -1327,7 +1327,7 @@ class _JumpDialogState extends State<_JumpDialog> {
 // is untouched.
 // ─────────────────────────────────────────────────────────────────────────────
 
-class _ChapterRow extends StatelessWidget {
+class _ChapterRow extends StatefulWidget {
   const _ChapterRow({
     required this.ep,
     required this.number,
@@ -1371,14 +1371,65 @@ class _ChapterRow extends StatelessWidget {
   final String downloadSourceId;
 
   @override
+  State<_ChapterRow> createState() => _ChapterRowState();
+}
+
+class _ChapterRowState extends State<_ChapterRow> {
+  /// First page of this chapter, used as its preview when the source has no
+  /// per-chapter thumbnail (MangaBuff, and every HTML source like it).
+  String? _preview;
+
+  @override
+  void initState() {
+    super.initState();
+    _preview = ChapterPreviews.instance.cached(widget.ep.url);
+    _loadPreview();
+  }
+
+  @override
+  void didUpdateWidget(covariant _ChapterRow old) {
+    super.didUpdateWidget(old);
+    if (old.ep.url != widget.ep.url) {
+      _preview = ChapterPreviews.instance.cached(widget.ep.url);
+      _loadPreview();
+    }
+  }
+
+  Future<void> _loadPreview() async {
+    if (_preview != null) return;
+    if ((widget.ep.thumbnail ?? '').isNotEmpty) return;
+    final sourceId = widget.sourceId;
+    if (sourceId.isEmpty || widget.ep.url.isEmpty) return;
+    final url = await ChapterPreviews.instance.firstPage(
+      widget.ep.url,
+      sourceId,
+    );
+    if (!mounted || url == null) return;
+    setState(() => _preview = url);
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final ep = widget.ep;
+    final number = widget.number;
+    final displayTitle = widget.displayTitle;
+    final coverUrl = widget.coverUrl;
+    final coverHeaders = widget.coverHeaders;
+    final isRead = widget.isRead;
+    final isInProgress = widget.isInProgress;
+    final fraction = widget.fraction;
+    final onTap = widget.onTap;
+    final onLongPress = widget.onLongPress;
+    final onDownload = widget.onDownload;
     final title = displayTitle.trim().isNotEmpty
         ? displayTitle.trim()
         : context.l10n.chapterLabel(number);
     final meta = chapterMetaLine(context.l10n, ep);
+    // An explicit thumbnail wins; otherwise the chapter's own first page —
+    // the series cover on every row was the owner's "превью все одинаковые".
     final art = (ep.thumbnail != null && ep.thumbnail!.isNotEmpty)
         ? ep.thumbnail!
-        : coverUrl;
+        : (_preview ?? coverUrl);
 
     return InkWell(
       onTap: onTap,
@@ -1390,7 +1441,7 @@ class _ChapterRow extends StatelessWidget {
         child: Row(
           children: [
             SizedBox(
-              key: coverKey,
+              key: _ChapterRow.coverKey,
               width: 44,
               height: 62,
               child: ClipRRect(
@@ -1467,7 +1518,7 @@ class _ChapterRow extends StatelessWidget {
             if (!sl<AppMode>().isTv) ...[
               const SizedBox(width: 8),
               _ChapterDownloadIcon(
-                sourceId: downloadSourceId,
+                sourceId: widget.downloadSourceId,
                 chapterUrl: ep.url,
                 onDownload: onDownload,
               ),

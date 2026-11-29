@@ -191,6 +191,10 @@ query ($start: Int, $end: Int, $page: Int) {
           channel: j['channel'] as String?,
           aired: j['aired'] as bool?,
           episodeTitle: j['episode_title'] as String?,
+          // The server also puts manga release dates in the same week: a
+          // manga row has no airtime, just the day its title comes out.
+          kind: (j['kind'] as String?) ?? 'anime',
+          releaseLabel: j['episode_label'] as String?,
         ));
       }
       return out;

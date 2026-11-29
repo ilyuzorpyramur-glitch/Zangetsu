@@ -221,13 +221,17 @@ class _AiringRail extends StatelessWidget {
         return _PosterTile(
           title: e.title,
           imageUrl: e.coverUrl,
-          subtitle: l10n.epWithTime(
-            (e.episodeTitle?.trim().isNotEmpty ?? false)
-                ? '${e.episode} · ${e.episodeTitle!.trim()}'
-                : '${e.episode}',
-            e.timeLabel ?? _fmtTime(e.airsAtLocal, locale),
-          ),
-          pill: _airPill(l10n, e.airsAtLocal, now),
+          // A manga release has no clock and no episode number: the server's
+          // own label ("Выход манги") says all there is to say.
+          subtitle: e.isManga
+              ? (e.releaseLabel ?? 'Манга')
+              : l10n.epWithTime(
+                  (e.episodeTitle?.trim().isNotEmpty ?? false)
+                      ? '${e.episode} · ${e.episodeTitle!.trim()}'
+                      : '${e.episode}',
+                  e.timeLabel ?? _fmtTime(e.airsAtLocal, locale),
+                ),
+          pill: e.isManga ? null : _airPill(l10n, e.airsAtLocal, now),
           onTap: () => openTitle(context, e.title),
         );
       },

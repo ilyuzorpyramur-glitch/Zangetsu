@@ -303,7 +303,7 @@ class MetadataRepository implements CatalogueRepository {
         : null;
     if (anilistId == null && malId == null) throw _noMetadata();
     final json = malId != null
-        ? await _remote.titleByMal(malId)
+        ? await _remote.titleByMal(malId, kind: show.kind)
         : await _remote.title(anilistId!);
     if (json == null) throw ProviderException('Тайтла нет в каталоге');
     final meta = _remote.detail(json, url: url, kind: show.kind);
