@@ -3,6 +3,7 @@ import 'package:dio/dio.dart';
 import '../anilist/anilist_graphql.dart';
 import '../models/media_item.dart' show normalizeTitle;
 import '../error/network_failure.dart';
+import '../zmode/remote_catalogue.dart';
 import 'schedule_models.dart';
 
 const String _kAniListEndpoint = AniListGraphql.endpoint;
@@ -160,9 +161,39 @@ query ($start: Int, $end: Int, $page: Int) {
   /// the return type everything already depends on.
   bool lastFailureOffline = false;
 
-  Future<List<AiringEntry>> weekAiring({DateTime? now}) {
-    // Skeleton build: the airing calendar came from AniList, removed.
-    return Future.value(const <AiringEntry>[]);
+  Future<List<AiringEntry>> weekAiring({DateTime? now}) async {
+    // The calendar is built by our catalogue server from AniList's airing
+    // schedule, with Russian titles for everything the catalogue holds.
+    try {
+      lastFailureOffline = false;
+      final items = await RemoteCatalogue().schedule(days: 7);
+      final out = <AiringEntry>[];
+      for (final j in items) {
+        final title = (j['title'] ?? '') as String;
+        if (title.isEmpty) continue;
+        final at = DateTime.tryParse((j['airing_at'] as String?) ?? '');
+        if (at == null) continue;
+        final romaji = j['title_romaji'] as String?;
+        out.add(AiringEntry(
+          altTitle: (romaji != null && romaji.isNotEmpty && romaji != title)
+              ? romaji
+              : null,
+          malId: (j['mal_id'] as num?)?.toInt(),
+          anilistId: (j['anilist_id'] as num?)?.toInt(),
+          title: title,
+          coverUrl: j['cover'] as String?,
+          episode: (j['episode'] as num?)?.toInt() ?? 0,
+          airsAtLocal: at.toLocal(),
+          format: (j['format'] as String?) ?? '',
+          bannerUrl: j['banner'] as String?,
+          synopsis: j['synopsis'] as String?,
+        ));
+      }
+      return out;
+    } catch (e) {
+      lastFailureOffline = await isOfflineErrorConfirmed(e);
+      return const [];
+    }
   }
 
   /// Paginated AniList airingSchedules fetch for a UTC-epoch-seconds window.

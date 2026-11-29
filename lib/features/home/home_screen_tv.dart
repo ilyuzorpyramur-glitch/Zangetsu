@@ -162,15 +162,8 @@ class _HomeScreenTvState extends State<HomeScreenTv> {
     });
   }
 
-  Future<void> _selectCatalogueTab({
-    StreamKind? kind,
-    HomeCatalogueKind catalogue = HomeCatalogueKind.metadata,
-  }) async {
-    if (kind != null) await ZModePrefs.setStreamKind(kind);
-    await HomeCataloguePrefs.setCatalogue(
-      sl<ContentModeCubit>().state,
-      catalogue,
-    );
+  Future<void> _selectCatalogueTab(StreamKind kind) async {
+    await ZModePrefs.setStreamKind(kind);
   }
 
   void _selectHomeCatalogueSource(String sourceId) {
@@ -250,8 +243,6 @@ class _HomeScreenTvState extends State<HomeScreenTv> {
           height: 56,
           child: Row(
             children: [
-              Image.asset('assets/icon/logo_mark.png', width: 42, height: 42),
-              const SizedBox(width: 12),
               Expanded(
                 child: Center(
                   child: SingleChildScrollView(
@@ -266,7 +257,7 @@ class _HomeScreenTvState extends State<HomeScreenTv> {
                           !_sourceCatalogueSelected &&
                               ZModePrefs.streamKind == StreamKind.anime,
                           () => unawaited(
-                            _selectCatalogueTab(kind: StreamKind.anime),
+                            _selectCatalogueTab(StreamKind.anime),
                           ),
                         ),
                         tab(
@@ -275,28 +266,7 @@ class _HomeScreenTvState extends State<HomeScreenTv> {
                           !_sourceCatalogueSelected &&
                               ZModePrefs.streamKind == StreamKind.movie,
                           () => unawaited(
-                            _selectCatalogueTab(kind: StreamKind.movie),
-                          ),
-                        ),
-                        tab(
-                          context.l10n.metadataSourceCatalogue,
-                          'tv-home-tab-source',
-                          _sourceCatalogueSelected &&
-                              !HomeCataloguePrefs.stremioSelected,
-                          () => unawaited(
-                            _selectCatalogueTab(
-                              catalogue: HomeCatalogueKind.source,
-                            ),
-                          ),
-                        ),
-                        tab(
-                          'Stremio',
-                          'tv-home-tab-stremio',
-                          HomeCataloguePrefs.stremioSelected,
-                          () => unawaited(
-                            _selectCatalogueTab(
-                              catalogue: HomeCatalogueKind.stremio,
-                            ),
+                            _selectCatalogueTab(StreamKind.movie),
                           ),
                         ),
                       ],

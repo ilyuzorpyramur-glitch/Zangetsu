@@ -6,6 +6,7 @@ import '../models/home_section.dart';
 import '../models/media_detail.dart';
 import '../models/media_extras.dart';
 import '../models/media_item.dart';
+import '../models/person.dart';
 import '../models/provider_info.dart';
 import 'zmode_ids.dart';
 
@@ -30,7 +31,7 @@ class RemoteCatalogue {
 
   /// Public HTTPS endpoint (hostkey VPS, Caddy + Let's Encrypt on a sslip.io
   /// hostname — no domain needed yet).
-  static const String defaultBaseUrl = 'https://77-105-146-108.sslip.io';
+  static const String defaultBaseUrl = 'https://82-22-53-78.sslip.io';
 
   final Dio _dio;
 
@@ -78,6 +79,13 @@ class RemoteCatalogue {
                   .cast<Map<String, dynamic>>())
                 item(it),
             ],
+            // The row id tells the repository how to page this row in
+            // "See all" — the server rows are real slices of the catalogue,
+            // not a fixed 30-item sample.
+            more: BrowseMore(
+              sourceId: sourceId,
+              kind: (row['id'] ?? '') as String,
+            ),
           ),
       ];
     } catch (e) {
@@ -91,7 +99,9 @@ class RemoteCatalogue {
     String? genre,
     String? formatCode,
     String? statusCode,
+    String? seasonCode,
     int? year,
+    int? minScore,
     String sort = 'popular',
     int page = 1,
     int perPage = 30,
@@ -104,7 +114,9 @@ class RemoteCatalogue {
           if (genre != null) 'genre': genre,
           if (formatCode != null) 'format': formatCode,
           if (statusCode != null) 'status': statusCode,
+          if (seasonCode != null) 'season': seasonCode,
           if (year != null) 'year': year,
+          if (minScore != null) 'min_score': minScore,
           'sort': sort,
           'page': page,
           'per_page': perPage,
@@ -122,10 +134,44 @@ class RemoteCatalogue {
     }
   }
 
+  /// Everything a title list can be narrowed by (formats, statuses, years,
+  /// genres with counts) — the filter sheet reads its options from here, so a
+  /// format added to the catalogue appears without an app update.
+  Future<Map<String, dynamic>> filters() async {
+    final r = await _dio.get<Map<String, dynamic>>('/api/v1/filters');
+    return r.data ?? const {};
+  }
+
+  /// A character: Russian bio, and every title they appear in.
+  Future<Map<String, dynamic>?> character(int anilistId) async {
+    final r = await _dio.get<Map<String, dynamic>>(
+      '/api/v1/characters/$anilistId',
+    );
+    return r.data;
+  }
+
+  /// Next [days] days of airing episodes.
+  Future<List<Map<String, dynamic>>> schedule({int days = 7}) async {
+    final r = await _dio.get<Map<String, dynamic>>(
+      '/api/v1/schedule',
+      queryParameters: {'days': days},
+    );
+    return ((r.data?['items'] as List?) ?? const [])
+        .cast<Map<String, dynamic>>();
+  }
+
   /// Full title with characters and the server-side source matches.
   Future<Map<String, dynamic>?> title(int anilistId) async {
     final r = await _dio.get<Map<String, dynamic>>(
       '/api/v1/titles/by-anilist/$anilistId',
+    );
+    return r.data;
+  }
+
+  /// Same title, addressed by its MAL id (the schedule's fallback identity).
+  Future<Map<String, dynamic>?> titleByMal(int malId) async {
+    final r = await _dio.get<Map<String, dynamic>>(
+      '/api/v1/titles/by-mal/$malId',
     );
     return r.data;
   }
@@ -155,21 +201,49 @@ class RemoteCatalogue {
       type: ProviderType.anime,
       sourceId: ZmodeIds.sourceId,
       score: j['score'] == null ? null : ((j['score'] as num) * 10).round(),
-      format: j['format'] as String?,
+      format: (j['format_code'] ?? j['format']) as String?,
       durationMins: (j['duration_min'] as num?)?.toInt(),
       startDate: DateTime.tryParse((j['start_date'] as String?) ?? ''),
       endDate: DateTime.tryParse((j['end_date'] as String?) ?? ''),
       malId: (j['id_mal'] as num?)?.toInt(),
+      airingAt: DateTime.tryParse((j['next_airing_at'] as String?) ?? ''),
+      nextEpisode: (j['next_episode'] as num?)?.toInt(),
       castMembers: [
         for (final c in chars)
           CastMember(
             name: (c['name'] ?? '') as String,
-            role: c['role'] as String?,
+            role: _roleRu(c['role'] as String?),
             photo: c['image'] as String?,
+            person: (c['anilist_id'] as num?) == null
+                ? null
+                : PersonRef(
+                    id: (c['anilist_id'] as num).toInt(),
+                    source: PersonSource.anilistCharacter,
+                    name: (c['name'] ?? '') as String,
+                    photo: c['image'] as String?,
+                  ),
           ),
       ],
       cast: [for (final c in chars) (c['name'] ?? '') as String],
+      relations: [
+        for (final r in (j['relations'] as List? ?? const [])
+            .cast<Map<String, dynamic>>())
+          MediaRelation(
+            title: (r['title'] ?? '') as String,
+            cover: r['cover'] as String?,
+            relation: r['relation'] as String?,
+            malId: (r['mal_id'] as num?)?.toInt(),
+            anilistId: (r['anilist_id'] as num?)?.toInt(),
+          ),
+      ],
       synonyms: const [],
     );
   }
+
+  static String? _roleRu(String? role) => switch (role) {
+    'MAIN' => 'Главный',
+    'SUPPORTING' => 'Второстепенный',
+    'BACKGROUND' => 'Фоновый',
+    _ => role,
+  };
 }

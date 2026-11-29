@@ -485,6 +485,11 @@ class PlaybackPrefs {
   List<String>? get playerBarRight =>
       (_box.get('playerBarRight') as List?)?.cast<String>();
 
+  /// One-time: the dubbing button was added to an existing saved layout.
+  bool get dubsBarAdded =>
+      _box.get('dubsBarAdded', defaultValue: false) as bool;
+  Future<void> markDubsBarAdded() => _box.put('dubsBarAdded', true);
+
   Future<void> setPlayerBar(
     List<String> top,
     List<String> left,

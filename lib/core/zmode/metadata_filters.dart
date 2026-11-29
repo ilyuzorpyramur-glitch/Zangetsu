@@ -144,7 +144,7 @@ class MetaFilters {
 
 enum MetaSeason { winter, spring, summer, fall }
 
-enum MetaFormat { tv, movie, ova, special, manga, novel, oneShot }
+enum MetaFormat { tv, tvShort, movie, ova, special, ona, music, manga, novel, oneShot }
 
 enum MetaStatus { releasing, finished, notYetReleased, cancelled }
 
@@ -180,11 +180,15 @@ List<String> _metaGenresFor(ZKind kind) => switch (kind) {
   ZKind.anime || ZKind.manga || ZKind.novel => const [
     'Action',
     'Adventure',
+    'Boys Love',
     'Comedy',
     'Drama',
     'Ecchi',
     'Fantasy',
+    'Girls Love',
+    'Gourmet',
     'Horror',
+    'Josei',
     'Mahou Shoujo',
     'Mecha',
     'Music',
@@ -192,6 +196,9 @@ List<String> _metaGenresFor(ZKind kind) => switch (kind) {
     'Psychological',
     'Romance',
     'Sci-Fi',
+    'Seinen',
+    'Shoujo',
+    'Shounen',
     'Slice of Life',
     'Sports',
     'Supernatural',

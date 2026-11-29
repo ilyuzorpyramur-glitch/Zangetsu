@@ -667,13 +667,16 @@ String metaSeasonLabel(MetaSeason s) => switch (s) {
 };
 
 String metaFormatLabel(MetaFormat f) => switch (f) {
-  MetaFormat.tv => 'TV',
-  MetaFormat.movie => 'Movie',
+  MetaFormat.tv => 'Сериал',
+  MetaFormat.tvShort => 'Короткометражный',
+  MetaFormat.movie => 'Фильм',
   MetaFormat.ova => 'OVA',
-  MetaFormat.special => 'Special',
-  MetaFormat.manga => 'Manga',
-  MetaFormat.novel => 'Novel',
-  MetaFormat.oneShot => 'One shot',
+  MetaFormat.ona => 'ONA',
+  MetaFormat.special => 'Спешл',
+  MetaFormat.music => 'Клип',
+  MetaFormat.manga => 'Манга',
+  MetaFormat.novel => 'Ранобэ',
+  MetaFormat.oneShot => 'Ваншот',
 };
 
 String metaStatusLabel(MetaStatus s) => switch (s) {

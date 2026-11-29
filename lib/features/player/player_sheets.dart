@@ -283,6 +283,15 @@ class _AudioSubsSheetState extends State<_AudioSubsSheet> {
   Widget _subtitleChoices(PlayerCubit c, String subId) {
     final embedded = c.mediaSubtitleTracks;
     final soft = c.softSubs;
+    // Kodik's "Субтитры" records are separate FILES with burned-in subtitles,
+    // not soft tracks — they belong here, next to the soft subtitle choices,
+    // not in the dubbing list.
+    final subFiles = <String, List<VideoSource>>{};
+    for (final s in c.state.sources) {
+      if (s.kind != AudioKind.sub) continue;
+      final key = (s.label?.isNotEmpty ?? false) ? s.label! : 'Субтитры';
+      subFiles.putIfAbsent(key, () => []).add(s);
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
@@ -330,6 +339,20 @@ class _AudioSubsSheetState extends State<_AudioSubsSheet> {
                   },
                 ),
               ),
+              for (final e in subFiles.entries)
+                _SheetRow(
+                  label: e.key,
+                  subtitle: 'видео с вшитыми субтитрами'
+                      '${e.value.length > 1 ? ' · ${e.value.length} качества' : ''}',
+                  active: c.state.active?.label == e.key &&
+                      c.state.active?.kind == AudioKind.sub,
+                  onTap: () async {
+                    final best = sortByQuality(e.value).first;
+                    await c.selectSource(best);
+                    widget.onInteract();
+                    widget.onAfterChange?.call();
+                  },
+                ),
               if (c.sourceId == stremioSourceId) ...[
                 if (c.state.loadingAddonSubtitles)
                   Padding(

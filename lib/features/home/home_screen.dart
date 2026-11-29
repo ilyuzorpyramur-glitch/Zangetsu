@@ -66,7 +66,6 @@ import '../../core/ui/featured_carousel.dart';
 import '../../core/ui/featured_hero.dart';
 import '../../core/theme/theme_controller.dart';
 import '../../core/ui/poster_palette.dart';
-import 'metadata_switch_sheet.dart';
 import 'home_banner_header.dart';
 import 'home_catalogue_prefs.dart';
 import 'home_rows_slivers.dart';
@@ -324,23 +323,6 @@ class _HomeViewState extends State<_HomeView> {
         _sourceCatalogueSourceId = sl<ActiveSourceCubit>().state;
       }
     });
-  }
-
-  Future<void> _openHomeCataloguePicker() async {
-    final selection = await showMetadataSwitchSheet(
-      context,
-      sourceCatalogueSelected: HomeCataloguePrefs.sourceSelected,
-      stremioCatalogueSelected: HomeCataloguePrefs.stremioSelected,
-    );
-    if (!mounted || selection == null) return;
-    final mode = sl<ContentModeCubit>().state;
-    final kind = switch (selection) {
-      HomeCatalogueSelection.metadata => HomeCatalogueKind.metadata,
-      HomeCatalogueSelection.source => HomeCatalogueKind.source,
-      HomeCatalogueSelection.stremio => HomeCatalogueKind.stremio,
-    };
-    if (kind == HomeCataloguePrefs.catalogueKind) return;
-    await HomeCataloguePrefs.setCatalogue(mode, kind);
   }
 
   void _selectHomeCatalogueSource(String sourceId) {
@@ -865,32 +847,6 @@ class _HomeViewState extends State<_HomeView> {
       child: LayoutBuilder(
         builder: (context, constraints) {
           final splitEdgeHeader = edgeBanner && constraints.maxWidth < 520;
-          final brand = edgeBanner
-              ? IconButton(
-                  tooltip: 'Hataru',
-                  onPressed: () => _openHomeCataloguePicker(),
-                  icon: Image.asset(
-                    'assets/icon/logo_mark.png',
-                    width: 36,
-                    height: 36,
-                    fit: BoxFit.contain,
-                  ),
-                )
-              : GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onTap: () => _openHomeCataloguePicker(),
-                  child: Padding(
-                    // Only the padding is new: 22px of artwork is under the
-                    // 48px minimum tap target, and vertical padding alone
-                    // cannot shift a left-aligned image.
-                    padding: const EdgeInsets.symmetric(vertical: 8),
-                    child: Image.asset(
-                      'assets/icon/wordmark.png',
-                      height: 22,
-                      fit: BoxFit.contain,
-                    ),
-                  ),
-                );
           final actions = [
             HomeDownloadsAction(edgeBanner: edgeBanner),
             _notificationBell(context, edgeBanner: edgeBanner),
@@ -909,7 +865,7 @@ class _HomeViewState extends State<_HomeView> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Row(children: [brand, const Spacer(), ...actions]),
+                      Row(children: [const Spacer(), ...actions]),
                       ValueListenableBuilder<int>(
                         valueListenable: ZModePrefs.revision,
                         builder: (context, _, _) {
@@ -942,12 +898,7 @@ class _HomeViewState extends State<_HomeView> {
                   )
                 : Row(
                     children: [
-                      Expanded(
-                        child: Align(
-                          alignment: AlignmentDirectional.centerStart,
-                          child: brand,
-                        ),
-                      ),
+                      const Spacer(),
                       const _IncognitoChip(),
                       ...actions,
                       sourceSwitcher(),
@@ -1392,6 +1343,21 @@ class _HomeViewState extends State<_HomeView> {
               : (page) => section.more!.sourceId == ZmodeIds.sourceId
                     ? sl<MetadataRepository>().browseMore(section.more!, page)
                     : sl<SourceRepository>().browseMore(section.more!, page),
+          // Catalogue rows get the filter sheet and search right in the grid:
+          // "показать все" is where someone narrows by format/year/status.
+          onSearch: section.more?.sourceId == ZmodeIds.sourceId
+              ? (query, filters, page) async {
+                  final items = await sl<MetadataRepository>().searchFiltered(
+                    query,
+                    filters: filters,
+                    page: page,
+                  );
+                  return MediaItemPage(items: items, hasMore: items.length >= 30);
+                }
+              : null,
+          filterKind: section.more?.sourceId == ZmodeIds.sourceId
+              ? ZKind.anime
+              : null,
         ),
       ),
     ).then((_) {

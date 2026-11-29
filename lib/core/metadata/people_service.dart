@@ -1,9 +1,42 @@
 import '../models/person.dart';
+import '../zmode/remote_catalogue.dart';
 
-/// Skeleton build: person pages were filled from AniList / TMDB. With no
-/// metadata provider there is nothing to load.
+/// Character profiles for the detail screen's Cast tab.
+///
+/// The catalogue (our VPS) serves the Russian biography and every title the
+/// character appears in; nothing here talks to AniList directly.
 class PeopleService {
   PeopleService([Object? dio]);
 
-  Future<PersonProfile?> load(PersonRef ref) async => null;
+  final RemoteCatalogue _remote = RemoteCatalogue();
+
+  Future<PersonProfile?> load(PersonRef ref) async {
+    if (ref.source != PersonSource.anilistCharacter) return null;
+    final j = await _remote.character(ref.id);
+    if (j == null) return null;
+    final works = (j['works'] as List? ?? const [])
+        .cast<Map<String, dynamic>>();
+    return PersonProfile(
+      name: (j['name'] ?? ref.name) as String,
+      nativeName: j['name_native'] as String?,
+      photo: (j['image'] as String?) ?? ref.photo,
+      description: j['description'] as String?,
+      subtitle: 'Персонаж',
+      works: [
+        for (final w in works)
+          PersonWork(
+            title: (w['title'] ?? '') as String,
+            romaji: w['romaji'] as String?,
+            cover: w['cover'] as String?,
+            subtitle: (w['format'] as String?) ?? '',
+            malId: (w['mal_id'] as num?)?.toInt(),
+            anilistId: (w['anilist_id'] as num?)?.toInt(),
+            isReading: switch (w['format']) {
+              'MANGA' || 'NOVEL' || 'ONE_SHOT' => true,
+              _ => false,
+            },
+          ),
+      ],
+    );
+  }
 }

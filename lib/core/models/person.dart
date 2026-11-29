@@ -78,6 +78,7 @@ class PersonWork extends Equatable {
     this.cover,
     this.subtitle,
     this.malId,
+    this.anilistId,
     this.isReading = false,
   });
 
@@ -96,10 +97,13 @@ class PersonWork extends Equatable {
   /// the catalogue [isReading] names: MAL numbers manga and anime separately.
   final int? malId;
 
+  /// AniList's own id — the only identity many entries have (no MAL id).
+  final int? anilistId;
+
   /// True for a manga or light novel. An author's page is mostly these, and
   /// they cannot be opened on a video source.
   final bool isReading;
 
   @override
-  List<Object?> get props => [title, romaji, cover, subtitle, malId, isReading];
+  List<Object?> get props => [title, romaji, cover, subtitle, malId, anilistId, isReading];
 }

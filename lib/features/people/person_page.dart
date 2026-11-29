@@ -51,6 +51,7 @@ class _PersonPageState extends State<PersonPage> {
     cover: w.cover,
     isReading: w.isReading,
     malId: w.malId,
+    anilistId: w.anilistId,
     sourceId: widget.sourceId,
     fromReadingPage: !w.isReading,
   );
@@ -87,7 +88,7 @@ class _PersonPageState extends State<PersonPage> {
           if (p == null) {
             return const EmptyState(
               icon: Icons.person_off_outlined,
-              message: 'Couldn’t load this profile',
+              message: 'Не удалось загрузить профиль',
             );
           }
           return _content(p);
@@ -108,8 +109,8 @@ class _PersonPageState extends State<PersonPage> {
           SliverToBoxAdapter(
             child: _sectionLabel(
               widget.person.source == PersonSource.anilistStaff
-                  ? 'Roles'
-                  : 'Appears in',
+                  ? 'Роли'
+                  : 'Снимался в',
             ),
           ),
           SliverPadding(

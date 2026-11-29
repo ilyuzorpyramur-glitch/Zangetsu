@@ -14,6 +14,7 @@ class _ControlsOverlay extends StatelessWidget {
     required this.onAudioSubs,
     required this.onQuality,
     required this.onSources,
+    required this.onDubs,
     required this.onLock,
     required this.onRotate,
     required this.portraitMode,
@@ -57,6 +58,7 @@ class _ControlsOverlay extends StatelessWidget {
   final VoidCallback onAudioSubs;
   final VoidCallback onQuality;
   final VoidCallback onSources;
+  final VoidCallback onDubs;
   final VoidCallback onLock;
   final VoidCallback
   onRotate; // flip between locked landscape and locked portrait
@@ -385,6 +387,18 @@ class _ControlsOverlay extends StatelessWidget {
     return out;
   }
 
+  /// Sources of the active dubbing: a provider that ships one file per quality
+  /// (Kodik) has a real quality choice even without an HLS ladder.
+  List<VideoSource> get _qualityPeers {
+    final a = state.active;
+    final label = a?.label;
+    if (a == null || label == null || label.isEmpty) return const [];
+    return [
+      for (final s in state.sources)
+        if (s.label == label && s.kind == a.kind) s,
+    ];
+  }
+
   /// Icon, tooltip and action for the controls that render the same wherever
   /// they're placed. Returns null when the control isn't available right now
   /// (no second quality to pick, a single-episode item, no PiP support).
@@ -398,12 +412,19 @@ class _ControlsOverlay extends StatelessWidget {
       case 'quality':
         // Nothing to switch inside the stream that's playing -> no button,
         // rather than a menu of other servers pretending to be qualities.
-        if (state.qualities.isEmpty && c.mediaVideoTracks.length <= 1) {
+        // A Kodik-style provider ships one file per quality, so a dub with
+        // several qualities counts as a choice too.
+        if (state.qualities.isEmpty &&
+            c.mediaVideoTracks.length <= 1 &&
+            _qualityPeers.length <= 1) {
           return null;
         }
-        return (Icons.high_quality_rounded, 'Quality', onQuality);
+        return (Icons.high_quality_rounded, 'Качество', onQuality);
       case 'sources':
-        return (Icons.layers_rounded, 'Sources', onSources);
+        // Old layouts saved this id; it opens the same dubbing picker.
+        return (Icons.record_voice_over_rounded, 'Озвучка', onDubs);
+      case 'dubs':
+        return (Icons.record_voice_over_rounded, 'Озвучка', onDubs);
       case 'more':
         return (Icons.more_vert_rounded, 'More', () => _showMore(context));
       case 'episodes':

@@ -825,7 +825,11 @@ class _ScheduleBodyState extends State<ScheduleBody>
           onTap: () => openCanonical(
             context,
             kind: ZKind.anime,
-            id: e.malId == null ? null : 'mal:${e.malId}',
+            // The catalogue's detail route is keyed by AniList id; a MAL id
+            // alone would open nothing in it.
+            id: e.anilistId != null
+                ? 'al:${e.anilistId}'
+                : (e.malId == null ? null : 'mal:${e.malId}'),
             title: e.title,
             coverUrl: e.coverUrl,
           ),

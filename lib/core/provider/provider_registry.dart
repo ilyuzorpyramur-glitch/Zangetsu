@@ -42,29 +42,12 @@ class BuiltinProvider {
 }
 
 const List<BuiltinProvider> kBuiltinProviders = [
+  // Every title plays through Kodik: one search returns all Russian dubs and,
+  // per dub, every quality. The JS asset carries the Kodik API token.
   BuiltinProvider(
-    name: 'anilibria',
-    title: 'AniLibria',
-    asset: 'providers/anilibria.js',
-    iconAsset: 'assets/icon/providers/anilibria.png',
-  ),
-  BuiltinProvider(
-    name: 'anilib',
-    title: 'AnimeLib',
-    asset: 'providers/anilib.js',
-    iconAsset: 'assets/icon/providers/anilib.png',
-  ),
-  BuiltinProvider(
-    name: 'animevost',
-    title: 'AnimeVost',
-    asset: 'providers/animevost.js',
-    iconAsset: 'assets/icon/providers/animevost.png',
-  ),
-  BuiltinProvider(
-    name: 'yummyanime',
-    title: 'YummyAnime',
-    asset: 'providers/yummyanime.js',
-    iconAsset: 'assets/icon/providers/yummyanime.png',
+    name: 'kodik',
+    title: 'Kodik',
+    asset: 'providers/kodik.js',
   ),
 ];
 
@@ -450,6 +433,24 @@ class ProviderRegistry {
     final keys = _box.keys
         .map((k) => k.toString())
         .where((k) => repoUrlOf(k) == kBundledRepoUrl || !k.contains(kProviderKeySep))
+        .toList();
+    for (final k in keys) {
+      final sourceId = sourceIdOf(k);
+      _manager.remove(sourceId);
+      _bundledJs.remove(sourceId);
+      await _box.delete(k);
+    }
+  }
+
+  /// Same as [purgeBundled], but keeps the bundles the current APK ships.
+  /// A site list shrinks between builds (the per-site anime providers were
+  /// dropped for Kodik), and their left-over entries kept being probed on
+  /// every play with `no cached JS source` — dead weight in front of playback.
+  Future<void> purgeBundledExcept(Set<String> keep) async {
+    final keys = _box.keys
+        .map((k) => k.toString())
+        .where((k) => repoUrlOf(k) == kBundledRepoUrl || !k.contains(kProviderKeySep))
+        .where((k) => !keep.contains(sourceIdOf(k)))
         .toList();
     for (final k in keys) {
       final sourceId = sourceIdOf(k);

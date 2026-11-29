@@ -215,7 +215,7 @@ class _SeeAllScreenState extends State<SeeAllScreen> {
       context,
       kind,
       _filters,
-      showStatus: false,
+      showStatus: true,
     );
     if (!mounted || picked == null) return;
     setState(() => _filters = picked);

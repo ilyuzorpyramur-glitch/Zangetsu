@@ -30,6 +30,7 @@ class PlayerControl {
 const List<PlayerControl> kPlayerControls = [
   PlayerControl('speed', 'Speed', Icons.speed_rounded),
   PlayerControl('tracks', 'Audio & subs', Icons.subtitles_rounded),
+  PlayerControl('dubs', 'Озвучка', Icons.record_voice_over_rounded),
   PlayerControl('quality', 'Quality', Icons.high_quality_rounded),
   PlayerControl('sources', 'Sources', Icons.layers_rounded),
   PlayerControl('more', 'More', Icons.more_vert_rounded, pinned: true),
@@ -95,11 +96,38 @@ class PlayerControlsConfig {
   static const List<String> defaultLeft = [
     'speed',
     'tracks',
+    'dubs',
     'quality',
     'sources',
     'more',
   ];
   static const List<String> defaultRight = ['episodes', 'rotate', 'fit'];
+
+  /// Puts the dubbing button next to the audio one in a layout saved before
+  /// the button existed. Returns [cfg] untouched once it is placed anywhere.
+  static PlayerControlsConfig withDubbing(PlayerControlsConfig cfg) {
+    if (cfg.top.contains('dubs') ||
+        cfg.left.contains('dubs') ||
+        cfg.right.contains('dubs')) {
+      return cfg;
+    }
+    List<String> ren(List<String> ids) => [
+      for (final id in ids) id == 'sources' ? 'dubs' : id,
+    ];
+    if (cfg.top.contains('sources') ||
+        cfg.left.contains('sources') ||
+        cfg.right.contains('sources')) {
+      return PlayerControlsConfig(
+        top: ren(cfg.top),
+        left: ren(cfg.left),
+        right: ren(cfg.right),
+      );
+    }
+    final left = [...cfg.left];
+    final at = left.indexOf('tracks');
+    left.insert(at >= 0 ? at + 1 : 0, 'dubs');
+    return PlayerControlsConfig(top: cfg.top, left: left, right: cfg.right);
+  }
 
   static const PlayerControlsConfig defaults = PlayerControlsConfig(
     top: defaultTop,

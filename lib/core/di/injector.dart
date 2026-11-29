@@ -916,6 +916,15 @@ Future<void> initDependencies({bool Function()? isOffline}) async {
       debugPrint('[builtin] ${builtin.name} seed failed: $e');
     }
   }
+  // Drop bundled entries this build no longer ships, so a removed site never
+  // sits in front of playback waiting on JS that isn't in the APK.
+  try {
+    await registry.purgeBundledExcept(
+      {for (final b in kBuiltinProviders) b.name},
+    );
+  } catch (e) {
+    debugPrint('[builtin] purge failed: $e');
+  }
   // Load the providers persisted from previous launches (installed sites and
   // anything a backup restored).
   // Load repo-installed JS providers into the runtime. Bounded so a provider

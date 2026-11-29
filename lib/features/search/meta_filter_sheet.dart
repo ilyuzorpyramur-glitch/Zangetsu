@@ -137,8 +137,8 @@ class _MetaFilterSheetState extends State<_MetaFilterSheet> {
                         l10n.year,
                         [
                           for (
-                            var y = DateTime.now().year;
-                            y > DateTime.now().year - 25;
+                            var y = DateTime.now().year + 1;
+                            y >= 1960;
                             y--
                           )
                             y,
@@ -495,11 +495,16 @@ class _MetaFilterSheetState extends State<_MetaFilterSheet> {
   List<MetaFormat> _formats() {
     if (_isVideo) return const [MetaFormat.tv, MetaFormat.movie];
     if (widget.kind == ZKind.anime) {
+      // Every format the catalogue actually holds — a filter list that hides
+      // ONA/ONA-shorts/music can never reach those titles.
       return const [
         MetaFormat.tv,
+        MetaFormat.tvShort,
         MetaFormat.movie,
         MetaFormat.ova,
+        MetaFormat.ona,
         MetaFormat.special,
+        MetaFormat.music,
       ];
     }
     return const [];
@@ -514,26 +519,29 @@ class _MetaFilterSheetState extends State<_MetaFilterSheet> {
   };
 
   static String _seasonLabel(MetaSeason s) => switch (s) {
-    MetaSeason.winter => 'Winter',
-    MetaSeason.spring => 'Spring',
-    MetaSeason.summer => 'Summer',
-    MetaSeason.fall => 'Fall',
+    MetaSeason.winter => 'Зима',
+    MetaSeason.spring => 'Весна',
+    MetaSeason.summer => 'Лето',
+    MetaSeason.fall => 'Осень',
   };
 
   static String _formatLabel(MetaFormat f) => switch (f) {
-    MetaFormat.tv => 'TV',
-    MetaFormat.movie => 'Movie',
+    MetaFormat.tv => 'Сериал',
+    MetaFormat.tvShort => 'Короткометражный',
+    MetaFormat.movie => 'Фильм',
     MetaFormat.ova => 'OVA',
-    MetaFormat.special => 'Special',
-    MetaFormat.manga => 'Manga',
-    MetaFormat.novel => 'Novel',
-    MetaFormat.oneShot => 'One shot',
+    MetaFormat.ona => 'ONA',
+    MetaFormat.special => 'Спешл',
+    MetaFormat.music => 'Клип',
+    MetaFormat.manga => 'Манга',
+    MetaFormat.novel => 'Ранобэ',
+    MetaFormat.oneShot => 'Ваншот',
   };
 
   static String _statusLabel(MetaStatus s) => switch (s) {
-    MetaStatus.releasing => 'Airing',
-    MetaStatus.finished => 'Finished',
-    MetaStatus.notYetReleased => 'Upcoming',
-    MetaStatus.cancelled => 'Cancelled',
+    MetaStatus.releasing => 'Онгоинг',
+    MetaStatus.finished => 'Завершён',
+    MetaStatus.notYetReleased => 'Анонс',
+    MetaStatus.cancelled => 'Отменён',
   };
 }

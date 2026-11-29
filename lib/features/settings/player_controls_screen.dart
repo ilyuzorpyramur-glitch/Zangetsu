@@ -29,11 +29,16 @@ class _PlayerControlsScreenState extends State<PlayerControlsScreen> {
   @override
   void initState() {
     super.initState();
-    final cfg = PlayerControlsConfig(
+    var cfg = PlayerControlsConfig(
       top: _prefs.playerBarTop ?? PlayerControlsConfig.defaultTop,
       left: _prefs.playerBarLeft ?? PlayerControlsConfig.defaultLeft,
       right: _prefs.playerBarRight ?? PlayerControlsConfig.defaultRight,
     ).sanitised();
+    if (!_prefs.dubsBarAdded) {
+      cfg = PlayerControlsConfig.withDubbing(cfg);
+      _prefs.markDubsBarAdded();
+      _prefs.setPlayerBar(cfg.top, cfg.left, cfg.right);
+    }
     _top = [...cfg.top];
     _left = [...cfg.left];
     _right = [...cfg.right];

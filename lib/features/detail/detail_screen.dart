@@ -123,8 +123,6 @@ import '../../core/tv/tv_focusable.dart';
 import '../../core/tv/tv_list_focusable.dart';
 import '../../core/zmode/metadata_repository.dart';
 import '../../core/zmode/source_matcher.dart';
-import '../../core/ui/source_switcher.dart';
-import '../sources/zangetsu_sources_screen.dart';
 import '../../core/zmode/match_store.dart';
 import '../../core/zmode/zmode_ids.dart';
 import '../../core/aniyomi/aniyomi_image_provider.dart';
@@ -1156,29 +1154,6 @@ class _DetailViewState extends State<_DetailView>
   /// and a dimmed Play, and the only way out was knowing that the source name
   /// above is tappable. Same picker, same effect — [SourceMatcher.chooseSource]
   /// is what the source row itself calls.
-  Future<void> _switchSource() async {
-    final c = ZmodeIds.parseShow(widget.item.url);
-    if (c == null || !sl.isRegistered<SourceMatcher>()) return;
-    final matcher = sl<SourceMatcher>();
-    final cubit = context.read<DetailCubit>();
-    SourceSwitcher(
-      currentId: matcher.sourceForTitle(c) ?? '',
-      onChanged: (_) {},
-      onInstallSources: () => Navigator.of(context).push(
-        MaterialPageRoute<void>(
-          builder: (_) => const ZangetsuSourcesScreen(openToRepos: true),
-        ),
-      ),
-    ).showPicker(
-      context,
-      onPick: (id) async {
-        await matcher.chooseSource(c, id);
-        // dropCache: false — the source just switched TO was never in it.
-        cubit.refresh(dropCache: false);
-      },
-    );
-  }
-
   /// Long-press an episode or chapter → the actions menu.
   ///
   /// Streaming gets the player rows too (choosing where it plays, this once —
@@ -3097,8 +3072,8 @@ class _DetailViewState extends State<_DetailView>
             resumeIndex: _resumeIndex,
             hasAnyMark: hasAnyMark,
             trackerProgress: _trackerProgress,
-            nextAiringEpisode: _nextAiringEpisode,
-            nextAiringAt: _nextAiringAt,
+            nextAiringEpisode: _nextAiringEpisode ?? detail.nextEpisode,
+            nextAiringAt: _nextAiringAt ?? detail.airingAt,
             onOpen: (fullIndex) =>
                 _openPlayer(eps, fullIndex, detail, category),
             // Reading has no player to pick, but it does have the marking
@@ -3115,8 +3090,9 @@ class _DetailViewState extends State<_DetailView>
             resumeChapter: readResume == null || eps.isEmpty
                 ? null
                 : eps[readResume.index],
-            // Only a catalogue title has another source to fall back on.
-            onSwitchSource: ZmodeIds.isZ(item.url) ? _switchSource : null,
+            // The catalogue is the only source a title has now; the switcher
+            // could only ever offer a choice that does not exist.
+            onSwitchSource: null,
             isReading: isReading,
             filmMeta: _filmMeta(detail),
             filmTitle: detail.title,

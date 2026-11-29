@@ -4,6 +4,7 @@ import 'package:equatable/equatable.dart';
 class AiringEntry extends Equatable {
   const AiringEntry({
     required this.malId,
+    this.anilistId,
     required this.title,
     required this.coverUrl,
     required this.episode,
@@ -15,6 +16,10 @@ class AiringEntry extends Equatable {
   });
 
   final int? malId;
+
+  /// AniList's id — what the catalogue's detail route is keyed by; MAL is only
+  /// the fallback for the "my list" matcher.
+  final int? anilistId;
   final String title;
 
   /// The other title AniList had (romaji when [title] is the English one).
@@ -37,8 +42,8 @@ class AiringEntry extends Equatable {
 
   @override
   List<Object?> get props =>
-      [malId, title, altTitle, coverUrl, episode, airsAtLocal, format,
-       bannerUrl, synopsis];
+      [malId, anilistId, title, altTitle, coverUrl, episode, airsAtLocal,
+       format, bannerUrl, synopsis];
 }
 
 /// One upcoming movie/TV title (from TMDB upcoming / on_the_air).

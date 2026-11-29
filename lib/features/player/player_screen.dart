@@ -2482,11 +2482,14 @@ class _PlayerScreenState extends State<PlayerScreen> {
   /// Settings is live the moment you come back to the player.
   PlayerControlsConfig get _barConfig {
     final p = sl<PlaybackPrefs>();
-    return PlayerControlsConfig(
+    final cfg = PlayerControlsConfig(
       top: p.playerBarTop ?? PlayerControlsConfig.defaultTop,
       left: p.playerBarLeft ?? PlayerControlsConfig.defaultLeft,
       right: p.playerBarRight ?? PlayerControlsConfig.defaultRight,
     ).sanitised();
+    if (p.dubsBarAdded) return cfg;
+    unawaited(p.markDubsBarAdded());
+    return PlayerControlsConfig.withDubbing(cfg);
   }
 
   /// Settings, from the top bar. Pushed over the player rather than replacing
@@ -3804,11 +3807,29 @@ class _PlayerScreenState extends State<PlayerScreen> {
             },
           ),
       ];
+    } else if (_qualityPeers().length > 1) {
+      // A provider that ships one file per quality (Kodik) has no HLS ladder
+      // to read: the qualities ARE the resolved sources of this dubbing.
+      final peers = sortByQuality(_qualityPeers());
+      final current = _c.state.active;
+      rows = [
+        for (final s in peers)
+          _SheetRow(
+            label: s.quality?.isNotEmpty == true ? s.quality! : 'Авто',
+            active: s == current,
+            onTap: () async {
+              Navigator.pop(context);
+              await _c.selectSource(s);
+              await _maybeRecast();
+              _bumpControls();
+            },
+          ),
+      ];
     } else {
       // Neither an HLS ladder nor renditions inside the stream: this file has
       // exactly one video track, so there is no quality to switch. The other
       // resolved sources are separate files on separate servers — they belong
-      // in the Sources sheet, not here.
+      // in the dubbing sheet, not here.
       return;
     }
     if (rows.isEmpty) return;
@@ -3835,45 +3856,88 @@ class _PlayerScreenState extends State<PlayerScreen> {
     _bumpControls();
   }
 
+  /// Sources of the ACTIVE dubbing — the pool its quality picker works on.
+  List<VideoSource> _qualityPeers() {
+    final a = _c.state.active;
+    if (a == null) return const [];
+    final label = a.label;
+    if (label == null || label.isEmpty) return const [];
+    return [
+      for (final s in _c.state.sources)
+        if (s.label == label && s.kind == a.kind) s,
+    ];
+  }
+
+  /// Dubbing picker. Kodik ships one file per (translation × quality), so the
+  /// old flat "Sources" list read as the same studio five times with a
+  /// different "· 720p" on each row. Here a row is a translation and the
+  /// quality button picks the quality inside it.
   void _openSourceSheet() {
     if (widget.sourceId == stremioSourceId && !widget.localOnly) {
       unawaited(_openStremioSourceSheet());
       return;
     }
-    final kinds = availableKinds(_c.state.sources);
+    final dubs = <String, List<VideoSource>>{};
+    final subs = <String, List<VideoSource>>{};
+    for (final s in _c.state.sources) {
+      final key = (s.label?.isNotEmpty ?? false) ? s.label! : 'Без названия';
+      (s.kind == AudioKind.sub ? subs : dubs).putIfAbsent(key, () => []).add(s);
+    }
+    final active = _c.state.active;
+    Widget rowFor(String label, List<VideoSource> group) {
+      final best = sortByQuality(group);
+      final q = best.first.quality?.isNotEmpty == true
+          ? best.first.quality!
+          : '';
+      return _SheetRow(
+        label: label,
+        subtitle: group.length > 1
+            ? '${group.length} качеств${q.isNotEmpty ? ' · до $q' : ''}'
+            : q,
+        active: active?.label == label,
+        onLongPress: () => copyPlaybackLink(context, best.first.url),
+        onTap: () async {
+          Navigator.pop(context);
+          final wanted = active?.quality;
+          final pick = sortByQuality(group).firstWhere(
+            (s) => s.quality == wanted,
+            orElse: () => best.first,
+          );
+          await _c.selectSource(pick);
+          await _maybeRecast();
+          _bumpControls();
+        },
+      );
+    }
+
     _sheet<void>(
       _SheetColumn(
-        header: context.l10n.sources,
+        header: 'Озвучка',
         children: [
-          for (final k in kinds)
-            for (final s in sortByQuality(sourcesForKind(_c.state.sources, k)))
-              _SheetRow(
-                // Prefer the provider's own per-mirror name (e.g. a HubCloud
-                // server) AND append its resolution (e.g. "… · 1080p"), matching
-                // how CloudStream shows it; fall back to kind + quality/container
-                // when the source has no name of its own.
-                label: s.label?.isNotEmpty == true
-                    ? _sourceLabelWithQuality(s.label!, s.quality)
-                    // Only prefix the audio kind when it's a real sub/dub — an
-                    // `unknown` kind (e.g. Aniyomi sources) would otherwise read
-                    // as a stray "UNKNOWN •".
-                    : '${k != AudioKind.unknown ? '${k.name.toUpperCase()} • ' : ''}'
-                          '${s.quality?.isNotEmpty == true ? s.quality : s.container.name}',
-                active: s == _c.state.active,
-                onLongPress: () => copyPlaybackLink(context, s.url),
-                onTap: () async {
-                  Navigator.pop(context);
-                  await _c.selectSource(
-                    s,
-                  ); // remembers this source for the title
-                  await _maybeRecast();
-                  _bumpControls();
-                },
+          if (dubs.isEmpty)
+            _SheetRow(
+              label: 'Нет озвучек',
+              active: false,
+              onTap: () => Navigator.pop(context),
+            ),
+          for (final e in dubs.entries) rowFor(e.key, e.value),
+          if (subs.isNotEmpty) ...[
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 18, 24, 6),
+              child: Text(
+                'Версии с субтитрами',
+                style: AppText.overline.copyWith(
+                  color: AppColors.textTertiary,
+                ),
               ),
+            ),
+            for (final e in subs.entries) rowFor(e.key, e.value),
+          ],
         ],
       ),
     );
   }
+
 
   // ── Build ───────────────────────────────────────────────────────────────
 
@@ -4657,6 +4721,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
                           onAudioSubs: _openAudioSubsSheet,
                           onQuality: _openQualitySheet,
                           onSources: _openSourceSheet,
+                          onDubs: _openSourceSheet,
                           onLock: _toggleLock,
                           onSettings: _openSettings,
                           barConfig: _barConfig,

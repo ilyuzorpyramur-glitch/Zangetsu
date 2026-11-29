@@ -140,21 +140,104 @@ class MetadataRepository implements CatalogueRepository {
     return rows;
   }
 
-  bool get supportsFilters => false;
+  bool get supportsFilters => true;
+
+  /// Wire values for one catalogue request. Empty/null when the filter is not
+  /// set, so an untouched sheet keeps the plain path.
+  ({String? format, String? status, String? season, int? year, int? minScore, String sort})
+  _wire(MetaFilters? f) {
+    if (f == null) {
+      return (
+        format: null,
+        status: null,
+        season: null,
+        year: null,
+        minScore: null,
+        sort: 'popular',
+      );
+    }
+    final sort = switch (f.sort) {
+      MetaSort.newest || MetaSort.trending => 'new',
+      MetaSort.score => 'score',
+      MetaSort.title => 'title',
+      MetaSort.popularity => 'popular',
+    };
+    final format = switch (f.format) {
+      MetaFormat.tv => 'TV',
+      MetaFormat.tvShort => 'TV_SHORT',
+      MetaFormat.movie => 'MOVIE',
+      MetaFormat.special => 'SPECIAL',
+      MetaFormat.ova => 'OVA',
+      MetaFormat.ona => 'ONA',
+      MetaFormat.music => 'MUSIC',
+      _ => null,
+    };
+    final status = switch (f.status) {
+      MetaStatus.releasing => 'RELEASING',
+      MetaStatus.finished => 'FINISHED',
+      MetaStatus.notYetReleased => 'NOT_YET_RELEASED',
+      MetaStatus.cancelled => 'CANCELLED',
+      _ => null,
+    };
+    final season = switch (f.season) {
+      MetaSeason.winter => 'WINTER',
+      MetaSeason.spring => 'SPRING',
+      MetaSeason.summer => 'SUMMER',
+      MetaSeason.fall => 'FALL',
+      _ => null,
+    };
+    return (
+      format: format,
+      status: status,
+      season: season,
+      year: f.year,
+      minScore: f.minScore,
+      sort: sort,
+    );
+  }
+
+  Future<({List<MediaItem> items, int total})> _browse(
+    MetaFilters? f, {
+    String? search,
+    String sort = 'popular',
+    int page = 1,
+  }) {
+    final w = _wire(f);
+    return _remote.catalog(
+      search: search,
+      genre: (f?.genres.isEmpty ?? true) ? null : f!.genres.join(','),
+      formatCode: w.format,
+      statusCode: w.status,
+      seasonCode: w.season,
+      year: w.year,
+      minScore: w.minScore,
+      sort: f == null ? sort : w.sort,
+      page: page,
+    );
+  }
 
   Future<List<MediaItem>> searchFiltered(
     String query, {
     MetaFilters? filters,
     int page = 1,
-  }) async => const <MediaItem>[];
+  }) async => (await _browse(filters, search: query, page: page)).items;
 
   Future<List<MediaItem>> tvSearchWithSourceRecovery(
     String query, {
     MetaFilters? filters,
   }) async => const <MediaItem>[];
 
-  Future<List<MediaItem>> browseMore(BrowseMore more, int page) async =>
-      const <MediaItem>[];
+  /// "See all" pages the server with the SAME question the row asked.
+  Future<List<MediaItem>> browseMore(BrowseMore more, int page) async {
+    final r = switch (more.kind) {
+      'new' => await _browse(null, sort: 'new', page: page),
+      'airing' => await _browse(null, sort: 'airing', page: page),
+      'top' => await _browse(null, sort: 'score', page: page),
+      'movies' => await _remote.catalog(formatCode: 'MOVIE', page: page),
+      _ => await _browse(null, page: page),
+    };
+    return r.items;
+  }
 
   Future<MediaItemPage> streamingServicePage(
     int providerId, {
@@ -183,7 +266,11 @@ class MetadataRepository implements CatalogueRepository {
     int page = 1,
   }) async {
     try {
-      final r = await _remote.catalog(search: query, page: page);
+      final r = await _browse(
+        MetaFilters.fromJson(filtersJson),
+        search: query,
+        page: page,
+      );
       return (
         items: r.items,
         outcome: r.items.isEmpty ? SourceOutcome.empty : SourceOutcome.ok,
@@ -207,9 +294,15 @@ class MetadataRepository implements CatalogueRepository {
     if (show == null) {
       return _sources.detail(url, category: category, sourceId: sourceId);
     }
-    final anilistId = int.tryParse(show.id.replaceFirst('al:', ''));
-    if (anilistId == null) throw _noMetadata();
-    final json = await _remote.title(anilistId);
+    final rawId = show.id;
+    final anilistId = int.tryParse(rawId.replaceFirst('al:', ''));
+    final malId = rawId.startsWith('mal:')
+        ? int.tryParse(rawId.substring(4))
+        : null;
+    if (anilistId == null && malId == null) throw _noMetadata();
+    final json = malId != null
+        ? await _remote.titleByMal(malId)
+        : await _remote.title(anilistId!);
     if (json == null) throw ProviderException('Тайтла нет в каталоге');
     final meta = _remote.detail(json, url: url);
     _titles[show.key] = (
@@ -231,7 +324,31 @@ class MetadataRepository implements CatalogueRepository {
           sourceId: link['id'] as String,
         );
         if (d.episodes.isNotEmpty) {
-          return meta.copyWith(episodes: d.episodes);
+          // The catalogue lists this episode; the source only says where to
+          // play it. Hand the player `zm://…/ep/<index>` — that is the url the
+          // resolver understands, and it maps the index straight back to this
+          // source's episode list (PlaybackResolver._episodeAtIndex).
+          final eps = <Episode>[];
+          for (var i = 0; i < d.episodes.length; i++) {
+            final e = d.episodes[i];
+            eps.add(Episode(
+              id: e.id,
+              title: e.title,
+              number: e.number,
+              url: ZmodeIds.episodeUrl(show, i + 1),
+              date: e.date,
+              thumbnail: e.thumbnail,
+              filler: e.filler,
+              season: e.season,
+              scanlator: e.scanlator,
+              description: e.description,
+              metaTitle: e.metaTitle,
+              rating: e.rating,
+              runtimeMinutes: e.runtimeMinutes,
+              unavailable: e.unavailable,
+            ));
+          }
+          return meta.copyWith(episodes: eps);
         }
       } catch (e) {
         debugPrint('[metadata] source ${link['id']} failed: $e');
