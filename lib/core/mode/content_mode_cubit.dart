@@ -9,6 +9,7 @@ import '../di/injector.dart';
 import '../repository/source_repository.dart';
 import '../state/active_source_cubit.dart';
 import '../zmode/zmode_ids.dart';
+import '../zmode/zmode_prefs.dart';
 import 'content_mode.dart';
 
 /// App-wide content mode (anime | manga | novel), persisted across launches.
@@ -61,6 +62,12 @@ class ContentModeCubit extends Cubit<ContentMode> {
   void _fallBackToModeSource(ContentMode m) {
     if (!sl.isRegistered<SourceRepository>()) return;
     if (_sourceInMode(_active.state, m)) return; // already fits — keep it
+    // Zangetsu Mode on: the catalogue is our own in every mode, so entering
+    // Manga must land on it rather than on an extension the user may not have.
+    if (ZModePrefs.enabled && _sourceInMode(ZmodeIds.sourceId, m)) {
+      _active.setSource(ZmodeIds.sourceId);
+      return;
+    }
     for (final s in sl<SourceRepository>().loadedSources) {
       // The metadata router ('zm') has no catalogue of its own in this build:
       // browse lands on a real site instead.

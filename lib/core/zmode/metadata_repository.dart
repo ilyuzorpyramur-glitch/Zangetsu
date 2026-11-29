@@ -135,8 +135,9 @@ class MetadataRepository implements CatalogueRepository {
     String category = 'sub',
     String? sourceId,
   }) async {
-    final rows = await _remote.home();
-    _homeCache[_browseKind()] = rows;
+    final kind = _browseKind();
+    final rows = await _remote.home(kind: kind);
+    _homeCache[kind] = rows;
     return rows;
   }
 
@@ -204,6 +205,7 @@ class MetadataRepository implements CatalogueRepository {
   }) {
     final w = _wire(f);
     return _remote.catalog(
+      kind: _browseKind(),
       search: search,
       genre: (f?.genres.isEmpty ?? true) ? null : f!.genres.join(','),
       formatCode: w.format,
@@ -252,7 +254,7 @@ class MetadataRepository implements CatalogueRepository {
     String category = 'sub',
     String? sourceId,
   }) async {
-    final r = await _remote.catalog(search: query);
+    final r = await _remote.catalog(search: query, kind: _browseKind());
     return r.items;
   }
 
@@ -304,7 +306,7 @@ class MetadataRepository implements CatalogueRepository {
         ? await _remote.titleByMal(malId)
         : await _remote.title(anilistId!);
     if (json == null) throw ProviderException('Тайтла нет в каталоге');
-    final meta = _remote.detail(json, url: url);
+    final meta = _remote.detail(json, url: url, kind: show.kind);
     _titles[show.key] = (
       title: meta.title,
       alt: meta.englishTitle,

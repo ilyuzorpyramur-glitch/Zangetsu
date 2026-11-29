@@ -37,10 +37,24 @@ class RemoteCatalogue {
 
   String get sourceId => ZmodeIds.sourceId;
 
-  static String _showUrl(int anilistId) =>
-      ZmodeIds.showUrl(ZCanonical(ZKind.anime, 'al:$anilistId'));
+  static String _showUrl(int anilistId, ZKind kind) =>
+      ZmodeIds.showUrl(ZCanonical(kind, 'al:$anilistId'));
 
-  MediaItem item(Map<String, dynamic> j) {
+  /// The wire name of a catalogue half. Only anime and manga are served by
+  /// this API; movie/TV mode keeps reading the anime rows it always did.
+  static String _kindName(ZKind kind) => switch (kind) {
+    ZKind.manga => 'manga',
+    ZKind.novel => 'novel',
+    _ => 'anime',
+  };
+
+  static ProviderType _providerType(ZKind kind) => switch (kind) {
+    ZKind.manga => ProviderType.manga,
+    ZKind.novel => ProviderType.novel,
+    _ => ProviderType.anime,
+  };
+
+  MediaItem item(Map<String, dynamic> j, {ZKind kind = ZKind.anime}) {
     final anilistId = (j['anilist_id'] as num).toInt();
     return MediaItem(
       id: 'al:$anilistId',
@@ -48,8 +62,8 @@ class RemoteCatalogue {
       englishTitle: j['title_original'] as String?,
       cover: j['cover'] as String?,
       banner: j['banner'] as String?,
-      url: _showUrl(anilistId),
-      type: ProviderType.anime,
+      url: _showUrl(anilistId, kind),
+      type: _providerType(kind),
       sourceId: ZmodeIds.sourceId,
       genres: (j['genres'] as List?)?.cast<String>() ?? const [],
       status: _status(j['status_code'] as String?),
@@ -66,9 +80,12 @@ class RemoteCatalogue {
     _ => MediaStatus.unknown,
   };
 
-  Future<List<HomeSection>> home() async {
+  Future<List<HomeSection>> home({ZKind kind = ZKind.anime}) async {
     try {
-      final r = await _dio.get<Map<String, dynamic>>('/api/v1/home');
+      final r = await _dio.get<Map<String, dynamic>>(
+        '/api/v1/home',
+        queryParameters: {'kind': _kindName(kind)},
+      );
       final rows = (r.data?['rows'] as List?) ?? const [];
       return [
         for (final row in rows.cast<Map<String, dynamic>>())
@@ -77,7 +94,7 @@ class RemoteCatalogue {
             items: [
               for (final it in (row['items'] as List? ?? const [])
                   .cast<Map<String, dynamic>>())
-                item(it),
+                item(it, kind: kind),
             ],
             // The row id tells the repository how to page this row in
             // "See all" — the server rows are real slices of the catalogue,
@@ -105,6 +122,7 @@ class RemoteCatalogue {
     String sort = 'popular',
     int page = 1,
     int perPage = 30,
+    ZKind kind = ZKind.anime,
   }) async {
     try {
       final r = await _dio.get<Map<String, dynamic>>(
@@ -117,6 +135,7 @@ class RemoteCatalogue {
           if (seasonCode != null) 'season': seasonCode,
           if (year != null) 'year': year,
           if (minScore != null) 'min_score': minScore,
+          'kind': _kindName(kind),
           'sort': sort,
           'page': page,
           'per_page': perPage,
@@ -125,7 +144,7 @@ class RemoteCatalogue {
       final items = [
         for (final it in (r.data?['items'] as List? ?? const [])
             .cast<Map<String, dynamic>>())
-          item(it),
+          item(it, kind: kind),
       ];
       return (items: items, total: ((r.data?['total'] as num?) ?? 0).toInt());
     } catch (e) {
@@ -137,8 +156,11 @@ class RemoteCatalogue {
   /// Everything a title list can be narrowed by (formats, statuses, years,
   /// genres with counts) — the filter sheet reads its options from here, so a
   /// format added to the catalogue appears without an app update.
-  Future<Map<String, dynamic>> filters() async {
-    final r = await _dio.get<Map<String, dynamic>>('/api/v1/filters');
+  Future<Map<String, dynamic>> filters({ZKind kind = ZKind.anime}) async {
+    final r = await _dio.get<Map<String, dynamic>>(
+      '/api/v1/filters',
+      queryParameters: {'kind': _kindName(kind)},
+    );
     return r.data ?? const {};
   }
 
@@ -194,6 +216,7 @@ class RemoteCatalogue {
     Map<String, dynamic> j, {
     required String url,
     List<Episode> episodes = const [],
+    ZKind kind = ZKind.anime,
   }) {
     final anilistId = (j['anilist_id'] as num).toInt();
     final chars = (j['characters'] as List? ?? const [])
@@ -212,7 +235,7 @@ class RemoteCatalogue {
       studios: (j['studios'] as List?)?.cast<String>() ?? const [],
       episodes: episodes,
       year: j['year']?.toString(),
-      type: ProviderType.anime,
+      type: _providerType(kind),
       sourceId: ZmodeIds.sourceId,
       score: j['score'] == null ? null : ((j['score'] as num) * 10).round(),
       format: (j['format_code'] ?? j['format']) as String?,

@@ -20,8 +20,13 @@ bool sourceIdMatchesContentMode(String sourceId, ContentMode mode) {
   return switch (mode) {
     ContentMode.anime =>
       !sourceId.startsWith('mihon:') && !sourceId.startsWith('lnr:'),
-    ContentMode.manga => sourceId.startsWith('mihon:'),
-    ContentMode.novel => sourceId.startsWith('lnr:'),
+    // Our own catalogue ('zm') serves manga too: with Zangetsu Mode on the
+    // reading mode must not be forced onto a third-party extension just
+    // because the id does not start with 'mihon:'.
+    ContentMode.manga =>
+      sourceId.startsWith('mihon:') || sourceId == 'zm',
+    ContentMode.novel =>
+      sourceId.startsWith('lnr:') || sourceId == 'zm',
   };
 }
 
