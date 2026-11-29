@@ -15,6 +15,7 @@ import '../../core/mode/content_mode.dart';
 import '../../core/ui/nav_prefs.dart';
 import '../../core/mode/content_mode_cubit.dart';
 import '../../core/models/watch_status.dart';
+import '../../core/zmode/metadata_filters.dart';
 import '../../core/tracker/tracker_hub.dart';
 import '../../core/notify/notification_service.dart';
 import '../../core/ui/global_messenger.dart';
@@ -1321,6 +1322,16 @@ class _HomeViewState extends State<_HomeView> {
   }
 
   /// Open the full-grid "See All" view of a browse row.
+  /// The filter a home row is really asking: the catalogue rows are slices of
+  /// the catalogue, and the "See all" grid must be able to reproduce them.
+  static MetaFilters _rowFilters(String? kind) => switch (kind) {
+    'movies' => const MetaFilters(format: MetaFormat.movie),
+    'top' => const MetaFilters(sort: MetaSort.score),
+    'new' => const MetaFilters(sort: MetaSort.newest),
+    'airing' => const MetaFilters(status: MetaStatus.releasing),
+    _ => const MetaFilters(),
+  };
+
   void _openSeeAll(HomeSection section, {bool sourceCatalogue = false}) {
     Navigator.push(
       context,
@@ -1358,6 +1369,10 @@ class _HomeViewState extends State<_HomeView> {
           filterKind: section.more?.sourceId == ZmodeIds.sourceId
               ? ZKind.anime
               : null,
+          // The grid starts from the row's own question, so the filter sheet
+          // shows «Формат: Фильмы» on the films row instead of "anything", and
+          // a refresh cannot quietly turn the row into the generic list.
+          initialFilters: _rowFilters(section.more?.kind),
         ),
       ),
     ).then((_) {

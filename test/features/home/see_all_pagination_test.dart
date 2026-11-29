@@ -198,7 +198,9 @@ void main() {
     expect(find.text('GENRES'), findsOneWidget);
     expect(find.text('YEAR'), findsOneWidget);
     expect(find.text('FORMAT'), findsOneWidget);
-    expect(find.text('STATUS'), findsNothing);
+    // Status is a real narrowing for a catalogue row ("выйдет", "завершён"),
+    // so the sheet offers it; it used to be hidden here.
+    expect(find.text('STATUS'), findsOneWidget);
   });
 
   testWidgets('an empty service search page can continue to later pages', (
@@ -239,5 +241,43 @@ void main() {
     await tester.pumpAndSettle();
     expect(pagesRequested, [1, 2]);
     expect(find.text('m20'), findsOneWidget);
+  });
+
+  testWidgets('paging a row asks the row, not the generic search path', (
+    tester,
+  ) async {
+    // Both callbacks are wired for catalogue rows. Scrolling with no query and
+    // no filters must page the row itself: asking the search endpoint there
+    // returned the plain popular list, so «Фильмы» continued with series and
+    // rows repeated titles page 1 already showed.
+    final loadPages = <int>[];
+    var searchCalls = 0;
+    await tester.pumpWidget(
+      _wrap(
+        SeeAllScreen(
+          title: 'Фильмы',
+          items: _page(0, 30),
+          onTap: (_) {},
+          onLoadMore: (page) async {
+            loadPages.add(page);
+            return page == 2 ? _page(100, 5) : const <MediaItem>[];
+          },
+          onSearch: (query, filters, page) async {
+            searchCalls += 1;
+            return const MediaItemPage(items: [], hasMore: false);
+          },
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    for (var i = 0; i < 2; i++) {
+      await tester.fling(find.byType(GridView), const Offset(0, -6000), 6000);
+      await tester.pumpAndSettle();
+    }
+
+    expect(loadPages, isNotEmpty);
+    expect(searchCalls, 0);
+    expect(find.text('m100'), findsOneWidget);
   });
 }

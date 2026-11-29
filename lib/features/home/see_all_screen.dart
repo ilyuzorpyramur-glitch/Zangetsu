@@ -138,8 +138,15 @@ class _SeeAllScreenState extends State<SeeAllScreen> {
     });
     List<MediaItem> next = const [];
     MediaItemPage? searchPage;
+    // A row's own paging ("this is the films row, give me films page 2") must
+    // win over the generic search path. It used to lose: every scroll asked the
+    // search endpoint with an empty query and no filters, so page 2 of «Фильмы»
+    // came back as the plain popular list — series after the movies, and rows
+    // that page 1 already showed appeared again.
+    final userAsked =
+        _queryController.text.trim().isNotEmpty || _filters.isNotEmpty;
     try {
-      if (widget.onSearch != null) {
+      if (widget.onSearch != null && userAsked) {
         searchPage = await widget.onSearch!(
           _queryController.text.trim(),
           _filters,
@@ -150,6 +157,9 @@ class _SeeAllScreenState extends State<SeeAllScreen> {
         next = await loader(_page + 1);
       } else if (widget.lazyFixedList) {
         next = widget.items.skip(_items.length).take(_lazyBatch).toList();
+      } else if (widget.onSearch != null) {
+        searchPage = await widget.onSearch!('', _filters, _page + 1);
+        next = searchPage.items;
       }
     } catch (_) {
       next = const [];
