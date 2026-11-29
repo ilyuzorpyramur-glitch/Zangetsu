@@ -96,51 +96,6 @@ class TvSourcePicker extends StatelessWidget {
               ),
             ),
             const Divider(height: 1, color: AppColors.hairline),
-            if (onAutoResolve != null) ...[
-              TvListFocusable(
-                autofocus: autoSelected,
-                semanticLabel: context.l10n.switcherAutoResolve,
-                onTap: () {
-                  onAutoResolve!();
-                  Navigator.of(context).pop();
-                },
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                      horizontal: 24, vertical: 14),
-                  child: Row(
-                    children: [
-                      Icon(Icons.auto_awesome_rounded,
-                          color: AppColors.accent, size: 20),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(context.l10n.switcherAutoResolve, style: AppText.headline),
-                            Padding(
-                              padding: const EdgeInsets.only(top: 2),
-                              child: Text(
-                                context.l10n.tvSourcePickerTryAll,
-                                style: AppText.body.copyWith(
-                                  fontSize: 11.5,
-                                  height: 1.0,
-                                  color: AppColors.textTertiary,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      if (autoSelected)
-                        Icon(Icons.check,
-                            color: AppColors.accent, size: 20),
-                    ],
-                  ),
-                ),
-              ),
-              const Divider(height: 1, color: AppColors.hairline),
-            ],
             // ── Grouped source list ───────────────────────────────────────
             Flexible(
               child: ListView.builder(

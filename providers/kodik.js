@@ -97,6 +97,20 @@ function _episodeLabel(season, number, movie) {
 
 function _episodes(records, target) {
   var seen = {}, list = [], specials = [];
+  // Kodik ships a handful of stills per catalogue record, not per episode, so
+  // every row used to show the same frame. Rotating them across the episode
+  // list at least makes each row a different still — the only per-episode
+  // imagery any of our sources has.
+  var shots = [], shotSeen = {};
+  for (var si = 0; si < records.length; si++) {
+    var sl = (records[si] && records[si].screenshots) || [];
+    for (var sj = 0; sj < sl.length; sj++) {
+      var u = String(sl[sj] || '');
+      if (!u || shotSeen[u]) continue;
+      shotSeen[u] = 1;
+      shots.push(u.indexOf('//') === 0 ? 'https:' + u : u);
+    }
+  }
   function add(s, n, movie) {
     var k = s + ':' + n;
     if (seen[k]) return;
@@ -151,6 +165,7 @@ function _episodes(records, target) {
       number: j + 1,
       season: 1,
       url: base + '/s' + e.s + '/e' + e.n,
+      thumbnail: shots.length ? shots[j % shots.length] : null,
     });
   }
   return out;

@@ -778,7 +778,10 @@ class SourceSwitcher extends StatelessWidget {
     //   auto row 46 + hairline 18 -> 64
     //   source row 30 avatar + 16 padding -> 48
     final searchH = showSearch ? 48 : 0;
-    final autoRowH = onAutoResolve != null ? 64 : 0;
+    // The Auto Resolve row is gone from the sheet (the owner removed it: with
+    // Kodik as the only source it was a dead choice), so nothing is reserved
+    // for it — the callers still pass onAutoResolve and it stays unused.
+    const autoRowH = 0;
     final sheetH = (24 + 48 + searchH + autoRowH + (total + headers) * 48 + 24)
         .clamp(240.0, screenH * 0.85);
 
@@ -1158,80 +1161,6 @@ class _SourcePickerSheetState extends State<_SourcePickerSheet> {
     return b.anime.isNotEmpty || b.movies.isNotEmpty || b.nsfw.isNotEmpty;
   }
 
-  /// Auto Resolve, drawn as one of the choices rather than a banner above
-  /// them — because that is what it is: [_SourcePickerSheetState] computes
-  /// `isActive: !autoSelected && ...`, so picking auto DESELECTS every source.
-  /// It therefore gets the same selected treatment a source row gets (accent
-  /// bar + wash), and the sheet shows exactly one selected row at a time.
-  Widget _autoResolveRow() {
-    final on = widget.autoSelected;
-    final body = DecoratedBox(
-      decoration: BoxDecoration(
-        color: on ? AppColors.accent.withValues(alpha: 0.10) : Colors.transparent,
-        border: Border(
-          left: BorderSide(
-            color: on ? AppColors.accent : Colors.transparent,
-            width: 3,
-          ),
-        ),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(14, 8, 16, 8),
-        child: Row(
-          children: [
-            // Same 30px tile the source avatars use, so it sits in the list
-            // rather than on top of it.
-            Container(
-              width: 30,
-              height: 30,
-              margin: const EdgeInsetsDirectional.only(end: 10),
-              decoration: BoxDecoration(
-                color: AppColors.accent.withValues(alpha: 0.18),
-                borderRadius: BorderRadius.circular(9),
-              ),
-              alignment: Alignment.center,
-              child: Icon(
-                Icons.auto_awesome_rounded,
-                color: AppColors.accent,
-                size: 17,
-              ),
-            ),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(context.l10n.switcherAutoResolve, style: AppText.headline),
-                  Padding(
-                    padding: const EdgeInsets.only(top: 2),
-                    child: Text(
-                      context.l10n.switcherAutoResolveHint,
-                      style: AppText.body.copyWith(
-                        fontSize: 11.5,
-                        height: 1.0,
-                        color: AppColors.textTertiary,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            if (on) Icon(Icons.check, color: AppColors.accent, size: 18),
-          ],
-        ),
-      ),
-    );
-    if (_isTv) {
-      return TvListFocusable(
-        autofocus: widget.autoSelected,
-        onTap: widget.onAutoResolve!,
-        semanticLabel: context.l10n.switcherAutoResolve,
-        child: ExcludeSemantics(child: body),
-      );
-    }
-    return InkWell(onTap: widget.onAutoResolve, child: body);
-  }
-
   @override
   Widget build(BuildContext context) {
     final b = widget.buckets;
@@ -1281,10 +1210,6 @@ class _SourcePickerSheetState extends State<_SourcePickerSheet> {
                   ),
                 ),
               ),
-              if (widget.onAutoResolve != null) ...[
-                _autoResolveRow(),
-                const Divider(height: 1, color: AppColors.hairline),
-              ],
               Expanded(child: _grouped()),
               if (PinnedSources.notifier.value.isEmpty && _hasAnySources)
                 Padding(
@@ -1348,12 +1273,6 @@ class _SourcePickerSheetState extends State<_SourcePickerSheet> {
                 labelStyle: AppText.body.copyWith(fontWeight: FontWeight.w600),
                 tabs: [for (final t in tabs) Tab(text: t.title)],
               ),
-              if (widget.onAutoResolve != null) ...[
-                _autoResolveRow(),
-                // A hairline, not a caption: "OR PICK ONE" cost a whole line
-                // to say what the gap already says.
-                const Divider(height: 18, thickness: 1, color: AppColors.hairline),
-              ],
               Expanded(
                 child: TabBarView(children: [for (final t in tabs) t.body()]),
               ),

@@ -98,6 +98,12 @@ class HomeState extends Equatable {
     for (final section in s) {
       if (section.title.startsWith('Trending')) return section.items;
     }
+    // Our own catalogue names the new-releases row «Новинки» — the owner
+    // wants the banner to spotlight those, not whatever row happens to be
+    // first after an arrangement change.
+    for (final section in s) {
+      if (section.title.startsWith('Новинки')) return section.items;
+    }
     return s.first.items;
   }
 

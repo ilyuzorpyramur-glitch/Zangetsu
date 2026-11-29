@@ -2802,32 +2802,6 @@ class _DetailViewState extends State<_DetailView>
                           ),
                   ),
                 ),
-              // Z Mode: matched source + "Wrong title?", kept with the
-              // actions it controls instead of under the synopsis.
-              // The first frame may be built from the tapped catalogue card,
-              // which has no synonyms/native title. Don't start a canonical
-              // source search until full metadata arrives: resolve() shares
-              // in-flight work by title id, so an early search would make the
-              // later alias-aware lookup reuse the incomplete one.
-              // Same late-arrival growth as the meta line above.
-              AnimatedSize(
-                duration: const Duration(milliseconds: 250),
-                curve: Curves.easeOut,
-                alignment: Alignment.topCenter,
-                child: sourceMetadataReady && ZmodeIds.isZ(widget.item.url)
-                    ? MatchLine(
-                        canonical: ZmodeIds.parseShow(widget.item.url)!,
-                        title: detail.title,
-                        altTitle: detail.englishTitle,
-                        malId: detail.malId,
-                        metadataAliases: [
-                          if (detail.englishTitle != null) detail.englishTitle!,
-                          if (detail.nativeTitle != null) detail.nativeTitle!,
-                          ...detail.synonyms,
-                        ],
-                      )
-                    : const SizedBox.shrink(),
-              ),
             ],
           ),
         ),
