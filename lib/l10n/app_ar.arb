@@ -710,7 +710,8 @@
 	"resumeDownload": "استئناف التنزيل",
 	"status": "الحالة",
 	"year": "السنة",
-	"studio": "الاستوديو",
+	"studio": "الاستوديو",	"author": "المؤلف",
+
 	"genres": "التصنيفات",
 	"synopsis": "نبذة",
 	"readMore": "اقرأ المزيد",

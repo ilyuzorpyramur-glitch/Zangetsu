@@ -4236,6 +4236,12 @@ abstract class AppLocalizations {
   /// **'Studio'**
   String get studio;
 
+  /// No description provided for @author.
+  ///
+  /// In en, this message translates to:
+  /// **'Author'**
+  String get author;
+
   /// No description provided for @genres.
   ///
   /// In en, this message translates to:

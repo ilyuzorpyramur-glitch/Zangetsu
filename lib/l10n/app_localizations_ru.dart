@@ -2243,6 +2243,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get studio => 'Студия';
 
   @override
+  String get author => 'Автор';
+
+  @override
   String get genres => 'Жанры';
 
   @override
@@ -3505,7 +3508,7 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get airsIn => 'воздух в';
+  String get airsIn => 'выйдет через ';
 
   @override
   String get selectAll => 'Выбрать все';

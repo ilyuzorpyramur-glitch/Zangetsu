@@ -710,7 +710,8 @@
 	"resumeDownload": "İndirmeye devam et",
 	"status": "Durum",
 	"year": "Yıl",
-	"studio": "Stüdyo",
+	"studio": "Stüdyo",	"author": "Yazar",
+
 	"genres": "Türler",
 	"synopsis": "Konu",
 	"readMore": "Devamını oku",

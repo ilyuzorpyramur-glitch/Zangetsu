@@ -710,7 +710,8 @@
 	"resumeDownload": "Lanjutkan unduhan",
 	"status": "Status",
 	"year": "Tahun",
-	"studio": "Studio",
+	"studio": "Studio",	"author": "Penulis",
+
 	"genres": "Genre",
 	"synopsis": "Sinopsis",
 	"readMore": "Baca selengkapnya",

@@ -686,7 +686,8 @@
 	"resumeDownload": "继续下载",
 	"status": "地位",
 	"year": "年份",
-	"studio": "工作室",
+	"studio": "工作室",	"author": "作者",
+
 	"genres": "类型",
 	"synopsis": "概要",
 	"readMore": "阅读更多",

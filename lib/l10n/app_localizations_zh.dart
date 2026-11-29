@@ -2146,6 +2146,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get studio => '工作室';
 
   @override
+  String get author => '作者';
+
+  @override
   String get genres => '类型';
 
   @override
@@ -8421,6 +8424,9 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get studio => '工作室';
+
+  @override
+  String get author => '作者';
 
   @override
   String get genres => '類型';

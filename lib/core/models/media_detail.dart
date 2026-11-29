@@ -137,6 +137,17 @@ class MediaDetail extends Equatable {
   /// The title in its own script.
   final String? nativeTitle;
 
+  /// Who wrote the work this title adapts (manga / novel author), already in
+  /// Russian — the catalogue resolves it on the server.
+  final List<String> authors;
+
+  /// When it came out, as one ready-to-print line from the catalogue
+  /// ("26 нояб. 2026", "с 3 апр. 2024") — the app never recomputes it.
+  final String? airedLabel;
+
+  /// The next episode with its Moscow air time, ready to print.
+  final String? nextEpisodeLabel;
+
   /// Alternate titles. Shown on the details tab, and useful when matching this
   /// title against a source that files it under another name.
   final List<String> synonyms;
@@ -187,6 +198,9 @@ class MediaDetail extends Equatable {
     this.popularity,
     this.favourites,
     this.nativeTitle,
+    this.authors = const [],
+    this.airedLabel,
+    this.nextEpisodeLabel,
     this.synonyms = const [],
     this.isAdult = false,
     this.hasScheduledVideos = false,
@@ -234,6 +248,9 @@ class MediaDetail extends Equatable {
     int? popularity,
     int? favourites,
     String? nativeTitle,
+    List<String>? authors,
+    String? airedLabel,
+    String? nextEpisodeLabel,
     List<String>? synonyms,
     bool? isAdult,
     bool? hasScheduledVideos,
@@ -275,6 +292,9 @@ class MediaDetail extends Equatable {
     popularity: popularity ?? this.popularity,
     favourites: favourites ?? this.favourites,
     nativeTitle: nativeTitle ?? this.nativeTitle,
+    authors: authors ?? this.authors,
+    airedLabel: airedLabel ?? this.airedLabel,
+    nextEpisodeLabel: nextEpisodeLabel ?? this.nextEpisodeLabel,
     synonyms: synonyms ?? this.synonyms,
     isAdult: isAdult ?? this.isAdult,
     hasScheduledVideos: hasScheduledVideos ?? this.hasScheduledVideos,
@@ -319,6 +339,9 @@ class MediaDetail extends Equatable {
     popularity,
     favourites,
     nativeTitle,
+    authors,
+    airedLabel,
+    nextEpisodeLabel,
     synonyms,
     isAdult,
     hasScheduledVideos,

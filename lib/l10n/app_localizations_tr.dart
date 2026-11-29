@@ -2214,6 +2214,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get studio => 'Stüdyo';
 
   @override
+  String get author => 'Yazar';
+
+  @override
   String get genres => 'Türler';
 
   @override

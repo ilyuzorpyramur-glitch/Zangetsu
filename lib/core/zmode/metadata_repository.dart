@@ -328,6 +328,11 @@ class MetadataRepository implements CatalogueRepository {
           // play it. Hand the player `zm://…/ep/<index>` — that is the url the
           // resolver understands, and it maps the index straight back to this
           // source's episode list (PlaybackResolver._episodeAtIndex).
+          // Real episode names, already in Russian, come from the catalogue
+          // (AniZip/TVDB + translation); the source itself only numbers them.
+          final epTitles =
+              (json['episode_titles'] as Map?)?.cast<String, dynamic>() ??
+              const <String, dynamic>{};
           final eps = <Episode>[];
           for (var i = 0; i < d.episodes.length; i++) {
             final e = d.episodes[i];
@@ -342,7 +347,7 @@ class MetadataRepository implements CatalogueRepository {
               season: e.season,
               scanlator: e.scanlator,
               description: e.description,
-              metaTitle: e.metaTitle,
+              metaTitle: (epTitles['${i + 1}'] as String?) ?? e.metaTitle,
               rating: e.rating,
               runtimeMinutes: e.runtimeMinutes,
               unavailable: e.unavailable,

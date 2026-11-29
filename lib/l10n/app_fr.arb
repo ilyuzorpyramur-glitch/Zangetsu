@@ -686,7 +686,8 @@
 	"resumeDownload": "Reprendre le téléchargement",
 	"status": "Statut",
 	"year": "Année",
-	"studio": "Studio",
+	"studio": "Studio",	"author": "Auteur",
+
 	"genres": "Genres",
 	"synopsis": "Synopsis",
 	"readMore": "Lire plus",

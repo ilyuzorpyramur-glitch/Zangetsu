@@ -533,6 +533,13 @@ class _DetailsTab extends StatelessWidget {
           ),
         if (studios.isNotEmpty)
           _DetailRow(label: context.l10n.studio, value: studios.join(', ')),
+        // The person who wrote the source work — resolved on the catalogue,
+        // already in Russian.
+        if ((detail?.authors ?? const <String>[]).isNotEmpty)
+          _DetailRow(
+            label: context.l10n.author,
+            value: detail!.authors.join(', '),
+          ),
         ..._providerRows(context),
         if (genres.isNotEmpty) ...[
           const SizedBox(height: 14),
@@ -598,11 +605,17 @@ class _DetailsTab extends StatelessWidget {
     if (d == null) return const [];
     final l10n = context.l10n;
     String? dates() {
+      // The catalogue already words this ("26 нояб. 2026", "с 3 апр. 2024"):
+      // the old local formatter printed "26/11/2026 — 26/11/2026" for a
+      // batch release, which read as broken data.
+      final ready = (d.airedLabel ?? '').trim();
+      if (ready.isNotEmpty) return ready;
       final from = d.startDate, to = d.endDate;
       if (from == null) return null;
       final f = _ymd(from);
       // An open-ended run reads better as "2009 —" than as a false end date.
       if (to == null) return d.status == MediaStatus.ongoing ? '$f  —' : f;
+      if (to == from) return f;
       return '$f  —  ${_ymd(to)}';
     }
 
@@ -626,6 +639,8 @@ class _DetailsTab extends StatelessWidget {
       if (d.country != null)
         _DetailRow(label: l10n.country, value: _countryName(d.country!)),
       if (aired != null) _DetailRow(label: l10n.aired, value: aired),
+      if ((d.nextEpisodeLabel ?? '').isNotEmpty)
+        _DetailRow(label: l10n.nextEpisode, value: d.nextEpisodeLabel!),
       if ((d.nativeTitle ?? '').isNotEmpty)
         _DetailRow(label: l10n.nativeTitle, value: d.nativeTitle!),
       if (d.synonyms.isNotEmpty)

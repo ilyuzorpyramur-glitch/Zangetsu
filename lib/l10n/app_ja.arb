@@ -686,7 +686,8 @@
 	"resumeDownload": "ダウンロードを再開",
 	"status": "状態",
 	"year": "年",
-	"studio": "スタジオ",
+	"studio": "スタジオ",	"author": "原作者",
+
 	"genres": "ジャンル",
 	"synopsis": "あらすじ",
 	"readMore": "続きを読む",

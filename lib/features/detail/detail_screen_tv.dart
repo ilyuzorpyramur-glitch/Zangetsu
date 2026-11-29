@@ -1492,9 +1492,11 @@ Future<void> showTvEpisodeDescriptionDialog(
   final srcTitle = (displayTitle ?? ep.title).trim();
   final titleText =
       episodeDisplayTitle(ep, sourceTitle: srcTitle, number: epNum) ?? '';
-  final heading = titleText.isNotEmpty
+  final genericLabel = l10n.episodeLabel(epNum);
+  final heading =
+      titleText.isNotEmpty && titleText.toLowerCase() != genericLabel.toLowerCase()
       ? '$epNum. $titleText'
-      : l10n.episodeLabel(epNum);
+      : genericLabel;
   final desc = (ep.description != null && ep.description!.trim().isNotEmpty)
       ? ep.description!.trim()
       : l10n.noDescriptionAvailable;

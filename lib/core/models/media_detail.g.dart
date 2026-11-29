@@ -69,6 +69,11 @@ MediaDetail _$MediaDetailFromJson(Map<String, dynamic> json) => MediaDetail(
   popularity: (json['popularity'] as num?)?.toInt(),
   favourites: (json['favourites'] as num?)?.toInt(),
   nativeTitle: json['nativeTitle'] as String?,
+  authors:
+      (json['authors'] as List<dynamic>?)?.map((e) => e as String).toList() ??
+      const [],
+  airedLabel: json['airedLabel'] as String?,
+  nextEpisodeLabel: json['nextEpisodeLabel'] as String?,
   synonyms:
       (json['synonyms'] as List<dynamic>?)?.map((e) => e as String).toList() ??
       const [],
@@ -113,6 +118,9 @@ Map<String, dynamic> _$MediaDetailToJson(MediaDetail instance) =>
       'popularity': instance.popularity,
       'favourites': instance.favourites,
       'nativeTitle': instance.nativeTitle,
+      'authors': instance.authors,
+      'airedLabel': instance.airedLabel,
+      'nextEpisodeLabel': instance.nextEpisodeLabel,
       'synonyms': instance.synonyms,
       'isAdult': instance.isAdult,
       'hasScheduledVideos': instance.hasScheduledVideos,

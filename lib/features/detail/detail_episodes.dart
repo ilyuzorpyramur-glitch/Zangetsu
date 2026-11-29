@@ -376,11 +376,18 @@ class _EpisodesTabState extends State<_EpisodesTab> {
                         widget.nextAiringEpisode!,
                       ),
                     ),
+                    // Without the dot the Russian label and the phrase ran
+                    // together: "Серия 9выйдet через".
+                    const TextSpan(text: '  ·  '),
                     TextSpan(text: context.l10n.airsIn),
                     // The countdown carries the weight — it's the part worth
                     // glancing at; the rest is scaffolding around it.
                     TextSpan(
-                      text: airsIn(widget.nextAiringAt!, long: true),
+                      text: airsIn(
+                        widget.nextAiringAt!,
+                        long: true,
+                        language: Localizations.localeOf(context).languageCode,
+                      ),
                       style: AppText.body.copyWith(
                         color: AppColors.accent,
                         fontWeight: FontWeight.w700,
@@ -1567,11 +1574,17 @@ class _EpisodeRow extends StatelessWidget {
     // Episode names ship in English from AniZip/TMDB; queue the translation
     // here so the row shows it as soon as it lands.
     if (!isMovie && titleText.isNotEmpty) MetaRu.instance.request(titleText);
+    // The row's own number is printed in front of a real name; when the only
+    // name we have is the generic "Серия 12" (Kodik ships exactly that), the
+    // number would appear twice — "1. Серия 1" — so the label alone wins.
+    final genericLabel = context.l10n.episodeLabel(epNum);
+    final named = titleText.isNotEmpty &&
+        titleText.toLowerCase() != genericLabel.toLowerCase();
     final heading = isMovie
         ? (srcTitle.isNotEmpty ? srcTitle : context.l10n.movie)
-        : titleText.isNotEmpty
+        : named
         ? '$epNum. $titleText'
-        : context.l10n.episodeLabel(epNum);
+        : genericLabel;
 
     return InkWell(
       onTap: onTap,

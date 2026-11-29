@@ -710,7 +710,8 @@
 	"resumeDownload": "Retomar download",
 	"status": "Status",
 	"year": "Ano",
-	"studio": "Estúdio",
+	"studio": "Estúdio",	"author": "Autor",
+
 	"genres": "Gêneros",
 	"synopsis": "Sinopse",
 	"readMore": "Ler mais",

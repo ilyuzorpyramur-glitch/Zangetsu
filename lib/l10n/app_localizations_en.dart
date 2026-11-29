@@ -2200,6 +2200,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get studio => 'Studio';
 
   @override
+  String get author => 'Author';
+
+  @override
   String get genres => 'Genres';
 
   @override

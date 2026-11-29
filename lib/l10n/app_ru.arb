@@ -684,7 +684,8 @@
   "resumeDownload": "Продолжить скачивание",
   "status": "Статус",
   "year": "Год",
-  "studio": "Студия",
+  "studio": "Студия",  "author": "Автор",
+
   "genres": "Жанры",
   "synopsis": "Описание",
   "readMore": "Читать далее",
@@ -1042,7 +1043,7 @@
   "nextCount": "Дальше {count}",
   "allCount": "Все {count}",
   "notSavedCount": "{count} не сохранено",
-  "airsIn": "воздух в",
+  "airsIn": "выйдет через ",
   "selectAll": "Выбрать все",
   "best": "Лучший",
   "direct": "Прямой",

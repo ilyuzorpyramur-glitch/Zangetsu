@@ -471,7 +471,13 @@ class _TrackerSyncSheetState extends State<TrackerSyncSheet> {
             ),
             const SizedBox(width: 6),
             Text(
-              context.l10n.trackerEpAirsIn(_nextEp ?? 0, airsIn(_nextAt!)),
+              context.l10n.trackerEpAirsIn(
+                _nextEp ?? 0,
+                airsIn(
+                  _nextAt!,
+                  language: Localizations.localeOf(context).languageCode,
+                ),
+              ),
               style: AppText.caption,
             ),
           ],

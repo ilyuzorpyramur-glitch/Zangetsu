@@ -797,7 +797,8 @@
   "resumeDownload": "Resume download",
   "status": "Status",
   "year": "Year",
-  "studio": "Studio",
+  "studio": "Studio",  "author": "Author",
+
   "genres": "Genres",
   "synopsis": "Synopsis",
   "readMore": "Read more",

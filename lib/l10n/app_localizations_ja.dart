@@ -2158,6 +2158,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get studio => 'スタジオ';
 
   @override
+  String get author => '原作者';
+
+  @override
   String get genres => 'ジャンル';
 
   @override
