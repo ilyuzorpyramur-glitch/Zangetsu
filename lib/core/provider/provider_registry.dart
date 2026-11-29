@@ -49,6 +49,15 @@ const List<BuiltinProvider> kBuiltinProviders = [
     title: 'Kodik',
     asset: 'providers/kodik.js',
   ),
+  // Chapters and pages for the manga catalogue. The site is region-locked to
+  // RU, so it is always fetched from the phone, never from the catalogue
+  // server (which sits in Iceland and only gets a DDoS-Guard block page).
+  BuiltinProvider(
+    name: 'mangabuff',
+    title: 'MangaBuff',
+    asset: 'providers/mangabuff.js',
+    iconAsset: 'assets/icon/providers/mangabuff.png',
+  ),
 ];
 
 /// True if [candidate] is a newer version than [current] (numeric, dot-split

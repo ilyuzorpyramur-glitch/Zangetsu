@@ -326,10 +326,16 @@ class MetadataRepository implements CatalogueRepository {
           sourceId: link['id'] as String,
         );
         if (d.episodes.isNotEmpty) {
-          // The catalogue lists this episode; the source only says where to
-          // play it. Hand the player `zm://…/ep/<index>` — that is the url the
-          // resolver understands, and it maps the index straight back to this
-          // source's episode list (PlaybackResolver._episodeAtIndex).
+          // Reading titles (manga/novel) are the opposite of the video case:
+          // the reader fetches PAGES straight from the source
+          // (`SourceRepository.pages(chapterUrl, sourceId: …)`), so a chapter
+          // keeps the source's own url and the detail carries that source's
+          // id. Rewriting it to `zm://…/ep/<n>` — which only the video
+          // resolver understands — would leave the reader with nothing to ask.
+          final reading = show.kind != ZKind.anime;
+          // For video, the catalogue lists this episode and the source only
+          // says where to play it: hand the player `zm://…/ep/<index>`, the
+          // url PlaybackResolver maps straight back to this source's list.
           // Real episode names, already in Russian, come from the catalogue
           // (AniZip/TVDB + translation); the source itself only numbers them.
           final epTitles =
@@ -342,20 +348,25 @@ class MetadataRepository implements CatalogueRepository {
               id: e.id,
               title: e.title,
               number: e.number,
-              url: ZmodeIds.episodeUrl(show, i + 1),
+              url: reading ? e.url : ZmodeIds.episodeUrl(show, i + 1),
               date: e.date,
               thumbnail: e.thumbnail,
               filler: e.filler,
               season: e.season,
               scanlator: e.scanlator,
               description: e.description,
-              metaTitle: (epTitles['${i + 1}'] as String?) ?? e.metaTitle,
+              metaTitle: reading
+                  ? e.metaTitle
+                  : (epTitles['${i + 1}'] as String?) ?? e.metaTitle,
               rating: e.rating,
               runtimeMinutes: e.runtimeMinutes,
               unavailable: e.unavailable,
             ));
           }
-          return meta.copyWith(episodes: eps);
+          return meta.copyWith(
+            episodes: eps,
+            sourceId: reading ? (link['id'] as String) : null,
+          );
         }
       } catch (e) {
         debugPrint('[metadata] source ${link['id']} failed: $e');
