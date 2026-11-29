@@ -18,8 +18,14 @@ import '../../l10n/l10n.dart';
 /// button. The id is resolved upstream by [TrailerService] (AniList for anime,
 /// TMDB for movies/TV).
 class TrailerScreen extends StatefulWidget {
-  const TrailerScreen({super.key, required this.videoId});
-  final String videoId;
+  const TrailerScreen({super.key, this.videoId, this.videoUrl})
+    : assert(videoId != null || videoUrl != null);
+
+  /// A YouTube id to extract (kept for sources that still resolve one).
+  final String? videoId;
+
+  /// A direct video URL — what the catalogue serves today.
+  final String? videoUrl;
 
   @override
   State<TrailerScreen> createState() => _TrailerScreenState();
@@ -39,16 +45,29 @@ class _TrailerScreenState extends State<TrailerScreen> {
   }
 
   Future<void> _resolveAndOpen() async {
+    final direct = widget.videoUrl;
+    if (direct != null && direct.isNotEmpty) {
+      try {
+        await _player.open(Media(direct)); // unmuted, autoplay
+        if (!mounted) return;
+        setState(() => _resolved = true);
+      } catch (_) {
+        if (!mounted) return;
+        setState(() => _resolved = false);
+      }
+      return;
+    }
+    final videoId = widget.videoId!;
     final svc = sl<TrailerService>();
     // HD path (opt-in): 1080p video + a separate audio stream attached as an
     // external track. Falls through to the light muxed stream if HD extraction
     // or playback setup fails, so the trailer still plays.
     if (sl<PlaybackPrefs>().trailerHd) {
-      final hd = await svc.streamUrlHd(widget.videoId);
+      final hd = await svc.streamUrlHd(videoId);
       if (!mounted) return;
       if (hd != null && await _openHd(hd)) return;
     }
-    final url = await svc.streamUrl(widget.videoId, low: false);
+    final url = await svc.streamUrl(videoId, low: false);
     if (!mounted) return;
     if (url == null || url.isEmpty) {
       setState(() => _resolved = false);

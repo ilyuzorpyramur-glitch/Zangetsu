@@ -1725,7 +1725,7 @@ class _EpisodeRow extends StatelessWidget {
                       // with the original heading): the title half is the
                       // machine-translated one once it lands, the number stays
                       // literal.
-                      if (isMovie || titleText.isEmpty)
+                      if (isMovie || !named)
                         Text(
                           heading,
                           style: AppText.body.copyWith(
@@ -1781,15 +1781,6 @@ class _EpisodeRow extends StatelessWidget {
                 // Per-episode download icon (phone only). On TV it's redundant
                 // clutter next to the main Download button + hard to focus, so
                 // it's hidden — the TV path downloads via the Download action.
-                if (!sl<AppMode>().isTv) ...[
-                  const SizedBox(width: 8),
-                  _EpisodeDownloadIcon(
-                    sourceId: sourceId,
-                    showId: showId,
-                    episodeId: ep.id,
-                    onTap: onDownload,
-                  ),
-                ],
               ],
             ),
             // Full-width synopsis under the whole row (under the image too).

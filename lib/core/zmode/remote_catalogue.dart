@@ -208,6 +208,7 @@ class RemoteCatalogue {
       authors: (j['authors'] as List?)?.cast<String>() ?? const [],
       airedLabel: j['aired_label'] as String?,
       nextEpisodeLabel: j['next_episode_label'] as String?,
+      trailerUrl: j['trailer_url'] as String?,
       malId: (j['id_mal'] as num?)?.toInt(),
       airingAt: DateTime.tryParse((j['next_airing_at'] as String?) ?? ''),
       nextEpisode: (j['next_episode'] as num?)?.toInt(),

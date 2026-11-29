@@ -579,12 +579,10 @@ class _DetailViewState extends State<_DetailView>
 
   /// Resolve once; only the hero listens for the result.
   void _resolveTrailer(MediaDetail detail) {
-    _trailerFuture ??= sl<TrailerService>().youtubeId(
-      title: detail.title,
-      englishTitle: detail.englishTitle,
-      type: detail.type,
-      year: detail.year,
-    );
+    // The catalogue hands over a ready mp4 of the trailer (downloaded and
+    // served by our own VPS). Nothing is resolved on the phone: YouTube is
+    // not reliably reachable from Russia, our host is.
+    _trailerFuture ??= Future<String?>.value(detail.trailerUrl);
   }
 
   @override
@@ -1848,11 +1846,11 @@ class _DetailViewState extends State<_DetailView>
     }
   }
 
-  /// Push the in-app trailer player for a resolved YouTube id.
-  void _openTrailer(String videoId) {
-    Navigator.of(
-      context,
-    ).push(MaterialPageRoute(builder: (_) => TrailerScreen(videoId: videoId)));
+  /// Push the in-app trailer player — a direct mp4 from our catalogue.
+  void _openTrailer(String video) {
+    Navigator.of(context).push(
+      MaterialPageRoute(builder: (_) => TrailerScreen(videoUrl: video)),
+    );
   }
 
   /// Netflix-style download label for the FIRST episode of the current season,
@@ -2556,16 +2554,6 @@ class _DetailViewState extends State<_DetailView>
     if (statusStr.isNotEmpty) metaParts.add(statusStr);
     final metaLine = metaParts.join('  ·  ');
 
-    // ── Download button label: "Download S{season}:E{n}" when we can derive
-    // the first episode of the current season, else a plain "Download". ──────
-    final downloadLabel = detail.isFilm
-        ? context.l10n.download
-        : _downloadLabel(
-            context.l10n,
-            seasonEps,
-            hasMultipleSeasons,
-            currentSeason,
-          );
 
     // ── Starring / Creators (Genres fallback) muted lines ───────────────────
     // Prefer enriched cast (AniList/TMDB) when available, else the provider's.
@@ -2782,26 +2770,6 @@ class _DetailViewState extends State<_DetailView>
                       : null,
                 ),
               ),
-              // Reading downloads are out of scope for this plan.
-              if (!isReading)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
-                  child: _DownloadButton(
-                    // Gated exactly like Play above: with no episodes there is
-                    // nothing to download, and leaving it live on a title no
-                    // source matched just moves the dead end one tap later.
-                    loading: state.episodesLoading,
-                    label: downloadLabel,
-                    onPressed: eps.isEmpty
-                        ? null
-                        : () => _openDownloadSheet(
-                            detail: detail,
-                            category: category,
-                            episodesBySeason: episodesBySeason,
-                            initialSeason: currentSeason,
-                          ),
-                  ),
-                ),
             ],
           ),
         ),

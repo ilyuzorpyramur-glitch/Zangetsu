@@ -101,6 +101,7 @@ class _PersonPageState extends State<PersonPage> {
     return CustomScrollView(
       slivers: [
         SliverToBoxAdapter(child: _header(p)),
+        if (p.seiyuu.isNotEmpty) SliverToBoxAdapter(child: _seiyuuRow(p.seiyuu)),
         if (p.description != null && p.description!.isNotEmpty)
           SliverToBoxAdapter(child: _bio(p.description!)),
         if (p.related.isNotEmpty)
@@ -193,6 +194,31 @@ class _PersonPageState extends State<PersonPage> {
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  /// Who voices the character in the original — the one credit the card was
+  /// missing.
+  Widget _seiyuuRow(List<String> names) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+      child: RichText(
+        text: TextSpan(
+          children: [
+            TextSpan(
+              text: 'Сейю: ',
+              style: AppText.caption.copyWith(
+                color: AppColors.textTertiary,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            TextSpan(
+              text: names.join(', '),
+              style: AppText.caption.copyWith(color: AppColors.textSecondary),
+            ),
+          ],
+        ),
       ),
     );
   }

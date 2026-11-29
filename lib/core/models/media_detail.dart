@@ -148,6 +148,10 @@ class MediaDetail extends Equatable {
   /// The next episode with its Moscow air time, ready to print.
   final String? nextEpisodeLabel;
 
+  /// A ready mp4 of the title's trailer, served by our catalogue. The hero
+  /// plays it muted instead of a still; null when the title has none.
+  final String? trailerUrl;
+
   /// Alternate titles. Shown on the details tab, and useful when matching this
   /// title against a source that files it under another name.
   final List<String> synonyms;
@@ -201,6 +205,7 @@ class MediaDetail extends Equatable {
     this.authors = const [],
     this.airedLabel,
     this.nextEpisodeLabel,
+    this.trailerUrl,
     this.synonyms = const [],
     this.isAdult = false,
     this.hasScheduledVideos = false,
@@ -251,6 +256,7 @@ class MediaDetail extends Equatable {
     List<String>? authors,
     String? airedLabel,
     String? nextEpisodeLabel,
+    String? trailerUrl,
     List<String>? synonyms,
     bool? isAdult,
     bool? hasScheduledVideos,
@@ -295,6 +301,7 @@ class MediaDetail extends Equatable {
     authors: authors ?? this.authors,
     airedLabel: airedLabel ?? this.airedLabel,
     nextEpisodeLabel: nextEpisodeLabel ?? this.nextEpisodeLabel,
+    trailerUrl: trailerUrl ?? this.trailerUrl,
     synonyms: synonyms ?? this.synonyms,
     isAdult: isAdult ?? this.isAdult,
     hasScheduledVideos: hasScheduledVideos ?? this.hasScheduledVideos,
@@ -342,6 +349,7 @@ class MediaDetail extends Equatable {
     authors,
     airedLabel,
     nextEpisodeLabel,
+    trailerUrl,
     synonyms,
     isAdult,
     hasScheduledVideos,

@@ -74,6 +74,7 @@ MediaDetail _$MediaDetailFromJson(Map<String, dynamic> json) => MediaDetail(
       const [],
   airedLabel: json['airedLabel'] as String?,
   nextEpisodeLabel: json['nextEpisodeLabel'] as String?,
+  trailerUrl: json['trailerUrl'] as String?,
   synonyms:
       (json['synonyms'] as List<dynamic>?)?.map((e) => e as String).toList() ??
       const [],
@@ -121,6 +122,7 @@ Map<String, dynamic> _$MediaDetailToJson(MediaDetail instance) =>
       'authors': instance.authors,
       'airedLabel': instance.airedLabel,
       'nextEpisodeLabel': instance.nextEpisodeLabel,
+      'trailerUrl': instance.trailerUrl,
       'synonyms': instance.synonyms,
       'isAdult': instance.isAdult,
       'hasScheduledVideos': instance.hasScheduledVideos,

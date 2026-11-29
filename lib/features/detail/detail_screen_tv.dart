@@ -890,33 +890,6 @@ class _DetailScreenTvState extends State<DetailScreenTv> {
                                   ),
                                 ),
                               ),
-                              const SizedBox(height: 10),
-                              // Download button
-                              TvFocusable(
-                                key: const ValueKey('tv-detail-download'),
-                                variant: TvFocusVariant.float,
-                                scale: 1.0,
-                                onTap: () => _openDownloadSheet(
-                                  detail: detail,
-                                  category: category,
-                                  episodesBySeason: episodesBySeason,
-                                  initialSeason: currentSeason,
-                                ),
-                                semanticLabel: context.l10n.download,
-                                // _DownloadButton is shared with the phone
-                                // view — exclude its Text, same as Play above.
-                                builder: (focused) => ExcludeSemantics(
-                                  child: _DownloadButton(
-                                    label: context.l10n.download,
-                                    onPressed: () => _openDownloadSheet(
-                                      detail: detail,
-                                      category: category,
-                                      episodesBySeason: episodesBySeason,
-                                      initialSeason: currentSeason,
-                                    ),
-                                  ),
-                                ),
-                              ),
                               // Z Mode: matched source + "Wrong title?" — lets
                               // the user override the resolved source, same as
                               // the phone view.

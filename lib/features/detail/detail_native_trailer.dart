@@ -105,6 +105,16 @@ class _NativeHeroTrailerState extends State<_NativeHeroTrailer>
   /// needed); otherwise the light muxed 360p. Falls back to 360p if HD
   /// extraction fails. On any failure we flip [_errored] and the cover stays.
   Future<void> _resolveAndOpen() async {
+    // The catalogue already resolved the trailer to a plain mp4 on our own
+    // host (a YouTube id used to be extracted here, which fails in Russia).
+    if (widget.videoId.startsWith('http')) {
+      _resolvedUrl = widget.videoId;
+      _resolvedUrlIsHd = false;
+      if (_routeLifecycle.canCreatePlayer) {
+        await _openResolvedUrl(widget.videoId, usedHd: false);
+      }
+      return;
+    }
     final svc = sl<TrailerService>();
     final hdUrl = sl<PlaybackPrefs>().trailerHd
         ? (await svc.streamUrlHd(widget.videoId))?.video

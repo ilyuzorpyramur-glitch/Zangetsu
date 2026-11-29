@@ -38,6 +38,7 @@ class PersonProfile extends Equatable {
     this.subtitle,
     this.works = const [],
     this.related = const [],
+    this.seiyuu = const [],
   });
 
   final String name;
@@ -57,6 +58,10 @@ class PersonProfile extends Equatable {
   /// Linked people (e.g. a character's voice actors) shown as tappable chips.
   final List<PersonRef> related;
 
+  /// Who voiced this character in the original (Japanese) — already in Russian
+  /// and ready to print ("Котобуки Минако (小清水亜美)").
+  final List<String> seiyuu;
+
   @override
   List<Object?> get props => [
     name,
@@ -66,6 +71,7 @@ class PersonProfile extends Equatable {
     subtitle,
     works,
     related,
+    seiyuu,
   ];
 }
 
