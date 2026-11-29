@@ -234,31 +234,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
-  /// The metadata provider store is registered by `registerZangetsuMode`,
-  /// which runs late in boot — and this screen is built eagerly as the dock's
-  /// Profile tab. Guarded so it reads as the default rather than throwing if
-  /// it is built first. Same guard `SourceRepository._domainOverride` uses.
+  /// The title-language store is registered by `registerZangetsuMode`, which
+  /// runs late in boot — and this screen is built eagerly as the dock's Profile
+  /// tab. Guarded so it reads as the default rather than throwing if it is
+  /// built first.
   static MetadataProviderPrefs? get _providerPrefs =>
       sl.isRegistered<MetadataProviderPrefs>()
       ? sl<MetadataProviderPrefs>()
       : null;
-
-  static String _animeProviderLabel() =>
-      _providerPrefs?.anime == AnimeProvider.mal ? 'MyAnimeList' : 'AniList';
-
-  static String _videoProviderLabel() =>
-      _providerPrefs?.video == VideoProvider.simkl ? 'Simkl' : 'TMDB';
-
-  /// MAL browsing works signed out (public reads), but the *list* does not.
-  /// The switch-time toast only fires once, so someone who picked MAL months
-  /// ago, or signed out since, gets no explanation for the missing list. Say
-  /// it on the row instead, where it stays true.
-  static bool get _malNeedsLogin =>
-      _providerPrefs?.anime == AnimeProvider.mal &&
-      !(sl.isRegistered<TrackerHub>() &&
-          sl<TrackerHub>().connected.any(
-            (t) => t.displayName.toLowerCase().contains('myanimelist'),
-          ));
 
   /// Label for the title-language row. Romaji and Native are proper nouns for
   /// what they are, so only the third needs translating.
@@ -1230,46 +1213,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
       trailing: _value(_titleLanguageLabel(l10n)),
       onTap: () async {
         await _pickTitleLanguage();
-        if (mounted) setState(() {});
-      },
-    ),
-    // One row, both settings. Two rows opening the same sheet would lie about
-    // what each opens, and the sheet is the Home wordmark's too — sharing it
-    // is what keeps the two entry points from drifting apart.
-    _SettingsEntry(
-      section: SettingsSection.interface,
-      group: l10n.settingsGroupLanguage,
-      icon: Icons.hub_outlined,
-      title: l10n.metadata,
-      subtitle: _malNeedsLogin ? l10n.malLoginForLists : l10n.metadataSubtitle,
-      // Every keyword both rows carried, so searching any one provider still
-      // finds this.
-      keywords:
-          'anime manga novel metadata provider anilist mal myanimelist '
-          'movie tv series tmdb simkl fallback catalogue',
-      trailing: _value(
-        HomeCataloguePrefs.stremioSelected
-            ? 'Stremio'
-            : HomeCataloguePrefs.sourceSelected
-            ? l10n.metadataSourceCatalogue
-            : '${_animeProviderLabel()} · ${_videoProviderLabel()}',
-      ),
-      onTap: () async {
-        final selection = await showMetadataSwitchSheet(
-          context,
-          sourceCatalogueSelected: HomeCataloguePrefs.sourceSelected,
-          stremioCatalogueSelected: HomeCataloguePrefs.stremioSelected,
-        );
-        if (!mounted || selection == null) return;
-        final kind = switch (selection) {
-          HomeCatalogueSelection.metadata => HomeCatalogueKind.metadata,
-          HomeCatalogueSelection.source => HomeCatalogueKind.source,
-          HomeCatalogueSelection.stremio => HomeCatalogueKind.stremio,
-        };
-        await HomeCataloguePrefs.setCatalogue(
-          sl<ContentModeCubit>().state,
-          kind,
-        );
         if (mounted) setState(() {});
       },
     ),

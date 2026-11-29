@@ -11,7 +11,6 @@ import '../../core/profiles/viewer_profile.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text.dart';
 import '../../core/tv/tv_focusable.dart';
-import '../../core/zmode/anilist_catalogue.dart';
 import '../../core/zmode/genre_catalog.dart';
 import '../../core/zmode/metadata_filters.dart';
 import '../../core/zmode/metadata_repository.dart';
@@ -66,13 +65,8 @@ class _GenresScreenTvState extends State<GenresScreenTv> {
   }
 
   Future<void> _refreshGenres() async {
-    if (!GenreCatalog.isStale || !sl.isRegistered<Dio>()) return;
-    final fetched = await AniListCatalogue(
-      AniListCatalogue.dioGql(sl<Dio>()),
-    ).genreCollection();
-    if (fetched.isEmpty || !mounted) return;
-    await GenreCatalog.save(fetched);
-    if (mounted) setState(() {});
+    // Skeleton build: no metadata provider to refresh the genre list from.
+    return;
   }
 
   Future<void> _loadAdultArt() async {

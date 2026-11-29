@@ -144,6 +144,8 @@ class MetaRu extends ChangeNotifier {
 
   /// Queue a translation for a short metadata string. Safe from `build`.
   void request(String? raw, {bool label = true}) {
+    // Skeleton build: no metadata provider to translate against.
+    return;
     if (!_ready || !isRussian) return;
     final t = (raw ?? '').trim();
     if (t.isEmpty || t.length > 2400) return;
@@ -165,6 +167,7 @@ class MetaRu extends ChangeNotifier {
     int? tmdbId,
     bool tmdbIsTv = false,
   }) {
+    // Skeleton build: no metadata provider to translate against.
     if (!_ready || !isRussian) return;
     final t = (text ?? '').trim();
     final idKey = _synopsisKey(malId: malId, tmdbId: tmdbId, tmdbIsTv: tmdbIsTv);

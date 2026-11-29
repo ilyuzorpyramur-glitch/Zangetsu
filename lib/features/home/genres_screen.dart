@@ -15,7 +15,6 @@ import '../../core/profiles/viewer_profile.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text.dart';
 import '../../core/ui/app_toast.dart';
-import '../../core/zmode/anilist_catalogue.dart';
 import '../../core/zmode/genre_catalog.dart';
 import '../../core/zmode/metadata_filters.dart';
 import '../../core/zmode/metadata_repository.dart';
@@ -140,16 +139,9 @@ class _GenresScreenState extends State<GenresScreen> {
   /// you already had. Only AniList is asked; TMDB's genres are a different
   /// vocabulary with their own ids and stay built in.
   Future<void> _refreshGenres() async {
-    if (!GenreCatalog.isStale) return;
-    if (!sl.isRegistered<Dio>()) return;
-    // Built here rather than pulled from GetIt: the catalogue is a thin
-    // wrapper over one function and is not registered, and this is a single
-    // token-less query that does not belong in the module's wiring.
-    final anilist = AniListCatalogue(AniListCatalogue.dioGql(sl<Dio>()));
-    final fetched = await anilist.genreCollection();
-    if (fetched.isEmpty) return;
-    await GenreCatalog.save(fetched);
-    if (mounted) setState(() {});
+    // Skeleton build: the genre list used to be topped up from AniList.
+    // There is no metadata provider now, so the built-in catalog stands.
+    return;
   }
 
   Future<void> _loadAdultArt() async {

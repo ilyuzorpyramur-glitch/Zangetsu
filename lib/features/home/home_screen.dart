@@ -9,8 +9,6 @@ import 'package:hive_flutter/hive_flutter.dart';
 import '../../core/app_mode.dart';
 import '../../core/di/injector.dart';
 import '../../core/stremio/stremio_poster_shape.dart';
-import '../../core/metadata/streaming_service.dart';
-import '../../core/zmode/tmdb_catalogue.dart';
 import '../../core/platform/apple_tv.dart';
 import '../../core/mihon/mihon_extension_service.dart';
 import '../../core/mode/content_mode.dart';
@@ -54,7 +52,6 @@ import '../downloads/downloads_screen.dart';
 import '../notify/subscriptions_screen.dart';
 import '../reader/manga_reader_screen.dart';
 import '../reader/novel_reader_screen.dart';
-import '../settings/streaming_services_screen.dart';
 import '../sources/aniyomi_repo_tab.dart' show kAniyomiReposBoxName;
 import '../sources/providers_hub_screen.dart';
 import '../sources/source_picker_row_actions.dart';
@@ -94,7 +91,6 @@ import '../../core/zmode/source_matcher.dart';
 import '../../core/zmode/metadata_repository.dart';
 import '../../core/zmode/playback_resolver.dart';
 import '../../core/zmode/zmode_ids.dart';
-import 'streaming_services_row.dart';
 import 'cubit/home_cubit.dart';
 import 'cubit/home_rows_composer.dart';
 import 'home_screen_tv.dart';
@@ -1189,44 +1185,6 @@ class _HomeViewState extends State<_HomeView> {
     );
   }
 
-  /// Open one streaming service's catalogue from the rail.
-  ///
-  /// Goes straight to the paginated grid rather than via the services screen —
-  /// the rail already IS the service picker, so a stop in between would be a
-  /// screen you pass through.
-  Future<void> _openStreamingService(StreamingService s) async {
-    final repo = sl<MetadataRepository>();
-    final more = BrowseMore(
-      sourceId: ZmodeIds.sourceId,
-      kind: 'zm_video',
-      categoryId: TmdbCatalogue.wpRowId(s.id),
-    );
-    List<MediaItem> first;
-    try {
-      first = await repo.browseMore(more, 1);
-    } catch (_) {
-      first = const [];
-    }
-    if (!mounted) return;
-    await Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => SeeAllScreen(
-          title: s.name,
-          items: first,
-          onTap: (m) => Navigator.push(context, DetailScreen.route(m)),
-          onLoadMore: (page) => repo.browseMore(more, page),
-          filterKind: ZKind.movie,
-          onSearch: (query, filters, page) => repo.streamingServicePage(
-            s.id,
-            query: query,
-            filters: filters,
-            page: page,
-          ),
-        ),
-      ),
-    );
-  }
-
   /// One row of the merged home arrangement, as a sliver. Every [HomeRow]
   /// type maps to the widget that already renders that shape — the sealed
   /// switch makes a future row type a compile error here instead of a silent
@@ -1251,14 +1209,6 @@ class _HomeViewState extends State<_HomeView> {
   Widget _homeRowContent(HomeRow row) => switch (row) {
     LocalContinueHomeRow() => throw StateError(
       'Continue is rendered as a sliver',
-    ),
-    StreamingServicesHomeRow() => StreamingServicesRow(
-      onOpen: _openStreamingService,
-      onSeeAll: () => Navigator.of(context).push(
-        MaterialPageRoute<void>(
-          builder: (_) => const StreamingServicesScreen(),
-        ),
-      ),
     ),
     ProviderHomeRow(:final section) => _sectionRow(section),
     TrackerContinueHomeRow(:final items, :final trackerName) =>
@@ -1299,7 +1249,7 @@ class _HomeViewState extends State<_HomeView> {
     for (final row in rows) {
       // Only the selected source contributes catalogue rows. Keep the local
       // Continue row, but do not mix AniList/MAL tracker rows into this view.
-      if (row is ProviderHomeRow || row is StreamingServicesHomeRow) {
+      if (row is ProviderHomeRow) {
         insertCatalogue();
       } else if (row is LocalContinueHomeRow) {
         slivers.add(_homeRowSliver(row));

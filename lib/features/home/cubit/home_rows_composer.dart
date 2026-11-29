@@ -113,7 +113,6 @@ List<String> availableRowIds(
   bool withStreamingRail = false,
 }) => [
   localContinueRowId,
-  if (withStreamingRail) streamingServicesRowId,
   if (withTrackerRows) ...trackerRowIdsFor(kind),
   for (final s in rowSections) 'section:${s.title}',
 ];
@@ -129,9 +128,6 @@ List<String> defaultLayout(
   bool withStreamingRail = false,
 }) => [
   localContinueRowId,
-  // Shipped ON: it is the point of the feature, and it self-hides when the
-  // region lists no services.
-  if (withStreamingRail) streamingServicesRowId,
   if (withTrackerRows)
     for (final id in trackerRowIdsFor(kind)) '!$id',
   ...sectionIds,
@@ -202,11 +198,6 @@ List<HomeRow> mergeHomeRows({
     if (e.hidden) continue;
     if (e.id == localContinueRowId) {
       out.add(const LocalContinueHomeRow());
-    } else if (e.id == streamingServicesRowId) {
-      // Removed: the rail listed TMDB's watch providers for the region, most
-      // of them without Russian audio. Nothing replaces it — the row is simply
-      // gone, including from layouts saved while it existed.
-      continue;
     } else if (isTrackerRowId(e.id)) {
       final r = trackersById[e.id];
       if (r != null) out.add(r); // empty/offline → dropped silently

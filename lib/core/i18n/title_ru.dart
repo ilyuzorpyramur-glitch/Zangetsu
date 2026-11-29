@@ -98,8 +98,8 @@ class TitleRu extends ChangeNotifier {
       }
     }
     _ready = true;
-    // Give the first frame time to draw before a backlog of retries starts.
-    Timer(const Duration(seconds: 8), _retryKnownMisses);
+    // Skeleton build: no metadata provider, so there is nothing to translate
+    // and no retry queue to start.
   }
 
   String _key(String title) => title.trim().toLowerCase();
@@ -183,6 +183,8 @@ class TitleRu extends ChangeNotifier {
   /// convincing was found). Used by callers that can await, e.g. the detail
   /// screen's first paint.
   Future<String?> resolveNow(String title, {int? year, bool anime = true, int? malId}) async {
+    // Skeleton build: translation came from Shikimori/TMDB, both removed.
+    return null;
     if (!_ready) return null;
     final t = title.trim();
     if (t.isEmpty) return null;

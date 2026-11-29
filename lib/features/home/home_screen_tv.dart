@@ -1,9 +1,6 @@
 import '../../core/i18n/meta_ru.dart';
 import '../../core/i18n/title_ru.dart';
-import '../../core/metadata/streaming_service.dart';
 import '../../core/zmode/metadata_provider_prefs.dart';
-import '../../core/zmode/tmdb_catalogue.dart';
-import '../settings/streaming_services_screen_tv.dart';
 import 'cubit/home_rows_composer.dart';
 import 'dart:async';
 import '../../core/stremio/stremio_poster_shape.dart';
@@ -62,7 +59,6 @@ import 'home_screen.dart' show HomeLoadedEmptyView;
 import 'see_all_screen.dart';
 import 'cubit/home_cubit.dart';
 import 'see_all_screen_tv.dart';
-import 'streaming_services_row.dart';
 import 'home_catalogue_prefs.dart';
 import 'source_catalogue_home_content.dart';
 
@@ -874,64 +870,6 @@ class _HomeScreenTvState extends State<HomeScreenTv> {
     return Scaffold(backgroundColor: AppColors.bg, body: body);
   }
 
-  /// Whether the streaming rail belongs on this TV home.
-  ///
-  /// TMDB only — the rail's cards page through the ACTIVE video catalogue, and
-  /// Simkl cannot answer a `wp:` row, so on a Simkl layout every logo would
-  /// open an empty grid. Same rule the phone uses, read from the same prefs.
-  bool get _streamingRailApplies {
-    final prefs = sl.isRegistered<MetadataProviderPrefs>()
-        ? sl<MetadataProviderPrefs>()
-        : null;
-    return streamingRailForLayout(
-      layoutKeyFor(
-        sourceId: '',
-        zModeOn: true,
-        browseKind: ZKind.movie,
-        simklPreferred: prefs?.video == VideoProvider.simkl,
-      ),
-    );
-  }
-
-  /// Open one service's catalogue, straight to the paginated grid — the rail
-  /// already IS the service picker.
-  Future<void> _openStreamingService(StreamingService s) async {
-    final repo = sl<MetadataRepository>();
-    final more = BrowseMore(
-      sourceId: ZmodeIds.sourceId,
-      kind: 'zm_video',
-      categoryId: TmdbCatalogue.wpRowId(s.id),
-    );
-    List<MediaItem> first;
-    try {
-      first = await repo.browseMore(more, 1);
-    } catch (_) {
-      first = const [];
-    }
-    if (!mounted) return;
-    await Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => SeeAllScreenTv(
-          title: s.name,
-          items: first,
-          onTap: (m) => Navigator.push(context, DetailScreen.route(m)),
-          onLoadMore: (page) => repo.browseMore(more, page),
-          filterKind: ZKind.movie,
-          onSearch: (query, filters, page) => repo.streamingServicePage(
-            s.id,
-            query: query,
-            filters: filters,
-            page: page,
-          ),
-        ),
-      ),
-    );
-  }
-
-  void _openStreamingServices() => Navigator.of(context).push(
-    MaterialPageRoute<void>(builder: (_) => const StreamingServicesScreenTv()),
-  );
-
   Widget _catalogScroll(
     List<HomeSection> sections,
     List<HistoryEntry> history, {
@@ -980,15 +918,6 @@ class _HomeScreenTvState extends State<HomeScreenTv> {
         // phone. Movie/TV pane only, and only on a TMDB layout: the cards
         // page through the active video catalogue, and Simkl cannot answer a
         // `wp:` row — on Simkl every logo would open an empty grid.
-        if (kind == StreamKind.movie && _streamingRailApplies)
-          SliverToBoxAdapter(
-            child: StreamingServicesRow(
-              onOpen: _openStreamingService,
-              onSeeAll: _openStreamingServices,
-              firstAutofocus:
-                  autofocus && heroItem == null && history.isEmpty && !loading,
-            ),
-          ),
         for (var i = 0; i < sections.length; i++)
           SliverToBoxAdapter(
             child: TvRail(

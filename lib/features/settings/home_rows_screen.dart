@@ -84,8 +84,8 @@ class _HomeRowsScreenState extends State<HomeRowsScreen> {
             : '',
         zModeOn: _kind != null,
         browseKind: _kind,
-        malPreferred: providerPrefs?.anime == AnimeProvider.mal,
-        simklPreferred: providerPrefs?.video == VideoProvider.simkl,
+        malPreferred: false,
+        simklPreferred: false,
       ),
     );
     // Only a source-backed home can be un-editable on arrival: its rows come
@@ -168,7 +168,6 @@ class _HomeRowsScreenState extends State<HomeRowsScreen> {
         );
     _layout = sanitizeLayout(stored, [
       localContinueRowId,
-      if (streamingRailForLayout(_layoutKey)) streamingServicesRowId,
       if (_withTrackerRows) ...trackerRowIdsFor(_kind),
       ...sectionIds,
     ]);
@@ -473,7 +472,6 @@ class _HomeRowsScreenState extends State<HomeRowsScreen> {
       return l10n.homeRowTrackerContinue(_trackerName);
     }
     if (id == newEpisodesRowId) return l10n.homeRowNewEpisodes;
-    if (id == streamingServicesRowId) return l10n.streamingServices;
     if (id.startsWith('section:')) return id.substring('section:'.length);
     final status = WatchStatus.values.asNameMap()[id.substring(
       'tracker:'.length,

@@ -92,7 +92,6 @@ import '../metadata/people_service.dart';
 import '../app_config.dart';
 import '../environment.dart';
 import '../metadata/tmdb.dart';
-import 'package:watch_app/core/metadata/tmdb_fallback.dart';
 import '../metadata/title_logo_service.dart';
 import '../mode/content_mode_cubit.dart';
 import '../trailer/trailer_service.dart';
@@ -560,8 +559,6 @@ Future<void> initDependencies({bool Function()? isOffline}) async {
       },
     ),
   );
-  // One retry on TMDB's other host when a network blocks the usual one.
-  dio.interceptors.add(TmdbFallbackInterceptor(dio));
   // AniList gets a longer read than the 8s above and honours 429 — see
   // AniListNetworkPolicy. Registered so the UI can ask how long the wait is.
   final aniListPolicy = AniListNetworkPolicy();
@@ -610,12 +607,7 @@ Future<void> initDependencies({bool Function()? isOffline}) async {
   // the logo doesn't re-resolve / pop-in on later launches).
   await TitleLogoService.init();
   sl.registerSingleton<TitleLogoService>(
-    TitleLogoService(
-      dio,
-      addonLogoFor: (item) => sl.isRegistered<StremioProvider>()
-          ? sl<StremioProvider>().titleLogoFor(item)
-          : Future.value(null),
-    ),
+    TitleLogoService(dio),
   );
 
   // Accurate OP/ED skip times for anime (AniList → MAL id → AniSkip).

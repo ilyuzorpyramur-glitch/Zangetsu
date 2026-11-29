@@ -202,8 +202,8 @@ class HomeCubit extends Cubit<HomeState> {
       sourceId: _repo.sourceId,
       zModeOn: kind != null,
       browseKind: kind,
-      malPreferred: providerPrefs?.anime == AnimeProvider.mal,
-      simklPreferred: providerPrefs?.video == VideoProvider.simkl,
+      malPreferred: false,
+      simklPreferred: false,
     );
   }
 
