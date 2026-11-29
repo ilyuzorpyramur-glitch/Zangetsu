@@ -101,11 +101,21 @@ class _PersonPageState extends State<PersonPage> {
     return CustomScrollView(
       slivers: [
         SliverToBoxAdapter(child: _header(p)),
-        if (p.seiyuu.isNotEmpty) SliverToBoxAdapter(child: _seiyuuRow(p.seiyuu)),
+        if (p.seiyuu.isNotEmpty)
+          SliverToBoxAdapter(
+            child: _peopleRow('Сейю', p.seiyuu),
+          ),
         if (p.description != null && p.description!.isNotEmpty)
           SliverToBoxAdapter(child: _bio(p.description!)),
         if (p.related.isNotEmpty)
-          SliverToBoxAdapter(child: _relatedRow(p.related)),
+          SliverToBoxAdapter(
+            child: _peopleRow(
+              widget.person.source == PersonSource.anilistStaff
+                  ? 'Озвучил'
+                  : 'Voiced by',
+              p.related,
+            ),
+          ),
         if (p.works.isNotEmpty) ...[
           SliverToBoxAdapter(
             child: _sectionLabel(
@@ -198,28 +208,64 @@ class _PersonPageState extends State<PersonPage> {
     );
   }
 
-  /// Who voices the character in the original — the one credit the card was
-  /// missing.
-  Widget _seiyuuRow(List<String> names) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
-      child: RichText(
-        text: TextSpan(
-          children: [
-            TextSpan(
-              text: 'Сейю: ',
-              style: AppText.caption.copyWith(
-                color: AppColors.textTertiary,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-            TextSpan(
-              text: names.join(', '),
-              style: AppText.caption.copyWith(color: AppColors.textSecondary),
-            ),
-          ],
+  /// A horizontal row of tappable people: a character's seiyuu with their
+  /// photo (the card used to print a bare line of names), or a voice actor's
+  /// characters. Tapping opens that person's own page.
+  Widget _peopleRow(String label, List<PersonRef> people) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _sectionLabel(label),
+        SizedBox(
+          height: 132,
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+            itemCount: people.length,
+            separatorBuilder: (_, _) => const SizedBox(width: 12),
+            itemBuilder: (_, i) {
+              final r = people[i];
+              final tappable = r.id > 0;
+              return GestureDetector(
+                onTap: tappable ? () => _openRelated(r) : null,
+                behavior: HitTestBehavior.opaque,
+                child: SizedBox(
+                  width: 76,
+                  child: Column(
+                    children: [
+                      ClipOval(
+                        child: SizedBox(
+                          width: 68,
+                          height: 68,
+                          child: (r.photo != null && r.photo!.isNotEmpty)
+                              ? CachedNetworkImage(
+                                  imageUrl: r.photo!,
+                                  fit: BoxFit.cover,
+                                  memCacheWidth: 204,
+                                  placeholder: (_, _) =>
+                                      Container(color: AppColors.surface2),
+                                  errorWidget: (_, _, _) =>
+                                      const _PortraitFallback(),
+                                )
+                              : const _PortraitFallback(),
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        r.name,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        textAlign: TextAlign.center,
+                        style: AppText.caption.copyWith(fontSize: 11),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            },
+          ),
         ),
-      ),
+      ],
     );
   }
 
@@ -246,62 +292,6 @@ class _PersonPageState extends State<PersonPage> {
           ],
         ),
       ),
-    );
-  }
-
-  Widget _relatedRow(List<PersonRef> people) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _sectionLabel('Voiced by'),
-        SizedBox(
-          height: 108,
-          child: ListView.separated(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
-            itemCount: people.length,
-            separatorBuilder: (_, _) => const SizedBox(width: 14),
-            itemBuilder: (_, i) {
-              final r = people[i];
-              return GestureDetector(
-                onTap: () => _openRelated(r),
-                behavior: HitTestBehavior.opaque,
-                child: SizedBox(
-                  width: 64,
-                  child: Column(
-                    children: [
-                      ClipOval(
-                        child: SizedBox(
-                          width: 60,
-                          height: 60,
-                          child: (r.photo != null && r.photo!.isNotEmpty)
-                              ? CachedNetworkImage(
-                                  imageUrl: r.photo!,
-                                  fit: BoxFit.cover,
-                                  placeholder: (_, _) =>
-                                      Container(color: AppColors.surface2),
-                                  errorWidget: (_, _, _) =>
-                                      const _PortraitFallback(),
-                                )
-                              : const _PortraitFallback(),
-                        ),
-                      ),
-                      const SizedBox(height: 6),
-                      Text(
-                        r.name,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        textAlign: TextAlign.center,
-                        style: AppText.caption.copyWith(fontSize: 11),
-                      ),
-                    ],
-                  ),
-                ),
-              );
-            },
-          ),
-        ),
-      ],
     );
   }
 

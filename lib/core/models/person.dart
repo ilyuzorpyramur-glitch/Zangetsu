@@ -13,10 +13,18 @@ class PersonRef extends Equatable {
     required this.source,
     required this.name,
     this.photo,
+    this.fromTitle,
   });
 
   final int id;
   final PersonSource source;
+
+  /// The title the card was opened from (AniList id), for characters.
+  ///
+  /// AniList pools a few generic characters — its "Narrator" is credited in
+  /// twenty-five unrelated shows — so the server narrows the "снимался в"
+  /// list to this title's franchise when it knows where the card came from.
+  final int? fromTitle;
 
   /// Shown as the page title while the full profile loads.
   final String name;
@@ -25,7 +33,7 @@ class PersonRef extends Equatable {
   final String? photo;
 
   @override
-  List<Object?> get props => [id, source, name, photo];
+  List<Object?> get props => [id, source, name, photo, fromTitle];
 }
 
 /// A fully-loaded person profile shown on the person page.
@@ -55,12 +63,13 @@ class PersonProfile extends Equatable {
   /// Media this person appears in / worked on.
   final List<PersonWork> works;
 
-  /// Linked people (e.g. a character's voice actors) shown as tappable chips.
+  /// Linked people shown as tappable chips: the voice actors of a character,
+  /// or the characters a voice actor played.
   final List<PersonRef> related;
 
-  /// Who voiced this character in the original (Japanese) — already in Russian
-  /// and ready to print ("Котобуки Минако (小清水亜美)").
-  final List<String> seiyuu;
+  /// Who voiced this character in the original (Japanese), with their photo
+  /// and their own page behind a tap.
+  final List<PersonRef> seiyuu;
 
   @override
   List<Object?> get props => [

@@ -143,10 +143,24 @@ class RemoteCatalogue {
   }
 
   /// A character: Russian bio, and every title they appear in.
-  Future<Map<String, dynamic>?> character(int anilistId) async {
+  ///
+  /// [fromTitle] is the AniList id of the title the card was opened from; the
+  /// server uses it to keep generic pooled characters ("Narrator") from
+  /// claiming works of another franchise.
+  Future<Map<String, dynamic>?> character(
+    int anilistId, {
+    int? fromTitle,
+  }) async {
     final r = await _dio.get<Map<String, dynamic>>(
       '/api/v1/characters/$anilistId',
+      queryParameters: {'from_title': ?fromTitle},
     );
+    return r.data;
+  }
+
+  /// A voice actor: photo, bio, the characters they voiced, and their works.
+  Future<Map<String, dynamic>?> staff(int anilistId) async {
+    final r = await _dio.get<Map<String, dynamic>>('/api/v1/staff/$anilistId');
     return r.data;
   }
 
@@ -225,6 +239,7 @@ class RemoteCatalogue {
                     source: PersonSource.anilistCharacter,
                     name: (c['name'] ?? '') as String,
                     photo: c['image'] as String?,
+                    fromTitle: (j['anilist_id'] as num?)?.toInt(),
                   ),
           ),
       ],
