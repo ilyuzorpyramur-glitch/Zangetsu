@@ -20,7 +20,7 @@ class DiscordConfig {
   static const String appLogoUrl =
       'https://cdn.jsdelivr.net/gh/Spyou/Zangetsu@main/assets/icon/app_icon.png';
 
-  static const String appName = 'Zangetsu';
+  static const String appName = 'Hataru';
 
   /// Discord API base (v10).
   static const String api = 'https://discord.com/api/v10';

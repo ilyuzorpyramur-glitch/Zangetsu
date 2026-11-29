@@ -1,14 +1,18 @@
 /// Public compile-time application settings.
 class Environment {
-  // Public Supabase configuration. Override for staging builds with --dart-define.
+  /// This build ships without the old project cloud. The owner plugs in their
+  /// own server later; until then nothing connects out and the sign-in screen
+  /// only says the server is not connected yet.
+  static const bool cloudEnabled = false;
+
+  // Public server configuration. Override for staging builds with --dart-define.
   static const String supabaseUrl = String.fromEnvironment(
     'SUPABASE_URL',
-    defaultValue: 'https://eogwzrlfoercfwcfwlmv.supabase.co',
+    defaultValue: '',
   );
   static const String supabaseAnonKey = String.fromEnvironment(
     'SUPABASE_ANON_KEY',
-    defaultValue:
-        'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVvZ3d6cmxmb2VyY2Z3Y2Z3bG12Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODQzNjgzODIsImV4cCI6MjA5OTk0NDM4Mn0.qr-nHnB9vb7BodP55XJ9-6Rwp__eOGCS6txhLiuWVZw',
+    defaultValue: '',
   );
 
   // Keep saved sessions when the auth host changes.
@@ -18,7 +22,7 @@ class Environment {
   // Supabase issues auth tokens; all app cloud-data sync uses the VPS.
   static const String vpsSyncUrl = String.fromEnvironment(
     'VPS_SYNC_URL',
-    defaultValue: 'https://sync.zangetsu.online',
+    defaultValue: '',
   );
 
   /// Password-reset landing page.

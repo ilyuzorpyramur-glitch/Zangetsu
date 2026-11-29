@@ -285,7 +285,12 @@ Future<void> initDependencies({bool Function()? isOffline}) async {
       : sl<SupabaseService>().currentUserId();
 
   // Supabase issues auth tokens; cloud data requests use the VPS client.
-  final endpoint = Uri.tryParse(Environment.vpsSyncUrl);
+  // Without a backend the client still has to be constructible (every store
+  // takes it), so it points at an unused placeholder and is never called:
+  // currentUserId() is always null and each store stays local-only.
+  final endpoint = Uri.tryParse(
+    Environment.cloudEnabled ? Environment.vpsSyncUrl : 'https://offline.invalid',
+  );
   if (endpoint == null ||
       endpoint.scheme != 'https' ||
       endpoint.host.isEmpty ||
@@ -905,6 +910,7 @@ Future<void> initDependencies({bool Function()? isOffline}) async {
         name: builtin.name,
         jsSource: js,
         displayName: builtin.title,
+        iconAsset: builtin.iconAsset,
       );
     } catch (e) {
       debugPrint('[builtin] ${builtin.name} seed failed: $e');
@@ -1120,9 +1126,13 @@ Future<void> initDependencies({bool Function()? isOffline}) async {
   // Hive box and restores it on launch, validated against the providers that
   // actually loaded (so a removed/disabled source falls back to allanime).
   await ActiveSourceCubit.init();
+  // First launch has no saved pick: land on a source that is actually
+  // installed (the sites shipped in the APK) instead of a legacy id.
+  final builtinIds = manager.installedIds.toList(growable: false);
   sl.registerSingleton<ActiveSourceCubit>(
     ActiveSourceCubit(
       box: Hive.box(ActiveSourceCubit.boxName),
+      fallback: builtinIds.isEmpty ? 'anilibria' : builtinIds.first,
       // Valid ids = JS providers + LNReader novel sources (both load on the
       // boot path — lnrManager.installedSources is synchronous). CloudStream,
       // Aniyomi and Mihon load off the boot path, so a saved `cs:`/`ani:`/
@@ -1145,12 +1155,6 @@ Future<void> initDependencies({bool Function()? isOffline}) async {
   sl.registerSingleton<ContentModeCubit>(
     await ContentModeCubit.create(sl<ActiveSourceCubit>()),
   );
-
-  // Anime browsing is catalogue-driven (Shikimori). A saved site pick from an
-  // older build would otherwise open Home on that site's own rows.
-  if (sl<ContentModeCubit>().state == ContentMode.anime) {
-    sl<ActiveSourceCubit>().setSource(ZmodeIds.sourceId);
-  }
 
   // Configured addon URLs stay in secure storage on this device.
   final stremioManager = StremioManager();

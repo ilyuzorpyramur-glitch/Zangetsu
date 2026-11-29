@@ -5085,7 +5085,7 @@ abstract class AppLocalizations {
   /// No description provided for @zangetsuProviders.
   ///
   /// In en, this message translates to:
-  /// **'Anime providers'**
+  /// **'Anime sources'**
   String get zangetsuProviders;
 
   /// No description provided for @addRepo.
@@ -7209,7 +7209,7 @@ abstract class AppLocalizations {
   /// No description provided for @useTheIconBody.
   ///
   /// In en, this message translates to:
-  /// **'Anime will close so Android can apply the new icon. Open it again from your home screen afterwards.\n\nIf you have Zangetsu in a folder or dock, you may need to add it again.'**
+  /// **'Anime will close so Android can apply the new icon. Open it again from your home screen afterwards.\n\nIf you have Hataru in a folder or dock, you may need to add it again.'**
   String get useTheIconBody;
 
   /// No description provided for @animRise.
@@ -9657,7 +9657,7 @@ abstract class AppLocalizations {
   /// No description provided for @keepDownloadsPrivateSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'New video downloads stay inside Anime instead of the Downloads folder. They are deleted when you uninstall Zangetsu. Chapters and exports are unaffected.'**
+  /// **'New video downloads stay inside Anime instead of the Downloads folder. They are deleted when you uninstall Hataru. Chapters and exports are unaffected.'**
   String get keepDownloadsPrivateSubtitle;
 
   /// No description provided for @mangaPageTranslationTitle.

@@ -2649,7 +2649,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noSourcesInThisRepo => 'No sources in this repo.';
 
   @override
-  String get zangetsuProviders => 'Anime providers';
+  String get zangetsuProviders => 'Anime sources';
 
   @override
   String get addRepo => 'Add repo';
@@ -3966,7 +3966,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get useTheIconBody =>
-      'Anime will close so Android can apply the new icon. Open it again from your home screen afterwards.\n\nIf you have Zangetsu in a folder or dock, you may need to add it again.';
+      'Anime will close so Android can apply the new icon. Open it again from your home screen afterwards.\n\nIf you have Hataru in a folder or dock, you may need to add it again.';
 
   @override
   String get animRise => 'Rise';
@@ -5557,7 +5557,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get keepDownloadsPrivateSubtitle =>
-      'New video downloads stay inside Anime instead of the Downloads folder. They are deleted when you uninstall Zangetsu. Chapters and exports are unaffected.';
+      'New video downloads stay inside Anime instead of the Downloads folder. They are deleted when you uninstall Hataru. Chapters and exports are unaffected.';
 
   @override
   String get mangaPageTranslationTitle => 'Translate page';

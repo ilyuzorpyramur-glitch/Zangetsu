@@ -11,6 +11,7 @@ import '../repository/catalogue_repository.dart';
 import '../repository/source_repository.dart';
 import 'match_store.dart';
 import 'metadata_filters.dart';
+import 'remote_catalogue.dart';
 import 'metadata_provider_prefs.dart';
 import 'playback_resolver.dart';
 import 'source_matcher.dart';
@@ -40,6 +41,7 @@ class MetadataRepository implements CatalogueRepository {
     SourceHealthStore? health,
     List<({String id, String name})> Function(ZKind)? candidates,
   }) : _browseKind = browseKind,
+       _sources = sources,
        _matcher = matcher,
        _playback = PlaybackResolver(
          matcher: matcher,
@@ -63,6 +65,8 @@ class MetadataRepository implements CatalogueRepository {
     SourceRepository sources,
   ) => (kind) => sources.pickableSources;
 
+  final SourceRepository _sources;
+  final RemoteCatalogue _remote = RemoteCatalogue();
   final PlaybackResolver _playback;
   final SourceMatcher _matcher;
   final ZKind Function() _browseKind;
@@ -130,7 +134,11 @@ class MetadataRepository implements CatalogueRepository {
   Future<List<HomeSection>> home({
     String category = 'sub',
     String? sourceId,
-  }) async => const <HomeSection>[];
+  }) async {
+    final rows = await _remote.home();
+    _homeCache[_browseKind()] = rows;
+    return rows;
+  }
 
   bool get supportsFilters => false;
 
@@ -160,7 +168,10 @@ class MetadataRepository implements CatalogueRepository {
     String query, {
     String category = 'sub',
     String? sourceId,
-  }) async => const <MediaItem>[];
+  }) async {
+    final r = await _remote.catalog(search: query);
+    return r.items;
+  }
 
   @override
   Future<({List<MediaItem> items, SourceOutcome outcome})> searchStatus(
@@ -170,7 +181,17 @@ class MetadataRepository implements CatalogueRepository {
     String? filtersJson,
     bool cache = false,
     int page = 1,
-  }) async => (items: const <MediaItem>[], outcome: SourceOutcome.empty);
+  }) async {
+    try {
+      final r = await _remote.catalog(search: query, page: page);
+      return (
+        items: r.items,
+        outcome: r.items.isEmpty ? SourceOutcome.empty : SourceOutcome.ok,
+      );
+    } catch (_) {
+      return (items: const <MediaItem>[], outcome: SourceOutcome.error);
+    }
+  }
 
   @override
   Future<MediaDetail> detail(
@@ -181,8 +202,42 @@ class MetadataRepository implements CatalogueRepository {
     PreferredProvider? prefer,
     bool Function()? abandoned,
   }) async {
-    debugPrint('[metadata] detail · no provider in this build · $url');
-    throw _noMetadata();
+    final show = ZmodeIds.parseShow(url);
+    // A plain source url still goes straight to the source that owns it.
+    if (show == null) {
+      return _sources.detail(url, category: category, sourceId: sourceId);
+    }
+    final anilistId = int.tryParse(show.id.replaceFirst('al:', ''));
+    if (anilistId == null) throw _noMetadata();
+    final json = await _remote.title(anilistId);
+    if (json == null) throw ProviderException('Тайтла нет в каталоге');
+    final meta = _remote.detail(json, url: url);
+    _titles[show.key] = (
+      title: meta.title,
+      alt: meta.englishTitle,
+      malId: meta.malId,
+    );
+    if (onPartial != null && !(abandoned?.call() ?? false)) onPartial(meta);
+    // Which sources carry this title is decided on the server; here we only
+    // ask the source itself for its episode list.
+    final links = (json['source_links'] as List? ?? const [])
+        .cast<Map<String, dynamic>>();
+    for (final link in links) {
+      if (abandoned?.call() ?? false) break;
+      try {
+        final d = await _sources.detail(
+          link['url'] as String,
+          category: category,
+          sourceId: link['id'] as String,
+        );
+        if (d.episodes.isNotEmpty) {
+          return meta.copyWith(episodes: d.episodes);
+        }
+      } catch (e) {
+        debugPrint('[metadata] source ${link['id']} failed: $e');
+      }
+    }
+    return meta;
   }
 
   @override

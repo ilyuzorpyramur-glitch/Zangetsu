@@ -16,7 +16,7 @@ publish_to: "none" # Remove this line if you wish to publish to pub.dev
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
 # In Windows, build-name is used as the major, minor, and patch parts
 # of the product and file versions while build-number is used as the build suffix.
-version: 0.1.0+37660
+version: 1.1.0+37664
 
 environment:
   sdk: ^3.11.5
@@ -283,6 +283,9 @@ flutter:
     # Built-in sites: JS providers shipped in the APK and seeded on boot.
     # No user-added repositories — the app carries its own site list.
     - providers/anilibria.js
+    - providers/anilib.js
+    - providers/animevost.js
+    - providers/yummyanime.js
     - extractors/example_embed.js
     - extractors/okru.js
     - extractors/mp4upload.js
@@ -301,10 +304,18 @@ flutter:
     - assets/icon/preview_crescent.png
     - assets/icon/preview_default.png
     - assets/icon/preview_classic.png
-    # New Zangetsu mark (black bg keyed out) — for the mode-switch transition.
+    # Hataru mark: line art keyed to transparency for in-app headers/splash.
     - assets/icon/logo_mark.png
+    # Hataru square tile — the splash mark and the About logo.
+    - assets/icon/logo_tile.png
     # Metadata provider marks, from each service's own site, for the switcher
     # sheet. The sheet falls back to initials if one ever fails to decode.
+    # Each source's own logo (as served by that source's site), bundled so it
+    # always paints on the sources list.
+    - assets/icon/providers/anilibria.png
+    - assets/icon/providers/anilib.png
+    - assets/icon/providers/animevost.png
+    - assets/icon/providers/yummyanime.png
     - assets/icon/providers/anilist.png
     - assets/icon/providers/mal.png
     - assets/icon/providers/tmdb.png

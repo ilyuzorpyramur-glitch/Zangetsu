@@ -484,7 +484,7 @@ ecosystemTabs(List<({String id, String label, String? repo, String? icon})> rows
       if (isMangayomi(r.id)) r,
   ];
   return [
-    if (zangetsu.isNotEmpty) (title: 'Zangetsu', rows: zangetsu),
+    if (zangetsu.isNotEmpty) (title: 'Hataru', rows: zangetsu),
     if (cs.isNotEmpty) (title: 'CloudStream', rows: cs),
     if (ani.isNotEmpty) (title: 'Aniyomi', rows: ani),
     if (mangayomi.isNotEmpty) (title: 'Mangayomi', rows: mangayomi),

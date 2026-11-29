@@ -30,9 +30,10 @@ class HomeCataloguePrefs {
   static final ValueNotifier<int> revision = ValueNotifier<int>(0);
 
   static String _savedKind() {
-    // Home always shows the Shikimori catalogue. Per-site catalogues and the
-    // Stremio addon catalogue are gone: a site is only ever picked inside a
-    // title, from the "источники" list there.
+    // Home is the catalogue from our server (VPS) in this build. Source
+    // catalogues are no longer browsable at all — sources only play what the
+    // catalogue already matched — so a stored pick from an older build is
+    // ignored rather than honoured.
     return 'metadata';
   }
 

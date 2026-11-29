@@ -206,7 +206,11 @@ Future<void> main() async {
           AppLogger.instance.logError(e, st);
         }
       }
-      final authRouteFuture = _selectLaunchAuthRoute();
+      // Cloud is disabled in this build (own server comes later): no auth
+      // routing, no Supabase client, no network at boot.
+      final authRouteFuture = Future.value(
+        const AuthRouteDecision(AuthRoute.cloud, changed: false),
+      );
       // Cap the in-memory image cache so a heavy source's posters + heroes can't
       // pile up and OOM-crash (default is 100 MB; libmpv adds a big native
       // baseline). On-screen images stay full quality; far-off-screen ones reload
@@ -278,7 +282,7 @@ Future<void> main() async {
         );
       }
       var supabaseOk = false;
-      try {
+      if (Environment.cloudEnabled) try {
         // initialize() sets the singleton's client synchronously and only
         // then awaits session restore — a timeout still leaves a usable
         // client behind (registrations below dereference it), so even a
@@ -299,13 +303,15 @@ Future<void> main() async {
       } catch (e, st) {
         AppLogger.instance.logError(e, st);
       }
-      if (authDecision.changed) {
+      if (Environment.cloudEnabled && authDecision.changed) {
         _authConnectionVerified =
             supabaseOk && await _verifyLaunchAuthConnection();
       }
       // Boot init failed (dead/slow network) → keep retrying in the background so
       // login + cloud sync self-heal when the network returns, no restart needed.
-      if (!supabaseOk) unawaited(_retrySupabaseInit());
+      if (Environment.cloudEnabled && !supabaseOk) {
+        unawaited(_retrySupabaseInit());
+      }
       // media_kit (libmpv) has no tvOS libs — Apple TV plays via AVPlayer instead.
       // Calling ensureInitialized here prints + throws and used to derail boot.
       // On old Android 8 / Fire TV the native libs can also fail to load; guard

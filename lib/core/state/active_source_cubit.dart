@@ -13,7 +13,7 @@ import 'package:hive/hive.dart';
 class ActiveSourceCubit extends Cubit<String> {
   ActiveSourceCubit({
     Box? box,
-    String fallback = 'allanime',
+    String fallback = 'anilibria',
     Set<String>? valid,
   })  : _box = box,
         super(_restore(box, fallback, valid));

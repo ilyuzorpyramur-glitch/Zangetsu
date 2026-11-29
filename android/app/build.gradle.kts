@@ -60,12 +60,12 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.spyou.watch_app"
+        applicationId = "app.hataru"
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
-        resValue("string", "app_name", if (isNightly) "Anime Nightly" else "Anime")
+        resValue("string", "app_name", if (isNightly) "Hataru Nightly" else "Hataru")
         if (noDiscord) {
             externalNativeBuild {
                 cmake {

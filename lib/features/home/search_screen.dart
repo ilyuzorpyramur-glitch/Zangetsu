@@ -725,7 +725,7 @@ class _SearchViewState extends State<_SearchView>
       onPlay: () => _play(item),
       onOpenDetail: () => _openDetail(item),
       onToggleMyList: () async {
-        if (!requireLogin(context, action: 'add to My List')) {
+        if (!requireLogin(context, action: 'add to My List', local: true)) {
           return _myList.contains(item);
         }
         await _myList.toggle(item);

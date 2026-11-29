@@ -939,7 +939,7 @@
   "addNovelRepo": "Add novel repo",
   "removeRepository": "Remove repository",
   "noSourcesInThisRepo": "No sources in this repo.",
-  "zangetsuProviders": "Anime providers",
+  "zangetsuProviders": "Anime sources",
   "addRepo": "Add repo",
   "noProvidersInstalled": "No providers installed.",
   "noSourcesInThisRepoYet": "No sources in this repo yet.",
@@ -1873,7 +1873,7 @@
       }
     }
   },
-  "useTheIconBody": "Anime will close so Android can apply the new icon. Open it again from your home screen afterwards.\n\nIf you have Zangetsu in a folder or dock, you may need to add it again.",
+  "useTheIconBody": "Anime will close so Android can apply the new icon. Open it again from your home screen afterwards.\n\nIf you have Hataru in a folder or dock, you may need to add it again.",
   "animRise": "Rise",
   "animRiseDesc": "Lifts and fades in",
   "animFade": "Fade",
@@ -3196,7 +3196,7 @@
   "epubExportFailed": "Couldn't save the EPUB",
   "export": "Export",
   "keepDownloadsPrivate": "Keep downloads private",
-  "keepDownloadsPrivateSubtitle": "New video downloads stay inside Anime instead of the Downloads folder. They are deleted when you uninstall Zangetsu. Chapters and exports are unaffected.",
+  "keepDownloadsPrivateSubtitle": "New video downloads stay inside Anime instead of the Downloads folder. They are deleted when you uninstall Hataru. Chapters and exports are unaffected.",
   "mangaPageTranslationTitle": "Translate page",
   "mangaTranslationSourceLanguage": "Source language",
   "mangaTranslationTargetLanguage": "Target language",

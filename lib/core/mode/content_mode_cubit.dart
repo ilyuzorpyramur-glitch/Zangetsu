@@ -62,6 +62,9 @@ class ContentModeCubit extends Cubit<ContentMode> {
     if (!sl.isRegistered<SourceRepository>()) return;
     if (_sourceInMode(_active.state, m)) return; // already fits — keep it
     for (final s in sl<SourceRepository>().loadedSources) {
+      // The metadata router ('zm') has no catalogue of its own in this build:
+      // browse lands on a real site instead.
+      if (s.id == ZmodeIds.sourceId) continue;
       if (_sourceInMode(s.id, m)) {
         _active.setSource(s.id);
         return;
@@ -99,9 +102,6 @@ class ContentModeCubit extends Cubit<ContentMode> {
       _fallBackToModeSource(m);
     }
 
-    // Anime browsing always runs on the Shikimori catalogue: sites are only
-    // chosen inside a title, never as a browse source.
-    if (m == ContentMode.anime) _active.setSource(ZmodeIds.sourceId);
 
     // Fire-and-forget; Hive serializes writes so ordering is preserved (same
     // rationale as ActiveSourceCubit.setSource). Each write catches its own

@@ -68,7 +68,9 @@ Future<void> registerZangetsuMode(GetIt sl) async {
     CatalogueRouter(
       source: sl<SourceRepository>(),
       metadata: sl<MetadataRepository>(),
-      enabled: () => ZModePrefs.enabled,
+      // Browsing is our own catalogue (Postgres on the VPS) in this build:
+      // sources only supply video for a title the catalogue already matched.
+      enabled: () => true,
     ),
   );
 

@@ -9,6 +9,7 @@ import 'package:hive/hive.dart';
 
 import '../../core/app_mode.dart';
 import '../../core/di/injector.dart';
+import '../../core/environment.dart';
 import '../../core/state/active_source_cubit.dart';
 import '../../core/theme/app_colors.dart';
 import '../auth/auth_cubit.dart';
@@ -187,7 +188,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   /// The account screen only appears when sign-in exists and nobody is signed
   /// in already (or when replaying from Settings).
+  /// Without a cloud backend there is nothing to sign in to, so first launch
+  /// goes straight to the app; the sign-in screen stays in Settings for the
+  /// owner's own server.
   bool get _needsAccount =>
+      Environment.cloudEnabled &&
       sl.isRegistered<AuthCubit>() &&
       (widget.replay || !sl<AuthCubit>().state.isLoggedIn);
 

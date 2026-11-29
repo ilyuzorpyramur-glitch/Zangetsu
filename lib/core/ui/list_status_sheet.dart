@@ -92,7 +92,7 @@ Future<void> showListStatusSheet(
   final signedIn = context.read<AuthCubit>().state.isLoggedIn;
 
   if (picked == _kCategories) {
-    if (!signedIn && !requireLogin(context, action: 'manage My List')) return;
+    if (!signedIn && !requireLogin(context, action: 'manage My List', local: true)) return;
     // Adding to a category implies the title belongs in the list at all.
     if (!inList) {
       await myList.add(item);
@@ -103,7 +103,7 @@ Future<void> showListStatusSheet(
   }
 
   if (picked == _kSeries) {
-    if (!signedIn && !requireLogin(context, action: 'manage My List')) return;
+    if (!signedIn && !requireLogin(context, action: 'manage My List', local: true)) return;
     if (!inList) {
       await myList.add(item);
       onChanged?.call();

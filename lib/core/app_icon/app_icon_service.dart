@@ -47,21 +47,14 @@ class AppIconService {
 
   /// [defaultId] first — the picker leads with what a fresh install is
   /// actually wearing.
+  // One shipped icon: the picker stays hidden until there is something to
+  // pick between. The alias ids stay in the manifest because they are
+  // permanent once installed.
   static const List<AppIconOption> options = [
     AppIconOption(
       id: 'crescent',
-      label: 'Zangetsu',
+      label: 'Hataru',
       asset: 'assets/icon/preview_crescent.png',
-    ),
-    AppIconOption(
-      id: 'default',
-      label: 'Katana',
-      asset: 'assets/icon/preview_default.png',
-    ),
-    AppIconOption(
-      id: 'classic',
-      label: 'Classic',
-      asset: 'assets/icon/preview_classic.png',
     ),
   ];
 

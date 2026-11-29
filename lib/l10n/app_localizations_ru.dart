@@ -465,7 +465,7 @@ class AppLocalizationsRu extends AppLocalizations {
       'Сохраните свои источники, список и настройки';
 
   @override
-  String get providers => 'Провайдеры';
+  String get providers => 'Источники';
 
   @override
   String providersEnabledCount(int count) {
@@ -2696,7 +2696,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get noSourcesInThisRepo => 'В этом репо нет исходников.';
 
   @override
-  String get zangetsuProviders => 'Провайдеры Аниме';
+  String get zangetsuProviders => 'Источники аниме';
 
   @override
   String get addRepo => 'Добавить репозиторий';
@@ -4037,7 +4037,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get useTheIconBody =>
-      'Аниме закроется, и Android сможет применить новый значок. После этого откройте его снова с главного экрана.\n\nЕсли у вас есть Zangetsu в папке или доке, возможно, вам придется добавить его еще раз.';
+      'Аниме закроется, и Android сможет применить новый значок. После этого откройте его снова с главного экрана.\n\nЕсли у вас есть Hataru в папке или доке, возможно, вам придется добавить его еще раз.';
 
   @override
   String get animRise => 'Подъём';
@@ -5671,7 +5671,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get keepDownloadsPrivateSubtitle =>
-      'Новые загрузки видео остаются внутри Аниме, а не в папке «Загрузки». Они удаляются при удалении Zangetsu. Главы и экспорт не затрагиваются.';
+      'Новые загрузки видео остаются внутри Аниме, а не в папке «Загрузки». Они удаляются при удалении Hataru. Главы и экспорт не затрагиваются.';
 
   @override
   String get mangaPageTranslationTitle => 'Перевести страницу';

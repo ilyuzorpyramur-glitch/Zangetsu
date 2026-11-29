@@ -55,7 +55,7 @@ class KlipyGifService {
       ),
     ),
     baseUrl:
-        '${Environment.vpsSyncUrl.replaceFirst(RegExp(r'/+$'), '')}/klipy/v1',
+        '${(Environment.vpsSyncUrl.isEmpty ? 'https://offline.invalid' : Environment.vpsSyncUrl).replaceFirst(RegExp(r'/+$'), '')}/klipy/v1',
     accessToken: () {
       try {
         return SupabaseService().client.auth.currentSession?.accessToken;

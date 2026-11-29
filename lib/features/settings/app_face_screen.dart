@@ -96,6 +96,7 @@ class _AppFaceScreenState extends State<AppFaceScreen> {
   /// Android tears the task down when the live launcher component is disabled.
   Widget _iconPicker() {
     final current = _iconActual ?? _icons.selectedId;
+    if (AppIconService.options.length < 2) return const SizedBox.shrink();
     return SizedBox(
       height: 100,
       child: ListView.separated(

@@ -24,6 +24,7 @@ class BuiltinProvider {
     required this.name,
     required this.title,
     required this.asset,
+    this.iconAsset = '',
   });
 
   /// sourceId used by the JS file itself (getInfo().name is only display).
@@ -34,6 +35,10 @@ class BuiltinProvider {
 
   /// Asset path of the provider's JS.
   final String asset;
+
+  /// App-bundled copy of the logo the source's own site serves, stored on the
+  /// entry as `asset:<path>`. Empty means "use the logo from getInfo()".
+  final String iconAsset;
 }
 
 const List<BuiltinProvider> kBuiltinProviders = [
@@ -41,6 +46,25 @@ const List<BuiltinProvider> kBuiltinProviders = [
     name: 'anilibria',
     title: 'AniLibria',
     asset: 'providers/anilibria.js',
+    iconAsset: 'assets/icon/providers/anilibria.png',
+  ),
+  BuiltinProvider(
+    name: 'anilib',
+    title: 'AnimeLib',
+    asset: 'providers/anilib.js',
+    iconAsset: 'assets/icon/providers/anilib.png',
+  ),
+  BuiltinProvider(
+    name: 'animevost',
+    title: 'AnimeVost',
+    asset: 'providers/animevost.js',
+    iconAsset: 'assets/icon/providers/animevost.png',
+  ),
+  BuiltinProvider(
+    name: 'yummyanime',
+    title: 'YummyAnime',
+    asset: 'providers/yummyanime.js',
+    iconAsset: 'assets/icon/providers/yummyanime.png',
   ),
 ];
 
@@ -336,6 +360,7 @@ class ProviderRegistry {
     required String name,
     required String jsSource,
     String displayName = 'Bundled',
+    String iconAsset = '',
   }) async {
     _bundledJs[name] = jsSource;
     final key = providerKey(kBundledRepoUrl, name);
@@ -352,6 +377,7 @@ class ProviderRegistry {
       enabled: enabled,
       originRepoUrl: kBundledRepoUrl,
       displayName: displayName,
+      logoUrl: iconAsset.isEmpty ? '' : 'asset:$iconAsset',
     );
     await _box.put(key, entry.toJson());
     if (enabled) {
@@ -361,6 +387,22 @@ class ProviderRegistry {
         originRepoUrl: kBundledRepoUrl,
         displayName: displayName,
       );
+      // Bundled providers have no repo manifest to carry a logo, so take it
+      // from the provider's own getInfo(): every source then shows the icon of
+      // the site it actually scrapes, served by that site.
+      try {
+        if (iconAsset.isNotEmpty) return entry;
+        final loaded = _manager.get(name);
+        if (loaded == null) return entry;
+        final logo = (await loaded.getInfo()).logo;
+        if (logo != null && logo.isNotEmpty && logo != entry.logoUrl) {
+          final withLogo = entry.copyWith(logoUrl: logo);
+          await _box.put(key, withLogo.toJson());
+          return withLogo;
+        }
+      } catch (_) {
+        /* A source without getInfo() keeps its letter tile. */
+      }
     }
     return entry;
   }

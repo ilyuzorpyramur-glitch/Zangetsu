@@ -11,6 +11,7 @@ import 'package:image_picker/image_picker.dart';
 
 import '../../core/app_mode.dart';
 import '../../core/di/injector.dart';
+import '../../core/environment.dart';
 import '../../core/profiles/profile_avatar_uploader.dart';
 import '../../core/profiles/viewer_profile.dart';
 import '../../core/profiles/viewer_profile_avatar.dart';
@@ -28,7 +29,12 @@ import '../../l10n/ui_strings.dart';
 
 /// Returns true if logged in. Otherwise shows a "Sign in to {action}" snackbar
 /// with a Sign-in action and returns false — the gate for My List / history.
-bool requireLogin(BuildContext context, {String? action}) {
+///
+/// [local] marks actions that live entirely on the device (My List, history):
+/// while the build runs without a cloud backend they are allowed without an
+/// account, so the app is fully usable until the owner's server is connected.
+bool requireLogin(BuildContext context, {String? action, bool local = false}) {
+  if (local && !Environment.cloudEnabled) return true;
   if (context.read<AuthCubit>().state.isLoggedIn) return true;
   final act = action ?? context.l10n.signInToUseThis;
   ScaffoldMessenger.of(context)
@@ -188,6 +194,10 @@ class _LoginScreenState extends State<LoginScreen> {
       title: context.l10n.welcomeBack,
       subtitle: context.l10n.signInToSyncYourListAcrossDevices,
       children: [
+        if (!Environment.cloudEnabled) ...[
+          const _ServerPendingNote(),
+          const SizedBox(height: 20),
+        ],
         _Field(
           controller: _email,
           hint: context.l10n.email,
@@ -903,6 +913,43 @@ class _AuthScaffold extends StatelessWidget {
             ...children,
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Shown on the sign-in screen while the build has no cloud backend yet: the
+/// account controls stay in place for the owner's own server, but nothing is
+/// connected and no request leaves the device.
+class _ServerPendingNote extends StatelessWidget {
+  const _ServerPendingNote();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppColors.hairline, width: 0.5),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Icon(
+            Icons.cloud_off_rounded,
+            size: 20,
+            color: AppColors.textTertiary,
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              'Сервер ещё не подключён. Вход заработает, когда подключим наш '
+              'сервер — до этого приложение работает полностью на устройстве.',
+              style: AppText.caption.copyWith(color: AppColors.textSecondary),
+            ),
+          ),
+        ],
       ),
     );
   }

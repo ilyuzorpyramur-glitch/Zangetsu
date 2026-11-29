@@ -24,11 +24,15 @@ class SourceIconTile extends StatelessWidget {
   final String name;
 
   /// URL of the source's logo, when the catalogue or repo index named one.
+  /// The `asset:` prefix names a logo bundled in the APK — the same icon the
+  /// source's own site serves, shipped so it always paints (and stays crisp)
+  /// instead of decoding whatever favicon format a site happens to use.
   final String? icon;
 
   final double size;
 
   bool get _hasIcon => icon != null && icon!.isNotEmpty;
+  bool get _isAsset => _hasIcon && icon!.startsWith('asset:');
 
   double get _radius => size * 0.3;
 
@@ -56,6 +60,15 @@ class SourceIconTile extends StatelessWidget {
     ),
   );
 
+  Widget get _assetTile => Image.asset(
+    icon!.substring('asset:'.length),
+    width: size,
+    height: size,
+    fit: BoxFit.contain,
+    filterQuality: FilterQuality.medium,
+    errorBuilder: (_, _, _) => _letterTile,
+  );
+
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -71,6 +84,11 @@ class SourceIconTile extends StatelessWidget {
       alignment: Alignment.center,
       child: !_hasIcon
           ? _letterTile
+          : _isAsset
+          ? ClipRRect(
+              borderRadius: BorderRadius.circular(_radius),
+              child: _assetTile,
+            )
           : ClipRRect(
               borderRadius: BorderRadius.circular(_radius),
               child: CachedNetworkImage(

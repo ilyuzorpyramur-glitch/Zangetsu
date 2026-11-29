@@ -197,15 +197,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
   /// TV multi-item section list — same Material page push/pop as Playback.
   Widget _tvSectionPage(BuildContext context, String section) {
     final enabledCount = _registry.getAll().where((e) => e.enabled).length;
-    final connectedCount = <Tracker>[
-      sl<AniListService>(),
-      sl<MalService>(),
-      sl<SimklService>(),
-    ].where((t) => t.isConnected).length;
     final items = _buildSettingsEntries(
       l10n: context.l10n,
       enabledCount: enabledCount,
-      connectedCount: connectedCount,
     ).where((e) => e.section == section).toList();
 
     return Scaffold(
@@ -851,98 +845,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
   List<_SettingsEntry> _buildSettingsEntries({
     required AppLocalizations l10n,
     required int enabledCount,
-    required int connectedCount,
   }) => [
     // Account & sync
-    _SettingsEntry(
-      section: SettingsSection.account,
-      icon: Icons.sync_alt_rounded,
-      title: l10n.connections,
-      subtitle: connectedCount > 0
-          ? l10n.connectedCount(connectedCount)
-          : l10n.connectionsTvSubtitle,
-      keywords: l10n.connectionsTvSubtitle.toLowerCase(),
-      onTap: () async {
-        await _push(
-          _isTv ? const ConnectionsScreenTv() : const ConnectionsScreen(),
-        );
-        if (mounted) setState(() {});
-      },
-    ),
-    if (!_isTv || !isAppleTv)
-      _SettingsEntry(
-        section: SettingsSection.account,
-        icon: Icons.gamepad_outlined,
-        title: l10n.discord,
-        subtitle: l10n.discordSubtitle,
-        keywords: 'discord rich presence',
-        onTap: () async {
-          await _push(const DiscordSettingsScreen());
-          if (mounted) setState(() {});
-        },
-      ),
-    if (WatchTogetherController.isEnabled)
-      _SettingsEntry(
-        section: SettingsSection.account,
-        icon: Icons.groups_2_outlined,
-        title: l10n.watchParty,
-        subtitle: l10n.watchPartySubtitle,
-        keywords: 'watch party together',
-        onTap: () {
-          if (sl<AuthCubit>().state.user == null) {
-            ScaffoldMessenger.of(
-              context,
-            ).showSnackBar(SnackBar(content: Text(l10n.signInToWatchTogether)));
-            return;
-          }
-          _push(const WatchPartyLobbyScreen());
-        },
-      ),
-    _SettingsEntry(
-      section: SettingsSection.account,
-      icon: Icons.cloud_upload_outlined,
-      title: l10n.syncLibraryToCloud,
-      subtitle: l10n.syncLibraryToCloudSubtitle,
-      keywords:
-          'sync cloud upload library history continue watching list device '
-          'cross-device re-sync fix restore',
-      onTap: () async {
-        if (sl<AuthCubit>().state.user == null) {
-          ScaffoldMessenger.of(
-            context,
-          ).showSnackBar(SnackBar(content: Text(l10n.signInFirst)));
-          return;
-        }
-        // The session may have lapsed (logged-in from cache only). Get a live
-        // one first — otherwise every upsert silently no-ops ("Synced 0").
-        final live = await ensureLiveSession(context);
-        if (!mounted) return;
-        if (!live) {
-          ScaffoldMessenger.of(
-            context,
-          ).showSnackBar(SnackBar(content: Text(l10n.reconnectToSyncLibrary)));
-          return;
-        }
-        final messenger = ScaffoldMessenger.of(context);
-        messenger
-          ..clearSnackBars()
-          ..showSnackBar(SnackBar(content: Text(l10n.syncingLibraryToCloud)));
-        final h = (await sl<WatchHistory>().pushAllLocalToCloud()).pushed;
-        final l = (await sl<MyListStore>().pushAllLocalToCloud()).pushed;
-        if (!mounted) return;
-        messenger
-          ..clearSnackBars()
-          ..showSnackBar(
-            SnackBar(
-              content: Text(
-                h == 0 && l == 0
-                    ? l10n.syncLibraryAlreadySynced
-                    : l10n.syncLibraryPushed(h, l),
-              ),
-            ),
-          );
-      },
-    ),
     _SettingsEntry(
       section: SettingsSection.account,
       icon: Icons.cloud_sync_outlined,
@@ -951,19 +855,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
       keywords: 'backup restore export import save cloud',
       onTap: () => _push(const BackupScreen()),
     ),
-    // Sources
-    _SettingsEntry(
-      section: SettingsSection.sources,
-      icon: Icons.dns_rounded,
-      title: l10n.providers,
-      subtitle: l10n.providersEnabledCount(enabledCount),
-      keywords:
-          'providers sources extensions plugins cloudstream aniyomi repository',
-      onTap: () async {
-        await _push(const SourcesScreen());
-        if (mounted) setState(() {});
-      },
-    ),
+    // Sources are bundled with the app now: there is nothing to add or
+    // manage in Settings, so no entry is listed here.
     _SettingsEntry(
       section: SettingsSection.sources,
       icon: Icons.low_priority_rounded,
@@ -1292,17 +1185,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Widget build(BuildContext context) {
     final enabledCount = _registry.getAll().where((e) => e.enabled).length;
     final l10n = context.l10n;
-    final connectedCount = <Tracker>[
-      sl<AniListService>(),
-      sl<MalService>(),
-      sl<SimklService>(),
-    ].where((t) => t.isConnected).length;
 
     // Single source of truth for both the grouped list and the search filter.
     final entries = _buildSettingsEntries(
       l10n: l10n,
       enabledCount: enabledCount,
-      connectedCount: connectedCount,
     );
 
     if (!_isTv) {
