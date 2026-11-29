@@ -561,6 +561,12 @@ class _DetailViewState extends State<_DetailView>
   // player (Netflix-style).
   Future<String?>? _trailerFuture;
 
+  /// The catalogue mp4 the current [_trailerFuture] was built from. The page
+  /// first paints from the tapped row (which carries no trailer) and only then
+  /// from the full title response, so `??=` alone pinned the empty first
+  /// result forever and the hero never played anything.
+  String? _trailerSourceUrl;
+
   /// Poster-tinted background colour for the adaptive wash (null → normal
   /// theme background). Extraction runs once per hero-art URL.
   final ValueNotifier<Color?> _tint = ValueNotifier(null);
@@ -576,12 +582,18 @@ class _DetailViewState extends State<_DetailView>
   /// today's banner.
   final Map<String, String> _tmdbBanners = {};
 
-  /// Resolve once; only the hero listens for the result.
+  /// Resolve once per distinct catalogue url; only the hero listens for the
+  /// result.
   void _resolveTrailer(MediaDetail detail) {
     // The catalogue hands over a ready mp4 of the trailer (downloaded and
     // served by our own VPS). Nothing is resolved on the phone: YouTube is
     // not reliably reachable from Russia, our host is.
-    _trailerFuture ??= Future<String?>.value(detail.trailerUrl);
+    final url = detail.trailerUrl;
+    if (url == null || url.isEmpty || url == _trailerSourceUrl) return;
+    // Replace, never `??=` — the first painted frame comes from the tapped
+    // row and has no trailer, so an empty result must not be cached.
+    _trailerSourceUrl = url;
+    _trailerFuture = Future<String?>.value(url);
   }
 
   @override
