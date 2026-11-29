@@ -46,8 +46,6 @@ import '../../core/theme/app_text.dart';
 import '../../core/zmode/zmode_prefs.dart';
 import '../../l10n/l10n.dart';
 import '../../core/announce/announcement.dart';
-import '../announce/announcement_sheet.dart';
-import '../community/community_sheet.dart';
 import '../downloads/downloads_screen.dart';
 import '../notify/subscriptions_screen.dart';
 import '../reader/manga_reader_screen.dart';
@@ -56,7 +54,6 @@ import '../sources/aniyomi_repo_tab.dart' show kAniyomiReposBoxName;
 import '../sources/providers_hub_screen.dart';
 import '../sources/source_picker_row_actions.dart';
 import '../sources/zangetsu_sources_screen.dart';
-import '../update/update_dialog.dart';
 import 'continue_section.dart';
 import '../../core/ui/placement_slide.dart';
 import 'my_list_screen.dart';
@@ -234,9 +231,8 @@ class _HomeViewState extends State<_HomeView> {
     _updateChecked = true;
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted) return;
-      await maybeShowUpdateDialog(context);
-      if (mounted) await maybeShowCommunitySheet(context);
-      if (mounted) await maybeShowAnnouncement(context);
+      // Skeleton build: no upstream update channel, community sheet or
+      // announcement feed — all three were the source project's.
     });
     _checkSourceUpdates();
   }

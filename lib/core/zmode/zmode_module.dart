@@ -1,18 +1,13 @@
-import 'package:dio/dio.dart';
 import 'package:get_it/get_it.dart';
 
 import '../di/injector.dart';
 import '../mode/content_mode.dart';
 import '../mode/content_mode_cubit.dart';
-import '../playback/playback_prefs.dart';
-import '../profiles/viewer_profile.dart';
 import '../playback/source_health_store.dart';
 import '../repository/catalogue_repository.dart';
 import '../repository/catalogue_router.dart';
 import '../repository/source_repository.dart';
 
-import '../ui/app_toast.dart';
-import '../ui/global_messenger.dart';
 import '../ui/source_switcher.dart';
 import 'match_store.dart';
 import 'playback_resolver.dart';

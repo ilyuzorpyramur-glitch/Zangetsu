@@ -337,7 +337,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get couldNotExportLogs => 'Could not export logs';
 
   @override
-  String get logsShareSubject => 'Zangetsu logs';
+  String get logsShareSubject => 'Anime logs';
 
   @override
   String get signInSubtitle => 'Sync your list, history & continue watching';
@@ -412,7 +412,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get presenceButtonLabel => 'Button label';
 
   @override
-  String get presenceButtonLabelHint => 'Open in Zangetsu';
+  String get presenceButtonLabelHint => 'Open in Anime';
 
   @override
   String get presenceShowWhenPaused => 'Show when paused';
@@ -1032,7 +1032,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get bootErrorTitle => 'Zangetsu didn\'t finish starting';
+  String get bootErrorTitle => 'Anime didn\'t finish starting';
 
   @override
   String get bootErrorBody =>
@@ -1046,10 +1046,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get resetAppDataBody =>
-      'This clears what Zangetsu has saved on this device so it can start fresh.\n\nYour account and anything synced to the cloud are not touched — sign in again and your library comes back.';
+      'This clears what Anime has saved on this device so it can start fresh.\n\nYour account and anything synced to the cloud are not touched — sign in again and your library comes back.';
 
   @override
-  String get resetAppDataDone => 'Close Zangetsu completely and open it again.';
+  String get resetAppDataDone => 'Close Anime completely and open it again.';
 
   @override
   String get detailsCopied => 'Details copied — send them to us';
@@ -1477,7 +1477,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get inAppMiniPlayerSubtitle =>
-      'Keep watching while browsing Zangetsu. Pinch to resize.';
+      'Keep watching while browsing Anime. Pinch to resize.';
 
   @override
   String get autoPictureInPicture => 'Auto picture-in-picture';
@@ -1585,7 +1585,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Turn off Material You to pick a colour yourself';
 
   @override
-  String get downloadsZangetsu => 'Downloads › Zangetsu';
+  String get downloadsZangetsu => 'Downloads › Anime';
 
   @override
   String get removableDrive => 'Removable drive';
@@ -2299,7 +2299,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get openZangetsuOnYourNphoneAndScan =>
-      'Open Zangetsu on your\nphone and scan';
+      'Open Anime on your\nphone and scan';
 
   @override
   String get noApp => 'No app?';
@@ -2358,7 +2358,7 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String
   get onTheZangetsuAppOnYourPhoneOpenNPairATVAndEnterThisCodeOrScanTheQR =>
-      'On the Zangetsu app on your phone, open\n\"Pair a TV\" and enter this code — or scan the QR.';
+      'On the Anime app on your phone, open\n\"Pair a TV\" and enter this code — or scan the QR.';
 
   @override
   String get signingIn => 'Signing in…';
@@ -2384,7 +2384,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get openZangetsuOnYourTVAndSignInWithYourPhoneToSeeIt =>
-      'Open Zangetsu on your TV and sign in with your phone to see it.';
+      'Open Anime on your TV and sign in with your phone to see it.';
 
   @override
   String get abcd2345 => 'ABCD 2345';
@@ -2428,7 +2428,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reopenZangetsuToSeeRestoredLibrarySources =>
-      'Reopen Zangetsu to see restored library & sources.';
+      'Reopen Anime to see restored library & sources.';
 
   @override
   String get saveToAFile => 'Save to a file';
@@ -2649,7 +2649,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noSourcesInThisRepo => 'No sources in this repo.';
 
   @override
-  String get zangetsuProviders => 'Zangetsu providers';
+  String get zangetsuProviders => 'Anime providers';
 
   @override
   String get addRepo => 'Add repo';
@@ -2756,7 +2756,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Open this source\'s own settings (e.g. server, language)';
 
   @override
-  String get addZangetsuRepo => 'Add Zangetsu repo';
+  String get addZangetsuRepo => 'Add Anime repo';
 
   @override
   String get theProviderWillBeRemovedFromYourInstalledSources =>
@@ -3957,7 +3957,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get appIconBlurb =>
-      'The icon on your home screen. Zangetsu closes when you change it — Android has to swap the launcher entry.';
+      'The icon on your home screen. Anime closes when you change it — Android has to swap the launcher entry.';
 
   @override
   String useTheIcon(String label) {
@@ -3966,7 +3966,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get useTheIconBody =>
-      'Zangetsu will close so Android can apply the new icon. Open it again from your home screen afterwards.\n\nIf you have Zangetsu in a folder or dock, you may need to add it again.';
+      'Anime will close so Android can apply the new icon. Open it again from your home screen afterwards.\n\nIf you have Zangetsu in a folder or dock, you may need to add it again.';
 
   @override
   String get animRise => 'Rise';
@@ -4046,7 +4046,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Cloud backup failed. Check you\'re online — if it keeps failing, the cloud backup store may not be set up yet.';
 
   @override
-  String get savedToDownloadsZangetsu => 'Saved to Downloads › Zangetsu';
+  String get savedToDownloadsZangetsu => 'Saved to Downloads › Anime';
 
   @override
   String restoreFailed(String error) {
@@ -4059,7 +4059,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get backupScreenBlurb =>
-      'Save your sources, list and settings — to a file on your device or to your Zangetsu account. Restoring only adds things back; it never deletes what you already have.';
+      'Save your sources, list and settings — to a file on your device or to your Anime account. Restoring only adds things back; it never deletes what you already have.';
 
   @override
   String get includeInTheBackup => 'Include in the backup';
@@ -4122,7 +4122,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get couldnTOpenInstaller =>
-      'Couldn\'t open the installer. Enable \"Install unknown apps\" for Zangetsu in system settings, then try again.';
+      'Couldn\'t open the installer. Enable \"Install unknown apps\" for Anime in system settings, then try again.';
 
   @override
   String get downloadFailedCheckConnection =>
@@ -4285,7 +4285,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get lnreader => 'LNReader';
 
   @override
-  String get zangetsu => 'Zangetsu';
+  String get zangetsu => 'Anime';
 
   @override
   String get cloudStream => 'CloudStream';
@@ -5557,7 +5557,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get keepDownloadsPrivateSubtitle =>
-      'New video downloads stay inside Zangetsu instead of the Downloads folder. They are deleted when you uninstall Zangetsu. Chapters and exports are unaffected.';
+      'New video downloads stay inside Anime instead of the Downloads folder. They are deleted when you uninstall Zangetsu. Chapters and exports are unaffected.';
 
   @override
   String get mangaPageTranslationTitle => 'Translate page';
@@ -5698,7 +5698,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mangaTranslationRestartRequiredMessage =>
-      'Close and reopen Zangetsu to finish setting up on-device OCR, then try again.';
+      'Close and reopen Anime to finish setting up on-device OCR, then try again.';
 
   @override
   String get mangaTranslationSearchLanguages => 'Search languages';
@@ -6360,7 +6360,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get detailBestMatch => 'BEST MATCH';
 
   @override
-  String get communityJoinTitle => 'Join the Zangetsu community';
+  String get communityJoinTitle => 'Join the Anime community';
 
   @override
   String get communityJoinBody => 'Updates, requests, and help — come say hi.';

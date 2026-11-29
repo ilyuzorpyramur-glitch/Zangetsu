@@ -181,6 +181,8 @@ class ComingSoonService {
   bool lastFailureOffline = false;
 
   Future<List<ComingSoonEntry>> upcoming() async {
+    // Skeleton build: coming-soon came from TMDB/Simkl, both removed.
+    return const [];
     lastFailureOffline = false;
     final cached = _cache;
     if (cached != null && DateTime.now().difference(_cachedAt!) < _cacheTtl) {

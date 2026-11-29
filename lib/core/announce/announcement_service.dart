@@ -21,6 +21,7 @@ class AnnouncementService {
   /// first) so the caller can pop the launch sheet; the history list reads from
   /// the store. Returns `[]` on any error.
   Future<List<Announcement>> check() async {
+    if (kAnnouncementsUrl.isEmpty) return const [];
     try {
       final res = await _dio.get<String>(
         kAnnouncementsUrl,

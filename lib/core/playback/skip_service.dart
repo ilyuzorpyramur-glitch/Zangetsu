@@ -87,6 +87,8 @@ class SkipService {
     required double? episode,
     required Duration duration,
   }) async {
+    // Skeleton build: no metadata provider, so no skip times.
+    return const [];
     if (duration <= Duration.zero) return const [];
     if (isTv &&
         (season == null ||
@@ -192,10 +194,13 @@ class SkipService {
   /// episode length (improves accuracy; 0 is tolerated). Empty when not anime
   /// or not in the AniSkip DB.
   Future<List<SkipInterval>> skipTimes({
+    // Skeleton build: no metadata provider, so no skip times.
     required String title,
     required int episode,
     required Duration duration,
   }) async {
+    // Skeleton build: no metadata provider, so no skip times.
+    return const [];
     final mal = await _malId(title);
     if (mal == null) return const [];
     try {

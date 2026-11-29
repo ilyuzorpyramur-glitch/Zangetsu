@@ -20,6 +20,8 @@ class TitleSuggestionService {
   /// Best-effort live title suggestions for [query] — a mix of anime + movie/TV
   /// titles, up to [limit] distinct entries. Never throws.
   Future<List<String>> suggest(String query, {int limit = 8}) async {
+    // Skeleton build: suggestions came from AniList/TMDB, both removed.
+    return const [];
     final q = query.trim();
     if (q.length < 2) return const [];
     final key = q.toLowerCase();

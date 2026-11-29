@@ -46,6 +46,8 @@ class ParentalGuideService {
     int? tmdbId,
     required bool isTv,
   }) async {
+    // Skeleton build: no metadata provider, so no content warnings.
+    return const [];
     try {
       final id = await _resolveImdb(imdbId, tmdbId, isTv);
       if (id == null) return const [];

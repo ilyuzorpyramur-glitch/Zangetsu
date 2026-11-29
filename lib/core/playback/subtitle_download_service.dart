@@ -63,6 +63,8 @@ class SubtitleDownloadService {
     required String iso2,
     String iso1 = '',
   }) async {
+    // Skeleton build: subtitle lookup resolved ids through TMDB, removed.
+    return const [];
     final resolvedImdb = await _resolveImdbId(
       imdbId: imdbId,
       tmdbId: tmdbId,

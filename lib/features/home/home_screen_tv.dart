@@ -1,6 +1,5 @@
 import '../../core/i18n/meta_ru.dart';
 import '../../core/i18n/title_ru.dart';
-import '../../core/zmode/metadata_provider_prefs.dart';
 import 'cubit/home_rows_composer.dart';
 import 'dart:async';
 import '../../core/stremio/stremio_poster_shape.dart';
@@ -58,7 +57,6 @@ import '../sources/source_picker_row_actions.dart';
 import 'home_screen.dart' show HomeLoadedEmptyView;
 import 'see_all_screen.dart';
 import 'cubit/home_cubit.dart';
-import 'see_all_screen_tv.dart';
 import 'home_catalogue_prefs.dart';
 import 'source_catalogue_home_content.dart';
 

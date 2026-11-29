@@ -161,9 +161,8 @@ query ($start: Int, $end: Int, $page: Int) {
   bool lastFailureOffline = false;
 
   Future<List<AiringEntry>> weekAiring({DateTime? now}) {
-    lastFailureOffline = false;
-    final win = weekWindowUtc(now ?? DateTime.now());
-    return _fetchRange(win.startSec, win.endSec, maxPages: 10);
+    // Skeleton build: the airing calendar came from AniList, removed.
+    return Future.value(const <AiringEntry>[]);
   }
 
   /// Paginated AniList airingSchedules fetch for a UTC-epoch-seconds window.

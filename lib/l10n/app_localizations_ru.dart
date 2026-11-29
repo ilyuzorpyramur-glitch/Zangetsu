@@ -341,7 +341,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get couldNotExportLogs => 'Не удалось экспортировать журналы';
 
   @override
-  String get logsShareSubject => 'Логи Zangetsu';
+  String get logsShareSubject => 'Логи Аниме';
 
   @override
   String get signInSubtitle =>
@@ -418,7 +418,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get presenceButtonLabel => 'Текст кнопки';
 
   @override
-  String get presenceButtonLabelHint => 'Открыто в Zangetsu';
+  String get presenceButtonLabelHint => 'Открыто в Аниме';
 
   @override
   String get presenceShowWhenPaused => 'Показывать во время паузы';
@@ -1062,7 +1062,7 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get bootErrorTitle => 'Zangetsu не удалось запустить';
+  String get bootErrorTitle => 'Аниме не удалось запустить';
 
   @override
   String get bootErrorBody =>
@@ -1076,11 +1076,11 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get resetAppDataBody =>
-      'При этом всё, что Zangetsu сохранил на этом устройстве, будет удалено, и оно сможет начать заново.\n\nВаша учетная запись и все, что синхронизируется с облаком, не будет затронуто — войдите в систему еще раз, и ваша библиотека вернется.';
+      'При этом всё, что Аниме сохранил на этом устройстве, будет удалено, и оно сможет начать заново.\n\nВаша учетная запись и все, что синхронизируется с облаком, не будет затронуто — войдите в систему еще раз, и ваша библиотека вернется.';
 
   @override
   String get resetAppDataDone =>
-      'Полностью закройте Zangetsu и откройте его снова.';
+      'Полностью закройте Аниме и откройте его снова.';
 
   @override
   String get detailsCopied => 'Детали скопированы — пришлите их нам';
@@ -1515,7 +1515,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get inAppMiniPlayerSubtitle =>
-      'Продолжайте смотреть, просматривая Zangetsu. Сведите пальцы, чтобы изменить размер.';
+      'Продолжайте смотреть, просматривая Аниме. Сведите пальцы, чтобы изменить размер.';
 
   @override
   String get autoPictureInPicture => 'Авто-картинка в картинке';
@@ -1623,7 +1623,7 @@ class AppLocalizationsRu extends AppLocalizations {
       'Отключите Material You, чтобы выбрать цвет самостоятельно';
 
   @override
-  String get downloadsZangetsu => 'Загрузки › Zangetsu';
+  String get downloadsZangetsu => 'Загрузки › Аниме';
 
   @override
   String get removableDrive => 'Съёмный диск';
@@ -2342,7 +2342,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get openZangetsuOnYourNphoneAndScan =>
-      'Откройте Zangetsu на\nтелефоне и отсканируйте';
+      'Откройте Аниме на\nтелефоне и отсканируйте';
 
   @override
   String get noApp => 'Нет приложения?';
@@ -2402,7 +2402,7 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String
   get onTheZangetsuAppOnYourPhoneOpenNPairATVAndEnterThisCodeOrScanTheQR =>
-      'В приложении Zangetsu на телефоне откройте\n\"Подключение к телевизору\" и введите этот код или отсканируйте QR.';
+      'В приложении Аниме на телефоне откройте\n\"Подключение к телевизору\" и введите этот код или отсканируйте QR.';
 
   @override
   String get signingIn => 'Вход…';
@@ -2428,7 +2428,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get openZangetsuOnYourTVAndSignInWithYourPhoneToSeeIt =>
-      'Откройте Zangetsu на телевизоре и войдите в систему с помощью телефона, чтобы увидеть его.';
+      'Откройте Аниме на телевизоре и войдите в систему с помощью телефона, чтобы увидеть его.';
 
   @override
   String get abcd2345 => 'АВСD 2345';
@@ -2474,7 +2474,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get reopenZangetsuToSeeRestoredLibrarySources =>
-      'Снова откройте Zangetsu, чтобы увидеть восстановленную библиотеку и исходные коды.';
+      'Снова откройте Аниме, чтобы увидеть восстановленную библиотеку и исходные коды.';
 
   @override
   String get saveToAFile => 'Сохранить в файл';
@@ -2696,7 +2696,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get noSourcesInThisRepo => 'В этом репо нет исходников.';
 
   @override
-  String get zangetsuProviders => 'Провайдеры Zangetsu';
+  String get zangetsuProviders => 'Провайдеры Аниме';
 
   @override
   String get addRepo => 'Добавить репозиторий';
@@ -2805,7 +2805,7 @@ class AppLocalizationsRu extends AppLocalizations {
       'Откройте собственные настройки этого источника (например, сервер, язык)';
 
   @override
-  String get addZangetsuRepo => 'Добавить репозиторий Zangetsu';
+  String get addZangetsuRepo => 'Добавить репозиторий Аниме';
 
   @override
   String get theProviderWillBeRemovedFromYourInstalledSources =>
@@ -4028,7 +4028,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get appIconBlurb =>
-      'Значок на главном экране. Zangetsu закрывается, когда вы его меняете — Android должен поменять запись в панели запуска.';
+      'Значок на главном экране. Аниме закрывается, когда вы его меняете — Android должен поменять запись в панели запуска.';
 
   @override
   String useTheIcon(String label) {
@@ -4037,7 +4037,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get useTheIconBody =>
-      'Zangetsu закроется, и Android сможет применить новый значок. После этого откройте его снова с главного экрана.\n\nЕсли у вас есть Zangetsu в папке или доке, возможно, вам придется добавить его еще раз.';
+      'Аниме закроется, и Android сможет применить новый значок. После этого откройте его снова с главного экрана.\n\nЕсли у вас есть Zangetsu в папке или доке, возможно, вам придется добавить его еще раз.';
 
   @override
   String get animRise => 'Подъём';
@@ -4118,7 +4118,7 @@ class AppLocalizationsRu extends AppLocalizations {
       'Резервное копирование в облако не удалось. Убедитесь, что вы подключены к Интернету. Если сбой продолжается, возможно, облачное хранилище резервных копий еще не настроено.';
 
   @override
-  String get savedToDownloadsZangetsu => 'Сохранено в Загрузках › Zangetsu';
+  String get savedToDownloadsZangetsu => 'Сохранено в Загрузках › Аниме';
 
   @override
   String restoreFailed(String error) {
@@ -4131,7 +4131,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get backupScreenBlurb =>
-      'Сохраните свои источники, список и настройки — в файл на вашем устройстве или в свою учетную запись Zangetsu. Восстановление только добавляет вещи обратно; он никогда не удаляет то, что у вас уже есть.';
+      'Сохраните свои источники, список и настройки — в файл на вашем устройстве или в свою учетную запись Аниме. Восстановление только добавляет вещи обратно; он никогда не удаляет то, что у вас уже есть.';
 
   @override
   String get includeInTheBackup => 'Включить в резервную копию';
@@ -4194,7 +4194,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get couldnTOpenInstaller =>
-      'Не удалось открыть установщик. Включите «Установить неизвестные приложения» для Zangetsu в настройках системы и повторите попытку.';
+      'Не удалось открыть установщик. Включите «Установить неизвестные приложения» для Аниме в настройках системы и повторите попытку.';
 
   @override
   String get downloadFailedCheckConnection =>
@@ -4359,7 +4359,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get lnreader => 'LNReader';
 
   @override
-  String get zangetsu => 'Zangetsu';
+  String get zangetsu => 'Аниме';
 
   @override
   String get cloudStream => 'CloudStream';
@@ -5671,7 +5671,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get keepDownloadsPrivateSubtitle =>
-      'Новые загрузки видео остаются внутри Zangetsu, а не в папке «Загрузки». Они удаляются при удалении Zangetsu. Главы и экспорт не затрагиваются.';
+      'Новые загрузки видео остаются внутри Аниме, а не в папке «Загрузки». Они удаляются при удалении Zangetsu. Главы и экспорт не затрагиваются.';
 
   @override
   String get mangaPageTranslationTitle => 'Перевести страницу';
@@ -5813,7 +5813,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get mangaTranslationRestartRequiredMessage =>
-      'Закройте и снова откройте Zangetsu, чтобы завершить настройку оптического распознавания символов на устройстве, а затем повторите попытку.';
+      'Закройте и снова откройте Аниме, чтобы завершить настройку оптического распознавания символов на устройстве, а затем повторите попытку.';
 
   @override
   String get mangaTranslationSearchLanguages => 'Поиск языков';
@@ -6469,7 +6469,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get detailBestMatch => 'ЛУЧШЕЕ СОВПАДЕНИЕ';
 
   @override
-  String get communityJoinTitle => 'Присоединяйтесь к сообществу Zangetsu';
+  String get communityJoinTitle => 'Присоединяйтесь к сообществу Аниме';
 
   @override
   String get communityJoinBody => 'Обновления, запросы и помощь — заходите.';

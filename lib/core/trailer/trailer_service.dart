@@ -27,11 +27,14 @@ class TrailerService {
 
   /// Returns a YouTube video id for the title, or null. Cheap + best-effort.
   Future<String?> youtubeId({
+    // Skeleton build: trailers came from AniList/TMDB, both removed.
     required String title,
     String? englishTitle,
     required ProviderType type,
     String? year,
   }) async {
+    // Skeleton build: trailers came from AniList/TMDB, both removed.
+    return null;
     switch (type) {
       case ProviderType.anime:
         return _anilistTrailer(title: title, englishTitle: englishTitle);

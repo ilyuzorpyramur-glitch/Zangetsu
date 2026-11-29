@@ -1,4 +1,3 @@
-import '../../features/home/cubit/home_rows_composer.dart';
 import 'zmode_ids.dart';
 
 /// One way Home can be composed: a metadata provider paired with a browse
