@@ -190,6 +190,7 @@ query ($start: Int, $end: Int, $page: Int) {
           timeLabel: j['time_label'] as String?,
           channel: j['channel'] as String?,
           aired: j['aired'] as bool?,
+          episodeTitle: j['episode_title'] as String?,
         ));
       }
       return out;

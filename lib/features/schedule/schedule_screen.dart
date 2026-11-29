@@ -837,7 +837,11 @@ class _ScheduleBodyState extends State<ScheduleBody>
           timeParts: e.timeLabel != null
               ? (hm: e.timeLabel!, ap: '')
               : localParts,
-          episodeLabel: l10n.episodeLabel(e.episode),
+          // The catalogue names the episode when it knows it; the calendar
+          // prints the name after the number instead of a bare "Серия 7".
+          episodeLabel: (e.episodeTitle?.trim().isNotEmpty ?? false)
+              ? '${l10n.episodeLabel(e.episode)} · ${e.episodeTitle!.trim()}'
+              : l10n.episodeLabel(e.episode),
           last:
               i == list.length - 1 ||
               _slotLabel(l10n, list[i + 1].airsAtLocal.hour) != slot,

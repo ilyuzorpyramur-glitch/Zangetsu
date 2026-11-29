@@ -16,6 +16,7 @@ class AiringEntry extends Equatable {
     this.timeLabel,
     this.channel,
     this.aired,
+    this.episodeTitle,
   });
 
   final int? malId;
@@ -57,10 +58,14 @@ class AiringEntry extends Equatable {
   /// Whether the episode has already aired (server clock).
   final bool? aired;
 
+  /// The episode's own name in Russian, when the catalogue knows it — the
+  /// calendar row prints "Серия 7 · Название" instead of a bare number.
+  final String? episodeTitle;
+
   @override
   List<Object?> get props =>
       [malId, anilistId, title, altTitle, coverUrl, episode, airsAtLocal,
-       format, bannerUrl, synopsis, timeLabel, channel, aired];
+       format, bannerUrl, synopsis, timeLabel, channel, aired, episodeTitle];
 }
 
 /// One upcoming movie/TV title (from TMDB upcoming / on_the_air).

@@ -222,7 +222,9 @@ class _AiringRail extends StatelessWidget {
           title: e.title,
           imageUrl: e.coverUrl,
           subtitle: l10n.epWithTime(
-            '${e.episode}',
+            (e.episodeTitle?.trim().isNotEmpty ?? false)
+                ? '${e.episode} · ${e.episodeTitle!.trim()}'
+                : '${e.episode}',
             e.timeLabel ?? _fmtTime(e.airsAtLocal, locale),
           ),
           pill: _airPill(l10n, e.airsAtLocal, now),

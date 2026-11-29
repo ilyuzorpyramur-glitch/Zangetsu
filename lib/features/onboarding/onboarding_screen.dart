@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/ui/splash_style.dart';
 import 'bankai_splash.dart';
+import 'intro_video.dart';
 import 'package:hive/hive.dart';
 
 import '../../core/app_mode.dart';
@@ -72,8 +73,25 @@ class _SplashScreenState extends State<SplashScreen>
   /// re-reading mid-build would let a change take effect halfway through a run.
   late final bool _bankai = SplashStyle.selectedId == 'bankai';
 
+  /// The video intro the owner supplied; boot waits for it via [SplashIntroGate].
+  late final bool _intro = SplashStyle.selectedId == SplashStyle.introId;
+
+  @override
+  void initState() {
+    super.initState();
+    // Only the clip holds the shell route back; every other style releases it
+    // immediately so nothing waits on an animation that never ends.
+    if (!_intro) SplashIntroGate.finish();
+  }
+
   @override
   Widget build(BuildContext context) {
+    if (_intro) {
+      return const Scaffold(
+        backgroundColor: Colors.black,
+        body: SplashIntroVideo(),
+      );
+    }
     return Scaffold(
       backgroundColor: AppColors.bg,
       body: AnimatedBuilder(

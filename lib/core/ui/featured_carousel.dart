@@ -285,7 +285,7 @@ class _FeaturedCarouselState extends State<FeaturedCarousel> with RouteAware {
     }
     final item = _pages[_realIndex];
     final banner = tmdbBannerFor(item, _tmdbBanners);
-    final art = mobileHeroArt(item.cover, banner);
+    final art = mobileHeroArt(item.cover, banner, sourceId: item.sourceId);
     if (art == null || art.isEmpty) {
       widget.onArtColor?.call(null);
       return;
@@ -395,6 +395,7 @@ class _FeaturedCarouselState extends State<FeaturedCarousel> with RouteAware {
           final url = mobileHeroArt(
             item.cover,
             tmdbBannerFor(item, _tmdbBanners),
+            sourceId: item.sourceId,
           );
           return url == null || url.isEmpty
               ? null
