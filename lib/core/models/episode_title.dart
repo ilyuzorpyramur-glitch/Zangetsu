@@ -6,12 +6,19 @@ String cleanTitle(String title) {
   return title.replaceFirst(RegExp(r'^S\d+\s+E\d+\s*[-–—]?\s*'), '').trim();
 }
 
-/// Drop a leading generic "Episode 12" / "Ep. 12" / "E12" / "12." marker.
-/// Empty result means the source title was only that marker.
+/// Drop a leading generic "Episode 12" / "Ep. 12" / "E12" / "Серия 12" /
+/// "Эпизод 12" / "12." marker. Empty result means the source title was only
+/// that marker.
+///
+/// The Russian markers matter: Kodik ships exactly "Серия N", and while the
+/// latin-only pattern let it through, that label won over the real title from
+/// the catalogue — the row showed "Серия 1" even though AniZip/TVDB/MAL had a
+/// name for it.
 String stripGenericEpisodePrefix(String title, int n) {
   final t = title.trim();
   final word = RegExp(
-    '^(?:episode|ep\\.?|e)\\s*0*$n(?![0-9])\\s*[:\\-–—.)\\]]*\\s*',
+    '^(?:episode|ep\\.?|e|серия|серии|эпизод|эп\\.?|часть|выпуск)'
+    '\\s*0*$n(?![0-9])\\s*[:\\-–—.)\\]]*\\s*',
     caseSensitive: false,
   );
   final bare = RegExp('^0*$n(?![0-9])\\s*[:\\-–—.)\\]]+\\s*');
