@@ -49,6 +49,15 @@ const List<BuiltinProvider> kBuiltinProviders = [
     title: 'Kodik',
     asset: 'providers/kodik.js',
   ),
+  // Films and series: Alloha's open API answers by Kinopoisk / IMDb / TMDb id
+  // or by name, and its player hands out direct HLS. The player page is
+  // reachable only from a Russian IP, so resolution deliberately happens on
+  // the phone rather than on our server.
+  BuiltinProvider(
+    name: 'alloha',
+    title: 'Alloha',
+    asset: 'providers/alloha.js',
+  ),
   // Chapters and pages for the manga catalogue. MangaDex's API is open, so
   // the catalogue server resolves the chapters and the image links; the
   // phone only relays what the server answers and never parses a site.

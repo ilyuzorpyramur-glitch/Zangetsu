@@ -37,38 +37,69 @@ class RemoteCatalogue {
 
   String get sourceId => ZmodeIds.sourceId;
 
-  static String _showUrl(int anilistId, ZKind kind) =>
-      ZmodeIds.showUrl(ZCanonical(kind, 'al:$anilistId'));
-
-  /// The wire name of a catalogue half. Only anime and manga are served by
-  /// this API; movie/TV mode keeps reading the anime rows it always did.
+  /// The wire name of the catalogue half to browse.
+  ///
+  /// «Фильмы/ТВ» is one tab over two TMDb halves, so it asks for `movie_tv`
+  /// and the server answers with films and series together; the card's own
+  /// `media_type` decides which half a title belongs to.
   static String _kindName(ZKind kind) => switch (kind) {
     ZKind.manga => 'manga',
     ZKind.novel => 'novel',
+    ZKind.movie => 'movie_tv',
+    ZKind.tv => 'tv',
     _ => 'anime',
   };
 
   static ProviderType _providerType(ZKind kind) => switch (kind) {
     ZKind.manga => ProviderType.manga,
     ZKind.novel => ProviderType.novel,
+    ZKind.movie || ZKind.tv => ProviderType.movie,
     _ => ProviderType.anime,
   };
 
+  /// Which half of the catalogue a card belongs to: the server stamps every
+  /// row with `media_type`, and on the mixed tab that is the only answer —
+  /// the browse kind there is `movie_tv`.
+  static ZKind _itemKind(Map<String, dynamic> j, ZKind browse) => switch (j['media_type']) {
+    'movie' => ZKind.movie,
+    'tv' => ZKind.tv,
+    'manga' => ZKind.manga,
+    'anime' => ZKind.anime,
+    _ => browse,
+  };
+
+  /// A film or series is addressed by its TMDb id; the anime half keeps its
+  /// AniList id. Which one a row carries is what `media_type` says.
+  static ({String id, ZKind kind}) _identity(Map<String, dynamic> j, ZKind browse) {
+    final kind = _itemKind(j, browse);
+    final tmdbId = (j['tmdb_id'] as num?)?.toInt();
+    if ((kind == ZKind.movie || kind == ZKind.tv) && tmdbId != null && tmdbId > 0) {
+      return (id: 'tmdb:$tmdbId', kind: kind);
+    }
+    final anilistId = (j['anilist_id'] as num?)?.toInt() ?? 0;
+    return (id: 'al:$anilistId', kind: kind);
+  }
+
   MediaItem item(Map<String, dynamic> j, {ZKind kind = ZKind.anime}) {
-    final anilistId = (j['anilist_id'] as num).toInt();
+    final ident = _identity(j, kind);
+    final anilistId = (j['anilist_id'] as num?)?.toInt() ?? 0;
+    final tmdbId = (j['tmdb_id'] as num?)?.toInt();
+    final screen = ident.kind == ZKind.movie || ident.kind == ZKind.tv;
     return MediaItem(
-      id: 'al:$anilistId',
+      id: ident.id,
       title: (j['title'] ?? '') as String,
       englishTitle: j['title_original'] as String?,
       cover: j['cover'] as String?,
       banner: j['banner'] as String?,
-      url: _showUrl(anilistId, kind),
-      type: _providerType(kind),
+      url: ZmodeIds.showUrl(ZCanonical(ident.kind, ident.id)),
+      type: _providerType(ident.kind),
       sourceId: ZmodeIds.sourceId,
       genres: (j['genres'] as List?)?.cast<String>() ?? const [],
       status: _status(j['status_code'] as String?),
       score: j['score'] == null ? null : ((j['score'] as num) * 10).round(),
-      anilistId: anilistId,
+      anilistId: anilistId > 0 ? anilistId : null,
+      tmdbId: screen ? tmdbId : null,
+      tmdbIsTv: ident.kind == ZKind.tv,
     );
   }
 
@@ -120,6 +151,7 @@ class RemoteCatalogue {
     int? year,
     int? minScore,
     String sort = 'popular',
+    String? row,
     int page = 1,
     int perPage = 30,
     ZKind kind = ZKind.anime,
@@ -136,6 +168,7 @@ class RemoteCatalogue {
           if (year != null) 'year': year,
           if (minScore != null) 'min_score': minScore,
           'kind': _kindName(kind),
+          if (row != null && row.isNotEmpty) 'row': row,
           'sort': sort,
           'page': page,
           'per_page': perPage,
@@ -204,6 +237,18 @@ class RemoteCatalogue {
     return r.data;
   }
 
+  /// A film or a series by its TMDb id — the identity the «Фильмы/ТВ» tab
+  /// uses, because that catalogue came from TMDB.
+  Future<Map<String, dynamic>?> titleByTmdb(int tmdbId, {ZKind? kind}) async {
+    final r = await _dio.get<Map<String, dynamic>>(
+      '/api/v1/titles/by-tmdb/$tmdbId',
+      queryParameters: kind == null
+          ? null
+          : {'kind': kind == ZKind.tv ? 'tv' : 'movie'},
+    );
+    return r.data;
+  }
+
   /// Same title, addressed by its MAL id (the schedule's fallback identity).
   Future<Map<String, dynamic>?> titleByMal(int malId, {ZKind? kind}) async {
     // MAL numbers anime and manga separately: a manga relation opening its
@@ -225,11 +270,11 @@ class RemoteCatalogue {
     List<Episode> episodes = const [],
     ZKind kind = ZKind.anime,
   }) {
-    final anilistId = (j['anilist_id'] as num).toInt();
+    final ident = _identity(j, kind);
     final chars = (j['characters'] as List? ?? const [])
         .cast<Map<String, dynamic>>();
     return MediaDetail(
-      id: 'al:$anilistId',
+      id: ident.id,
       title: (j['title'] ?? '') as String,
       englishTitle: j['title_original'] as String?,
       nativeTitle: j['title_native'] as String?,
@@ -242,7 +287,7 @@ class RemoteCatalogue {
       studios: (j['studios'] as List?)?.cast<String>() ?? const [],
       episodes: episodes,
       year: j['year']?.toString(),
-      type: _providerType(kind),
+      type: _providerType(ident.kind),
       sourceId: ZmodeIds.sourceId,
       score: j['score'] == null ? null : ((j['score'] as num) * 10).round(),
       format: (j['format_code'] ?? j['format']) as String?,

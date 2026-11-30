@@ -202,10 +202,12 @@ class MetadataRepository implements CatalogueRepository {
     String? search,
     String sort = 'popular',
     int page = 1,
+    String? row,
   }) {
     final w = _wire(f);
     return _remote.catalog(
       kind: _browseKind(),
+      row: row,
       search: search,
       genre: (f?.genres.isEmpty ?? true) ? null : f!.genres.join(','),
       formatCode: w.format,
@@ -230,14 +232,12 @@ class MetadataRepository implements CatalogueRepository {
   }) async => const <MediaItem>[];
 
   /// "See all" pages the server with the SAME question the row asked.
+  ///
+  /// The row id travels as-is: the server keeps one condition per shelf
+  /// (`ROW_CONDS`), so «Фильмы», «Сериалы» and «В эфире» page their own list
+  /// instead of falling back to the popular one.
   Future<List<MediaItem>> browseMore(BrowseMore more, int page) async {
-    final r = switch (more.kind) {
-      'new' => await _browse(null, sort: 'new', page: page),
-      'airing' => await _browse(null, sort: 'airing', page: page),
-      'top' => await _browse(null, sort: 'score', page: page),
-      'movies' => await _remote.catalog(formatCode: 'MOVIE', page: page),
-      _ => await _browse(null, page: page),
-    };
+    final r = await _browse(null, page: page, row: more.kind);
     return r.items;
   }
 
@@ -297,12 +297,23 @@ class MetadataRepository implements CatalogueRepository {
       return _sources.detail(url, category: category, sourceId: sourceId);
     }
     final rawId = show.id;
-    final anilistId = int.tryParse(rawId.replaceFirst('al:', ''));
+    final anilistId = rawId.startsWith('al:')
+        ? int.tryParse(rawId.substring(3))
+        : null;
     final malId = rawId.startsWith('mal:')
         ? int.tryParse(rawId.substring(4))
         : null;
-    if (anilistId == null && malId == null) throw _noMetadata();
-    final json = malId != null
+    // The «Фильмы/ТВ» tab addresses its titles by TMDb id: that catalogue is
+    // TMDB's, and a film and a series share one id space there.
+    final tmdbId = rawId.startsWith('tmdb:')
+        ? int.tryParse(rawId.substring(5))
+        : null;
+    if (anilistId == null && malId == null && tmdbId == null) {
+      throw _noMetadata();
+    }
+    final json = tmdbId != null
+        ? await _remote.titleByTmdb(tmdbId, kind: show.kind)
+        : malId != null
         ? await _remote.titleByMal(malId, kind: show.kind)
         : await _remote.title(anilistId!);
     if (json == null) throw ProviderException('Тайтла нет в каталоге');
@@ -332,7 +343,8 @@ class MetadataRepository implements CatalogueRepository {
           // keeps the source's own url and the detail carries that source's
           // id. Rewriting it to `zm://…/ep/<n>` — which only the video
           // resolver understands — would leave the reader with nothing to ask.
-          final reading = show.kind != ZKind.anime;
+          final reading =
+              show.kind == ZKind.manga || show.kind == ZKind.novel;
           // For video, the catalogue lists this episode and the source only
           // says where to play it: hand the player `zm://…/ep/<index>`, the
           // url PlaybackResolver maps straight back to this source's list.
