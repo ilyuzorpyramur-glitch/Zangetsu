@@ -43,6 +43,7 @@ class MetadataRepository implements CatalogueRepository {
   }) : _browseKind = browseKind,
        _sources = sources,
        _matcher = matcher,
+       _store = matchStore,
        _playback = PlaybackResolver(
          matcher: matcher,
          sources: sources,
@@ -69,6 +70,7 @@ class MetadataRepository implements CatalogueRepository {
   final RemoteCatalogue _remote = RemoteCatalogue();
   final PlaybackResolver _playback;
   final SourceMatcher _matcher;
+  final MatchStore _store;
   final ZKind Function() _browseKind;
 
   /// Exposed so [PlaybackResolver] can be registered in DI and accessed
@@ -374,6 +376,23 @@ class MetadataRepository implements CatalogueRepository {
               runtimeMinutes: e.runtimeMinutes,
               unavailable: e.unavailable,
             ));
+          }
+          // Remember WHICH show this detail resolved to. Playback used to
+          // re-find the title by name at play time, and a film and a series
+          // can share one name (or, worse, one TMDb id) — that is how the
+          // wrong video ended up under a card. The link the server gave is
+          // the exact answer; keep it.
+          if (!reading) {
+            await _store.save(
+              show,
+              SourceMatch(
+                sourceId: link['id'] as String,
+                showUrl: d.url,
+                showId: d.id,
+                showTitle: d.title,
+                pinned: false,
+              ),
+            );
           }
           return meta.copyWith(
             episodes: eps,
