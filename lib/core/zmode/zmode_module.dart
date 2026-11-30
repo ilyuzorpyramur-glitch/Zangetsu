@@ -119,6 +119,7 @@ List<({String id, String name})> candidatesForKind(
   final mode = switch (kind) {
     ZKind.manga => ContentMode.manga,
     ZKind.novel => ContentMode.novel,
+    ZKind.book => ContentMode.book,
     _ => ContentMode.anime,
   };
   final pool = [
@@ -291,5 +292,6 @@ SourceRecord sourceRecordOf(String id) {
 ZKind browseKindFor(ContentMode mode, StreamKind stream) => switch (mode) {
   ContentMode.manga => ZKind.manga,
   ContentMode.novel => ZKind.novel,
+  ContentMode.book => ZKind.book,
   ContentMode.anime => stream == StreamKind.movie ? ZKind.movie : ZKind.anime,
 };

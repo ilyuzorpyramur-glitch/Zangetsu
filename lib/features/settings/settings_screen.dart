@@ -1026,6 +1026,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           'score genre age 18 progress customize cards',
       onTap: () => _push(const PosterCardSettingsScreen()),
     ),
+
     if (!_isTv)
       _SettingsEntry(
         section: SettingsSection.interface,

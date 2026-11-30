@@ -113,6 +113,9 @@ bool hasInstalledPlaybackSources(ContentMode mode) {
     ContentMode.novel => allIds.any(
       (id) => sourceIdMatchesContentMode(id, ContentMode.novel),
     ),
+    ContentMode.book => allIds.any(
+      (id) => sourceIdMatchesContentMode(id, ContentMode.book),
+    ),
     ContentMode.anime => allIds.any(
       (id) => sourceIdMatchesContentMode(id, ContentMode.anime),
     ),

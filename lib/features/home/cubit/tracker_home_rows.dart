@@ -32,7 +32,7 @@ bool trackerServesKind(Tracker t, ZKind kind) => switch (kind) {
   // Not everyone carries an anime library — MangaBaka is reading-only.
   ZKind.anime => trackerSupportsVideo(t),
   // Reading works only where a reading library exists.
-  ZKind.manga || ZKind.novel => t.supportsReading,
+  ZKind.manga || ZKind.novel || ZKind.book => t.supportsReading,
   // Only Simkl has movie/series lists.
   ZKind.movie || ZKind.tv => t.displayName == 'Simkl',
 };
@@ -43,7 +43,7 @@ bool trackerServesKind(Tracker t, ZKind kind) => switch (kind) {
 bool itemMatchesKind(TrackerListItem e, ZKind kind) => switch (kind) {
   ZKind.anime => e.item.type == ProviderType.anime,
   ZKind.manga => e.item.type == ProviderType.manga,
-  ZKind.novel => e.item.type == ProviderType.novel,
+  ZKind.novel || ZKind.book => e.item.type == ProviderType.novel,
   ZKind.movie || ZKind.tv => e.item.type == ProviderType.movie,
 };
 

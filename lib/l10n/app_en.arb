@@ -797,8 +797,8 @@
   "resumeDownload": "Resume download",
   "status": "Status",
   "year": "Year",
-  "studio": "Studio",  "author": "Author",
-
+  "studio": "Studio",
+  "author": "Author",
   "genres": "Genres",
   "synopsis": "Synopsis",
   "readMore": "Read more",
@@ -3282,9 +3282,24 @@
   "tvLoadContentFailed": "There was an issue loading this content. If this continues, try changing sources.",
   "tvCouldntPlaySource": "Couldn't play this source",
   "tvPlaybackDecodeFailed": "{title} failed to play. The stream was found but the player couldn't decode it ({code}). Try another source, or pick one manually.",
-  "@tvPlaybackDecodeFailed": {"placeholders": {"title": {"type": "String"}, "code": {"type": "String"}}},
+  "@tvPlaybackDecodeFailed": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "code": {
+        "type": "String"
+      }
+    }
+  },
   "tvPlaybackDecodeFailedNoCode": "{title} failed to play. The stream was found but the player couldn't decode it. Try another source, or pick one manually.",
-  "@tvPlaybackDecodeFailedNoCode": {"placeholders": {"title": {"type": "String"}}},
+  "@tvPlaybackDecodeFailedNoCode": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
   "tvClose": "Close",
   "tvSelectSource": "Select source",
   "tvNextSource": "Next source",
@@ -3295,7 +3310,13 @@
   "profileWhoIsWatching": "Who's watching?",
   "profilePickUpWhereLeftOff": "Pick up where you left off.",
   "profileReadyForNextWatch": "Ready for the next watch, {name}?",
-  "@profileReadyForNextWatch": {"placeholders": {"name": {"type": "String"}}},
+  "@profileReadyForNextWatch": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "profileAddProfile": "Add profile",
   "profileManageProfiles": "Manage profiles",
   "profileKidsBadge": "KIDS",
@@ -3306,9 +3327,21 @@
   "profileTurnOffWhoBody": "The app will open straight into the active profile — no PIN at launch. Profile PINs stay on for switching profiles inside the app.",
   "profileDeleteTitle": "Delete profile?",
   "profileDeleteBody": "Delete {name} and its saved lists and progress from this account?",
-  "@profileDeleteBody": {"placeholders": {"name": {"type": "String"}}},
+  "@profileDeleteBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "profileOnlyOnThisDevice": "{name} is on this phone only",
-  "@profileOnlyOnThisDevice": {"placeholders": {"name": {"type": "String"}}},
+  "@profileOnlyOnThisDevice": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "profileRecoveryBody": "This profile is missing from cloud sync. It may have been created offline or deleted on another device. Restore it only if you want it on all your devices. Its local data is safe either way.",
   "profileRestoreToCloud": "Restore to cloud",
   "profileCouldNotRestore": "Could not restore profile. Try again later.",
@@ -3337,7 +3370,13 @@
   "profileFingerprintSubtitle": "Your PIN still works. Other devices keep their own setting.",
   "profilePinLength": "Choose your PIN length",
   "profilePinDigits": "{count, plural, one{{count} digit} other{{count} digits}}",
-  "@profilePinDigits": {"placeholders": {"count": {"type": "int"}}},
+  "@profilePinDigits": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "profileEditCurrentPin": "Edit current PIN",
   "profileChangePinLength": "Change PIN length",
   "profileRecoverPinTitle": "Recover profile PIN",
@@ -3363,14 +3402,26 @@
   "backgroundColour": "Background colour",
   "appFont": "App font",
   "trackerAutoSyncHint": "When you start an anime it’s marked Watching, each episode you finish updates the count, and a status you set on a title is pushed to {tracker}. Anime only.",
-  "@trackerAutoSyncHint": {"placeholders": {"tracker": {"type": "String"}}},
+  "@trackerAutoSyncHint": {
+    "placeholders": {
+      "tracker": {
+        "type": "String"
+      }
+    }
+  },
   "appearanceBackgroundColour": "Background colour",
   "appearanceBackgroundColourHint": "Behind every screen; Home and Detail use the adaptive tint while it is on. Kept dark for readable text",
   "appearanceFontFont": "Font",
   "appearanceAppFont": "App font",
   "appearanceAppFontHint": "Everything in the app is drawn in this",
   "stremioUpdateAddon": "Update {name}",
-  "@stremioUpdateAddon": {"placeholders": {"name": {"type": "String"}}},
+  "@stremioUpdateAddon": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "stremioConfiguredUrl": "Configured addon URL",
   "stremioPasteSettingsUrl": "Paste the URL from the addon settings page",
   "stremioRemoveAddon": "Remove addon?",
@@ -3387,7 +3438,13 @@
   "stremioAddonUrl": "Addon URL",
   "stremioNoAddons": "No addons yet. Add an addon to get started.",
   "stremioVersion": "Version {version}",
-  "@stremioVersion": {"placeholders": {"version": {"type": "String"}}},
+  "@stremioVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
   "stremioHomeRows": "Home rows",
   "stremioHomeRowsHint": "Hide rows while keeping metadata available",
   "stremioFooter": "Addons supply catalogues, metadata, links and subtitles. Configured URLs are stored only on this device.",
@@ -3399,34 +3456,100 @@
   "stremioAddonUpdated": "Addon updated",
   "mangayomiUpdatesAvailable": "Mangayomi extension updates available",
   "sourcesAddedCount": "{count} sources added",
-  "@sourcesAddedCount": {"placeholders": {"count": {"type": "int"}}},
+  "@sourcesAddedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "couldNotAddRepository": "Could not add repository: {error}",
-  "@couldNotAddRepository": {"placeholders": {"error": {"type": "String"}}},
+  "@couldNotAddRepository": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "uninstallSourceTitle": "Uninstall source?",
   "uninstallSourceBody": "This removes its downloaded extension code. Saved list and history entries stay.",
   "noInstalledSourcesFiltered": "No installed sources match the selected filters.",
   "noInstalledSourcesMatch": "No installed sources match \"{query}\".",
-  "@noInstalledSourcesMatch": {"placeholders": {"query": {"type": "String"}}},
+  "@noInstalledSourcesMatch": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
   "couldNotLoadRepository": "Could not load repository",
   "providersSourcesReady": "{count} sources ready",
-  "@providersSourcesReady": {"placeholders": {"count": {"type": "int"}}},
+  "@providersSourcesReady": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "providersEcosystemsSummary": "{count, plural, one{{count} ecosystem} other{{count} ecosystems}} · Active: {active}",
-  "@providersEcosystemsSummary": {"placeholders": {"count": {"type": "int"}, "active": {"type": "String"}}},
+  "@providersEcosystemsSummary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "active": {
+        "type": "String"
+      }
+    }
+  },
   "providersUpdatesAvailable": "{count, plural, one{{count} update available} other{{count} updates available}}",
-  "@providersUpdatesAvailable": {"placeholders": {"count": {"type": "int"}}},
+  "@providersUpdatesAvailable": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "providersActiveBadge": "ACTIVE",
   "providersInlineUpdates": "· {count, plural, one{{count} update} other{{count} updates}}",
-  "@providersInlineUpdates": {"placeholders": {"count": {"type": "int"}}},
+  "@providersInlineUpdates": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "searchResultCount": "{count, plural, one{{count} result} other{{count} results}}",
-  "@searchResultCount": {"placeholders": {"count": {"type": "int"}}},
+  "@searchResultCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "searchXofY": "{on} of {total}",
-  "@searchXofY": {"placeholders": {"on": {"type": "int"}, "total": {"type": "int"}}},
+  "@searchXofY": {
+    "placeholders": {
+      "on": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "searchCatalogueFailed": "Could not load this catalogue",
   "searchNoTitlesFound": "No titles found",
   "searchRetryLoadMore": "Retry loading more",
   "seriesChooseCover": "Choose cover",
   "seriesCoverTitleN": "Title {n}",
-  "@seriesCoverTitleN": {"placeholders": {"n": {"type": "int"}}},
+  "@seriesCoverTitleN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "seriesNoEpisodes": "No episodes found",
   "stremioBrowseCatalogues": "Browse catalogues",
   "stremioBrowseAddonHint": "Choose an addon catalogue to browse. Search filters are separate.",
@@ -3453,39 +3576,114 @@
   "klipyLoadFailed": "Could not load GIFs. Check your connection.",
   "playerEpisodesSheetTitle": "Episodes",
   "playerSeasonShort": "S{season}",
-  "@playerSeasonShort": {"placeholders": {"season": {"type": "int"}}},
+  "@playerSeasonShort": {
+    "placeholders": {
+      "season": {
+        "type": "int"
+      }
+    }
+  },
   "playerNoEpisodeMatches": "No episode matches “{query}”",
-  "@playerNoEpisodeMatches": {"placeholders": {"query": {"type": "String"}}},
+  "@playerNoEpisodeMatches": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
   "playerSeasonHeading": "SEASON {season}",
-  "@playerSeasonHeading": {"placeholders": {"season": {"type": "int"}}},
+  "@playerSeasonHeading": {
+    "placeholders": {
+      "season": {
+        "type": "int"
+      }
+    }
+  },
   "playerLoadingAddonSubtitles": "Loading addon subtitles…",
   "playerUpNextIn": "Up next in {seconds} s",
-  "@playerUpNextIn": {"placeholders": {"seconds": {"type": "int"}}},
+  "@playerUpNextIn": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
   "readerUpNext": "UP NEXT",
   "readerFinished": "FINISHED",
   "trackerCouldNotSave": "Could not save changes. Please try again.",
   "trackerPrivate": "Private",
   "trackerPrivateAniListHint": "Only you can see this entry on AniList",
   "trackerOnName": "on {tracker}",
-  "@trackerOnName": {"placeholders": {"tracker": {"type": "String"}}},
+  "@trackerOnName": {
+    "placeholders": {
+      "tracker": {
+        "type": "String"
+      }
+    }
+  },
   "trackerPrivateAniList": "Private on AniList",
   "trackerProgressShort": "{tracker}  ·  {kind} {progress}",
-  "@trackerProgressShort": {"placeholders": {"tracker": {"type": "String"}, "kind": {"type": "String"}, "progress": {"type": "int"}}},
+  "@trackerProgressShort": {
+    "placeholders": {
+      "tracker": {
+        "type": "String"
+      },
+      "kind": {
+        "type": "String"
+      },
+      "progress": {
+        "type": "int"
+      }
+    }
+  },
   "trackerChapterShort": "ch",
   "trackerEpisodeShort": "ep",
   "trackerEpAirsIn": "Ep {episode} airs in {time}",
-  "@trackerEpAirsIn": {"placeholders": {"episode": {"type": "int"}, "time": {"type": "String"}}},
+  "@trackerEpAirsIn": {
+    "placeholders": {
+      "episode": {
+        "type": "int"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "trackerMatched": "Matched: {title}",
-  "@trackerMatched": {"placeholders": {"title": {"type": "String"}}},
+  "@trackerMatched": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
   "switcherNoModeSources": "No {mode} sources yet",
-  "@switcherNoModeSources": {"placeholders": {"mode": {"type": "String"}}},
+  "@switcherNoModeSources": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      }
+    }
+  },
   "switcherAutoResolve": "Auto Resolve",
   "switcherAutoResolveHint": "Try every installed source until one matches",
   "switcherHoldSelectPin": "Hold Select to pin a source to the top",
   "homeNoLabelSources": "No {label} sources yet",
-  "@homeNoLabelSources": {"placeholders": {"label": {"type": "String"}}},
+  "@homeNoLabelSources": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
   "homeAddSourceHint": "Add a source from Providers and your {noun} will show up here.",
-  "@homeAddSourceHint": {"placeholders": {"noun": {"type": "String"}}},
+  "@homeAddSourceHint": {
+    "placeholders": {
+      "noun": {
+        "type": "String"
+      }
+    }
+  },
   "shellCouldNotSwitchProfile": "Couldn't switch profile. Try again.",
   "authEnterEmailReset": "Enter your account email and we'll send a link to set a new password.",
   "authGifTooLarge": "This GIF is too large to optimize safely. Try a smaller file.",
@@ -3495,9 +3693,21 @@
   "backupCouldNotSave": "Could not save the backup. Your current data is unchanged.",
   "backupWhatIsSaved": "Save your sources, list and settings — to a file on your device or to the cloud.",
   "backupLastCloudBackup": "Last cloud backup: {date}",
-  "@backupLastCloudBackup": {"placeholders": {"date": {"type": "String"}}},
+  "@backupLastCloudBackup": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "updateVersion": "Version {version}",
-  "@updateVersion": {"placeholders": {"version": {"type": "String"}}},
+  "@updateVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
   "mangayomiPasteIndexHint": "Paste the matching index link. Each category is saved separately.",
   "mangayomiHttpsRepoUrl": "HTTPS repository URL",
   "mangayomiRemoveRepoBody": "Installed sources stay on this device. Only this repository entry is removed.",
@@ -3507,15 +3717,45 @@
   "tvSourcePickerTryAll": "Try every installed source until one matches",
   "tvSourcePickerAppleTvFail": "Could not load that source on Apple TV",
   "roomParticipantsCount": "Participants ({count})",
-  "@roomParticipantsCount": {"placeholders": {"count": {"type": "int"}}},
+  "@roomParticipantsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "roomWatchingCount": "{count} watching",
-  "@roomWatchingCount": {"placeholders": {"count": {"type": "int"}}},
+  "@roomWatchingCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "partyCouldNotCreate": "Couldn't create party: {error}",
-  "@partyCouldNotCreate": {"placeholders": {"error": {"type": "String"}}},
+  "@partyCouldNotCreate": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "sourceRemovedFromSearch": "{name} removed from search",
-  "@sourceRemovedFromSearch": {"placeholders": {"name": {"type": "String"}}},
+  "@sourceRemovedFromSearch": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "seekerCastingTo": "Casting to {device}",
-  "@seekerCastingTo": {"placeholders": {"device": {"type": "String"}}},
+  "@seekerCastingTo": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
   "tvWatch": "Watch",
   "tvMyList": "My list",
   "tvDetails": "Details",
@@ -3523,7 +3763,16 @@
   "tvMoviesAndSeries": "Movies & Series",
   "settingsProfilesAndAccount": "Profiles & account",
   "settingsWatchingAs": "Watching as {name} · {status}",
-  "@settingsWatchingAs": {"placeholders": {"name": {"type": "String"}, "status": {"type": "String"}}},
+  "@settingsWatchingAs": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "status": {
+        "type": "String"
+      }
+    }
+  },
   "settingsSourcePriority": "Source Priority",
   "settingsSourcePrioritySubtitle": "Order Auto Resolve tries sources in",
   "settingsGroupLook": "Look",
@@ -3544,16 +3793,44 @@
   "settingsBatchDownloadSubtitle": "How the sheet looks when you grab a batch of episodes",
   "tvTabAnime": "Anime",
   "tvEpisodeCount": "{count, plural, one{{count} episode} other{{count} episodes}}",
-  "@tvEpisodeCount": {"placeholders": {"count": {"type": "int"}}},
+  "@tvEpisodeCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "contWatchEpisodeSubtitle": "Episode {number}",
-  "@contWatchEpisodeSubtitle": {"placeholders": {"number": {"type": "String"}}},
+  "@contWatchEpisodeSubtitle": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
   "contWatchEpisodeProgress": "Episode {number} · {percent}% watched",
-  "@contWatchEpisodeProgress": {"placeholders": {"number": {"type": "String"}, "percent": {"type": "int"}}},
+  "@contWatchEpisodeProgress": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
   "onboardingSignedIn": "You're signed in",
   "onboardingContinueWithoutAccount": "Continue without an account",
   "onboardingLocalOnlyNote": "Your data stays on this phone. An account syncs My List and history between devices.",
   "shikimori": "Shikimori",
   "mangabaka": "MangaBaka",
   "viewDetails": "View Details",
-  "statusReadingNow": "Reading"
+  "statusReadingNow": "Reading",
+  "modeBooks": "Books",
+  "contentBooks": "books",
+  "listKindBook": "Books",
+  "listKindBookDesc": "Books you read",
+  "yourSavedBookList": "Your book list",
+  "noBooksHereInThisFilter": "No books here with this filter",
+  "booksYouAddAppearHere": "Books you add will appear here"
 }

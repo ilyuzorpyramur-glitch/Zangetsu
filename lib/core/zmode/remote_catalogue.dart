@@ -9,6 +9,9 @@ import '../models/media_item.dart';
 import '../models/person.dart';
 import '../models/provider_info.dart';
 import 'zmode_ids.dart';
+import '../di/injector.dart';
+import '../playback/playback_prefs.dart';
+import '../profiles/viewer_profile.dart';
 
 /// Client for our own catalogue (Postgres + FastAPI on the owner's VPS).
 ///
@@ -35,6 +38,18 @@ class RemoteCatalogue {
 
   final Dio _dio;
 
+  /// The 18+ half of the catalogue is asked for only when the owner turned
+  /// the adult-catalogue switch on in Settings → Privacy (and the active
+  /// profile is not a kids one). The same switch already governs the AniList
+  /// half, so there is one age gate in the app, not two.
+  bool get _nsfw {
+    if (!sl.isRegistered<PlaybackPrefs>() || !sl<PlaybackPrefs>().adultMetadata) {
+      return false;
+    }
+    return !sl.isRegistered<ViewerProfileStore>() ||
+        sl<ViewerProfileStore>().adultMetadataAllowed;
+  }
+
   String get sourceId => ZmodeIds.sourceId;
 
   /// The wire name of the catalogue half to browse.
@@ -45,6 +60,7 @@ class RemoteCatalogue {
   static String _kindName(ZKind kind) => switch (kind) {
     ZKind.manga => 'manga',
     ZKind.novel => 'novel',
+    ZKind.book => 'book',
     ZKind.movie => 'movie_tv',
     ZKind.tv => 'tv',
     _ => 'anime',
@@ -52,7 +68,7 @@ class RemoteCatalogue {
 
   static ProviderType _providerType(ZKind kind) => switch (kind) {
     ZKind.manga => ProviderType.manga,
-    ZKind.novel => ProviderType.novel,
+    ZKind.novel || ZKind.book => ProviderType.novel,
     ZKind.movie || ZKind.tv => ProviderType.movie,
     _ => ProviderType.anime,
   };
@@ -64,6 +80,7 @@ class RemoteCatalogue {
     'movie' => ZKind.movie,
     'tv' => ZKind.tv,
     'manga' => ZKind.manga,
+    'book' => ZKind.book,
     'anime' => ZKind.anime,
     _ => browse,
   };
@@ -72,6 +89,12 @@ class RemoteCatalogue {
   /// AniList id. Which one a row carries is what `media_type` says.
   static ({String id, ZKind kind}) _identity(Map<String, dynamic> j, ZKind browse) {
     final kind = _itemKind(j, browse);
+    // Books are addressed by our own catalogue row id: their showcase is
+    // Flibusta's, and that book has no AniList/TMDb id to key on.
+    if (kind == ZKind.book) {
+      final rowId = (j['id'] as num?)?.toInt() ?? 0;
+      return (id: '$rowId', kind: kind);
+    }
     final tmdbId = (j['tmdb_id'] as num?)?.toInt();
     if ((kind == ZKind.movie || kind == ZKind.tv) && tmdbId != null && tmdbId > 0) {
       return (id: 'tmdb:$tmdbId', kind: kind);
@@ -115,7 +138,10 @@ class RemoteCatalogue {
     try {
       final r = await _dio.get<Map<String, dynamic>>(
         '/api/v1/home',
-        queryParameters: {'kind': _kindName(kind)},
+        queryParameters: {
+          'kind': _kindName(kind),
+          if (_nsfw) 'nsfw': 1,
+        },
       );
       final rows = (r.data?['rows'] as List?) ?? const [];
       return [
@@ -168,6 +194,7 @@ class RemoteCatalogue {
           if (year != null) 'year': year,
           if (minScore != null) 'min_score': minScore,
           'kind': _kindName(kind),
+          if (_nsfw) 'nsfw': 1,
           if (row != null && row.isNotEmpty) 'row': row,
           'sort': sort,
           'page': page,
@@ -192,7 +219,10 @@ class RemoteCatalogue {
   Future<Map<String, dynamic>> filters({ZKind kind = ZKind.anime}) async {
     final r = await _dio.get<Map<String, dynamic>>(
       '/api/v1/filters',
-      queryParameters: {'kind': _kindName(kind)},
+      queryParameters: {
+        'kind': _kindName(kind),
+        if (_nsfw) 'nsfw': 1,
+      },
     );
     return r.data ?? const {};
   }
@@ -230,6 +260,12 @@ class RemoteCatalogue {
   }
 
   /// Full title with characters and the server-side source matches.
+  /// One catalogue row by our own id — how a book card is addressed.
+  Future<Map<String, dynamic>?> titleById(int id) async {
+    final r = await _dio.get<Map<String, dynamic>>('/api/v1/titles/$id');
+    return r.data;
+  }
+
   Future<Map<String, dynamic>?> title(int anilistId) async {
     final r = await _dio.get<Map<String, dynamic>>(
       '/api/v1/titles/by-anilist/$anilistId',

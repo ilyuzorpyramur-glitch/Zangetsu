@@ -6704,4 +6704,25 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get statusReadingNow => 'Reading';
+
+  @override
+  String get modeBooks => 'Books';
+
+  @override
+  String get contentBooks => 'books';
+
+  @override
+  String get listKindBook => 'Books';
+
+  @override
+  String get listKindBookDesc => 'Books you read';
+
+  @override
+  String get yourSavedBookList => 'Your book list';
+
+  @override
+  String get noBooksHereInThisFilter => 'No books here with this filter';
+
+  @override
+  String get booksYouAddAppearHere => 'Books you add will appear here';
 }

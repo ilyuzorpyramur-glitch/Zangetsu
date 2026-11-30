@@ -8,7 +8,6 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text.dart';
 import '../../l10n/l10n.dart';
 import '../../core/ui/settings_widgets.dart';
-import '../reader/novel_translation_settings_sheet.dart';
 import 'tap_zones_screen.dart';
 
 /// Global reader defaults — manga and novel. These are the same
@@ -384,12 +383,6 @@ class _ReaderSettingsScreenState extends State<ReaderSettingsScreen> {
           SettingsSectionLabel(context.l10n.modeNovel),
           SettingsCard(
             children: [
-              SettingsTile(
-                icon: Icons.translate_rounded,
-                title: 'Перевод ранобэ',
-                subtitle: 'На сервере: Gemini, кэш глав',
-                onTap: () => showNovelTranslationSettings(context, _prefs),
-              ),
               _pickerRow(
                 icon: Icons.font_download_outlined,
                 title: context.l10n.font,

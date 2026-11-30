@@ -64,4 +64,5 @@ class ZModePrefs {
     await Hive.box(boxName).put(_kStreamKind, kind.name);
     revision.value++;
   }
+
 }

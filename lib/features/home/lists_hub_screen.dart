@@ -86,6 +86,7 @@ class ListsHubScreen extends StatelessWidget {
     ContentMode.anime => Icons.play_circle_outline_rounded,
     ContentMode.manga => Icons.auto_stories_outlined,
     ContentMode.novel => Icons.menu_book_outlined,
+    ContentMode.book => Icons.library_books_outlined,
   };
 
   /// A video-only tracker's single row says what it covers; elsewhere the kind
@@ -99,12 +100,14 @@ class ListsHubScreen extends StatelessWidget {
     ContentMode.anime => context.l10n.anime,
     ContentMode.manga => context.l10n.listKindManga,
     ContentMode.novel => context.l10n.listKindNovel,
+    ContentMode.book => context.l10n.listKindBook,
   };
 
   static String _descFor(BuildContext context, ContentMode k) => switch (k) {
     ContentMode.anime => context.l10n.listKindAnimeDesc,
     ContentMode.manga => context.l10n.listKindMangaDesc,
     ContentMode.novel => context.l10n.listKindNovelDesc,
+    ContentMode.book => context.l10n.listKindBookDesc,
   };
 
   /// Each service's own colour, so the rows are told apart by more than their

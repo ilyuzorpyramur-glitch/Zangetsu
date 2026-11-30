@@ -389,7 +389,7 @@ ProviderType sourceTypeOf(String id) {
       ZModePrefs.streamKind,
     )) {
       ZKind.manga => ProviderType.manga,
-      ZKind.novel => ProviderType.novel,
+      ZKind.novel || ZKind.book => ProviderType.novel,
       ZKind.anime || ZKind.movie || ZKind.tv => ProviderType.anime,
     };
   }

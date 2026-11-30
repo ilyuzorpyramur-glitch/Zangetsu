@@ -684,8 +684,8 @@
   "resumeDownload": "Продолжить скачивание",
   "status": "Статус",
   "year": "Год",
-  "studio": "Студия",  "author": "Автор",
-
+  "studio": "Студия",
+  "author": "Автор",
   "genres": "Жанры",
   "synopsis": "Описание",
   "readMore": "Читать далее",
@@ -1906,5 +1906,12 @@
   "shikimori": "Shikimori",
   "mangabaka": "MangaBaka",
   "viewDetails": "Подробнее",
-  "statusReadingNow": "Читаю"
+  "statusReadingNow": "Читаю",
+  "modeBooks": "Книги",
+  "contentBooks": "книги",
+  "listKindBook": "Книги",
+  "listKindBookDesc": "Книги для чтения",
+  "yourSavedBookList": "Ваш список книг",
+  "noBooksHereInThisFilter": "С этим фильтром книг нет",
+  "booksYouAddAppearHere": "Добавленные книги появятся здесь"
 }

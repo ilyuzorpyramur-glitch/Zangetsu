@@ -41,6 +41,12 @@ final List<ModeChoice> modeChoices = [
     mode: ContentMode.novel,
     kind: StreamKind.anime,
   ),
+  (
+    label: (c) => c.l10n.modeBooks,
+    icon: Icons.library_books_outlined,
+    mode: ContentMode.book,
+    kind: StreamKind.anime,
+  ),
 ];
 
 IconData iconForMode(ContentMode mode, StreamKind kind) => modeChoices

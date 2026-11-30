@@ -41,6 +41,7 @@ String contentModeLabel(AppLocalizations l10n, ContentMode mode) =>
       ContentMode.anime => l10n.modeStreaming,
       ContentMode.manga => l10n.modeManga,
       ContentMode.novel => l10n.modeNovel,
+      ContentMode.book => l10n.modeBooks,
     };
 
 String contentModeContentNoun(AppLocalizations l10n, ContentMode mode) =>
@@ -48,6 +49,7 @@ String contentModeContentNoun(AppLocalizations l10n, ContentMode mode) =>
       ContentMode.anime => l10n.contentShows,
       ContentMode.manga => l10n.contentManga,
       ContentMode.novel => l10n.contentNovels,
+      ContentMode.book => l10n.contentBooks,
     };
 
 String sourceOutcomeLabel(AppLocalizations l10n, SourceOutcome outcome) =>

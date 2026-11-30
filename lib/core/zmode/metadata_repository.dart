@@ -310,10 +310,15 @@ class MetadataRepository implements CatalogueRepository {
     final tmdbId = rawId.startsWith('tmdb:')
         ? int.tryParse(rawId.substring(5))
         : null;
-    if (anilistId == null && malId == null && tmdbId == null) {
+    // A book is one row of our own catalogue: Flibusta's book has no AniList
+    // or TMDb id, so the row id is its identity.
+    final bookId = show.kind == ZKind.book ? int.tryParse(rawId) : null;
+    if (anilistId == null && malId == null && tmdbId == null && bookId == null) {
       throw _noMetadata();
     }
-    final json = tmdbId != null
+    final json = bookId != null
+        ? await _remote.titleById(bookId)
+        : tmdbId != null
         ? await _remote.titleByTmdb(tmdbId, kind: show.kind)
         : malId != null
         ? await _remote.titleByMal(malId, kind: show.kind)
@@ -345,8 +350,9 @@ class MetadataRepository implements CatalogueRepository {
           // keeps the source's own url and the detail carries that source's
           // id. Rewriting it to `zm://…/ep/<n>` — which only the video
           // resolver understands — would leave the reader with nothing to ask.
-          final reading =
-              show.kind == ZKind.manga || show.kind == ZKind.novel;
+          final reading = show.kind == ZKind.manga ||
+              show.kind == ZKind.novel ||
+              show.kind == ZKind.book;
           // For video, the catalogue lists this episode and the source only
           // says where to play it: hand the player `zm://…/ep/<index>`, the
           // url PlaybackResolver maps straight back to this source's list.

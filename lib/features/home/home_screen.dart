@@ -1515,6 +1515,10 @@ class _HomeViewState extends State<_HomeView> {
                             activeId,
                             ContentMode.novel,
                           ),
+                          ContentMode.book => !sourceIdMatchesContentMode(
+                            activeId,
+                            ContentMode.book,
+                          ),
                           ContentMode.anime => false,
                         };
                   return CustomScrollView(
@@ -1927,6 +1931,7 @@ class _NoSourcesGuide extends StatelessWidget {
       ContentMode.anime => (Icons.live_tv_rounded, 'shows'),
       ContentMode.manga => (Icons.auto_stories_rounded, 'manga'),
       ContentMode.novel => (Icons.menu_book_rounded, 'novels'),
+      ContentMode.book => (Icons.library_books_rounded, 'books'),
     };
     return Center(
       child: Padding(

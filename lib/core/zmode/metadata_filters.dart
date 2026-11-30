@@ -177,6 +177,18 @@ List<String> metaGenresFor(ZKind kind, {bool adult = false}) {
 }
 
 List<String> _metaGenresFor(ZKind kind) => switch (kind) {
+  ZKind.book => const [
+    'Фэнтези',
+    'Фантастика',
+    'Детективы',
+    'Любовные романы',
+    'Проза',
+    'Классика',
+    'История',
+    'Психология',
+    'Приключения',
+    'Ужасы',
+  ],
   ZKind.anime || ZKind.manga || ZKind.novel => const [
     'Action',
     'Adventure',

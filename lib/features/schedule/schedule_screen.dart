@@ -88,7 +88,7 @@ void openCanonical(
         // from Home rather than a lookalike.
         type: switch (kind) {
           ZKind.manga => ProviderType.manga,
-          ZKind.novel => ProviderType.novel,
+          ZKind.novel || ZKind.book => ProviderType.novel,
           ZKind.movie || ZKind.tv => ProviderType.movie,
           ZKind.anime => ProviderType.anime,
         },

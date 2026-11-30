@@ -190,7 +190,7 @@ MediaItem _metaItem(
   url: ZmodeIds.showUrl(c),
   type: switch (c.kind) {
     ZKind.manga => ProviderType.manga,
-    ZKind.novel => ProviderType.novel,
+    ZKind.novel || ZKind.book => ProviderType.novel,
     // ProviderType has no `tv`: series and films are both `movie` there, and
     // tmdbIsTv carries the distinction.
     ZKind.movie || ZKind.tv => ProviderType.movie,

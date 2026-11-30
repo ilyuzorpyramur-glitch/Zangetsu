@@ -554,6 +554,7 @@ class _SearchViewState extends State<_SearchView>
       ZKind.movie || ZKind.tv => context.l10n.searchMoviesTv,
       ZKind.manga => context.l10n.searchManga,
       ZKind.novel => context.l10n.searchNovels,
+      ZKind.book => context.l10n.modeBooks,
     };
   }
 

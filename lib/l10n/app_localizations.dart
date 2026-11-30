@@ -11567,6 +11567,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Reading'**
   String get statusReadingNow;
+
+  /// No description provided for @modeBooks.
+  ///
+  /// In en, this message translates to:
+  /// **'Books'**
+  String get modeBooks;
+
+  /// No description provided for @contentBooks.
+  ///
+  /// In en, this message translates to:
+  /// **'books'**
+  String get contentBooks;
+
+  /// No description provided for @listKindBook.
+  ///
+  /// In en, this message translates to:
+  /// **'Books'**
+  String get listKindBook;
+
+  /// No description provided for @listKindBookDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Books you read'**
+  String get listKindBookDesc;
+
+  /// No description provided for @yourSavedBookList.
+  ///
+  /// In en, this message translates to:
+  /// **'Your book list'**
+  String get yourSavedBookList;
+
+  /// No description provided for @noBooksHereInThisFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'No books here with this filter'**
+  String get noBooksHereInThisFilter;
+
+  /// No description provided for @booksYouAddAppearHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Books you add will appear here'**
+  String get booksYouAddAppearHere;
 }
 
 class _AppLocalizationsDelegate

@@ -41,6 +41,7 @@ Future<void> openShowFromNotification(String? payload) async {
         type: switch (sub?.mode) {
           ContentMode.manga => ProviderType.manga,
           ContentMode.novel => ProviderType.novel,
+          ContentMode.book => ProviderType.novel,
           _ => ProviderType.anime,
         },
         sourceId: sourceId,

@@ -6,7 +6,7 @@ import '../models/provider_info.dart';
 
 /// The app-wide content mode. Anime is the default and covers the whole
 /// existing video app (anime + movie sources); manga/novel are reading modes.
-enum ContentMode { anime, manga, novel }
+enum ContentMode { anime, manga, novel, book }
 
 bool sourceIdMatchesContentMode(String sourceId, ContentMode mode) {
   final mangayomiType = mangayomiContentTypeOf(sourceId);
@@ -15,6 +15,7 @@ bool sourceIdMatchesContentMode(String sourceId, ContentMode mode) {
       ContentMode.anime => mangayomiType == MangayomiContentType.video,
       ContentMode.manga => mangayomiType == MangayomiContentType.manga,
       ContentMode.novel => mangayomiType == MangayomiContentType.novel,
+      ContentMode.book => mangayomiType == MangayomiContentType.novel,
     };
   }
   return switch (mode) {
@@ -27,6 +28,9 @@ bool sourceIdMatchesContentMode(String sourceId, ContentMode mode) {
       sourceId.startsWith('mihon:') || sourceId == 'zm',
     ContentMode.novel =>
       sourceId.startsWith('lnr:') || sourceId == 'zm',
+    // Books live only in our own catalogue: the reader is the novel reader,
+    // and Flibusta is reached through the server, never directly.
+    ContentMode.book => sourceId == 'zm',
   };
 }
 
@@ -38,12 +42,14 @@ extension ContentModeX on ContentMode {
     ContentMode.anime => 'Streaming',
     ContentMode.manga => 'Manga',
     ContentMode.novel => 'Novel',
+    ContentMode.book => 'Book',
   };
 
   IconData get icon => switch (this) {
     ContentMode.anime => Icons.play_circle_outline_rounded,
     ContentMode.manga => Icons.auto_stories_outlined,
     ContentMode.novel => Icons.menu_book_outlined,
+    ContentMode.book => Icons.library_books_outlined,
   };
 
   bool get isReading => this != ContentMode.anime;
@@ -54,6 +60,7 @@ extension ContentModeX on ContentMode {
     ContentMode.anime => t == ProviderType.anime || t == ProviderType.movie,
     ContentMode.manga => t == ProviderType.manga,
     ContentMode.novel => t == ProviderType.novel,
+    ContentMode.book => t == ProviderType.novel,
   };
 }
 

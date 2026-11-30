@@ -473,6 +473,7 @@ class _MyListViewState extends State<_MyListView> with WidgetsBindingObserver {
             : switch (_selectedKind(context)) {
                 ContentMode.manga => l10n.yourSavedMangaList,
                 ContentMode.novel => l10n.yourSavedNovelList,
+                ContentMode.book => l10n.yourSavedBookList,
                 ContentMode.anime => l10n.yourSavedAnimeList,
               };
         return Padding(
@@ -1648,6 +1649,7 @@ String myListFilteredEmptyMessage(AppLocalizations l10n, ContentMode mode) =>
       ContentMode.anime => l10n.nothingHereInThisFilter,
       ContentMode.manga => l10n.noMangaHereInThisFilter,
       ContentMode.novel => l10n.noNovelsHereInThisFilter,
+      ContentMode.book => l10n.noBooksHereInThisFilter,
     };
 
 /// EmptyState message for a genuinely empty My List (nothing saved yet, of
@@ -1657,4 +1659,5 @@ String myListEmptyMessage(AppLocalizations l10n, ContentMode mode) =>
       ContentMode.anime => l10n.titlesYouAddAppearHere,
       ContentMode.manga => l10n.mangaYouAddAppearHere,
       ContentMode.novel => l10n.novelsYouAddAppearHere,
+      ContentMode.book => l10n.booksYouAddAppearHere,
     };

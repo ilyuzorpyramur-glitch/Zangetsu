@@ -74,6 +74,13 @@ const List<BuiltinProvider> kBuiltinProviders = [
     title: 'RanobeLib',
     asset: 'providers/ranobelib.js',
   ),
+  // Books: the catalogue and the text both come from our server (the
+  // Flibusta import), and the reader gets chapter HTML from the same API.
+  BuiltinProvider(
+    name: 'flibusta',
+    title: 'Flibusta',
+    asset: 'providers/flibusta.js',
+  ),
 ];
 
 /// True if [candidate] is a newer version than [current] (numeric, dot-split

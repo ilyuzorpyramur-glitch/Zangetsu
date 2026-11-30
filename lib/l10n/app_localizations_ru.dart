@@ -6819,4 +6819,25 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get statusReadingNow => 'Читаю';
+
+  @override
+  String get modeBooks => 'Книги';
+
+  @override
+  String get contentBooks => 'книги';
+
+  @override
+  String get listKindBook => 'Книги';
+
+  @override
+  String get listKindBookDesc => 'Книги для чтения';
+
+  @override
+  String get yourSavedBookList => 'Ваш список книг';
+
+  @override
+  String get noBooksHereInThisFilter => 'С этим фильтром книг нет';
+
+  @override
+  String get booksYouAddAppearHere => 'Добавленные книги появятся здесь';
 }

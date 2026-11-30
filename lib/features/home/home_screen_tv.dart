@@ -725,6 +725,10 @@ class _HomeScreenTvState extends State<HomeScreenTv> {
               activeId,
               ContentMode.novel,
             ),
+            ContentMode.book => !sourceIdMatchesContentMode(
+              activeId,
+              ContentMode.book,
+            ),
             ContentMode.anime => false,
             null => false,
           };
@@ -1113,6 +1117,7 @@ class _TvNoSourcesGuide extends StatelessWidget {
       ContentMode.anime => (Icons.live_tv_rounded, 'shows'),
       ContentMode.manga => (Icons.auto_stories_rounded, 'manga'),
       ContentMode.novel => (Icons.menu_book_rounded, 'novels'),
+      ContentMode.book => (Icons.library_books_rounded, 'books'),
     };
     final l10n = context.l10n;
     return Center(

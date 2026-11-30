@@ -404,7 +404,14 @@
     "shikimori",
     "mangabaka",
     "viewDetails",
-    "statusReadingNow"
+    "statusReadingNow",
+    "modeBooks",
+    "contentBooks",
+    "listKindBook",
+    "listKindBookDesc",
+    "yourSavedBookList",
+    "noBooksHereInThisFilter",
+    "booksYouAddAppearHere"
   ],
 
   "de": [
@@ -926,7 +933,14 @@
     "shikimori",
     "mangabaka",
     "viewDetails",
-    "statusReadingNow"
+    "statusReadingNow",
+    "modeBooks",
+    "contentBooks",
+    "listKindBook",
+    "listKindBookDesc",
+    "yourSavedBookList",
+    "noBooksHereInThisFilter",
+    "booksYouAddAppearHere"
   ],
 
   "es": [
@@ -1448,7 +1462,14 @@
     "shikimori",
     "mangabaka",
     "viewDetails",
-    "statusReadingNow"
+    "statusReadingNow",
+    "modeBooks",
+    "contentBooks",
+    "listKindBook",
+    "listKindBookDesc",
+    "yourSavedBookList",
+    "noBooksHereInThisFilter",
+    "booksYouAddAppearHere"
   ],
 
   "fr": [
@@ -1970,7 +1991,14 @@
     "shikimori",
     "mangabaka",
     "viewDetails",
-    "statusReadingNow"
+    "statusReadingNow",
+    "modeBooks",
+    "contentBooks",
+    "listKindBook",
+    "listKindBookDesc",
+    "yourSavedBookList",
+    "noBooksHereInThisFilter",
+    "booksYouAddAppearHere"
   ],
 
   "id": [
@@ -2378,7 +2406,14 @@
     "shikimori",
     "mangabaka",
     "viewDetails",
-    "statusReadingNow"
+    "statusReadingNow",
+    "modeBooks",
+    "contentBooks",
+    "listKindBook",
+    "listKindBookDesc",
+    "yourSavedBookList",
+    "noBooksHereInThisFilter",
+    "booksYouAddAppearHere"
   ],
 
   "it": [
@@ -2900,7 +2935,14 @@
     "shikimori",
     "mangabaka",
     "viewDetails",
-    "statusReadingNow"
+    "statusReadingNow",
+    "modeBooks",
+    "contentBooks",
+    "listKindBook",
+    "listKindBookDesc",
+    "yourSavedBookList",
+    "noBooksHereInThisFilter",
+    "booksYouAddAppearHere"
   ],
 
   "ja": [
@@ -3422,7 +3464,14 @@
     "shikimori",
     "mangabaka",
     "viewDetails",
-    "statusReadingNow"
+    "statusReadingNow",
+    "modeBooks",
+    "contentBooks",
+    "listKindBook",
+    "listKindBookDesc",
+    "yourSavedBookList",
+    "noBooksHereInThisFilter",
+    "booksYouAddAppearHere"
   ],
 
   "pt": [
@@ -3830,7 +3879,14 @@
     "shikimori",
     "mangabaka",
     "viewDetails",
-    "statusReadingNow"
+    "statusReadingNow",
+    "modeBooks",
+    "contentBooks",
+    "listKindBook",
+    "listKindBookDesc",
+    "yourSavedBookList",
+    "noBooksHereInThisFilter",
+    "booksYouAddAppearHere"
   ],
 
   "tr": [
@@ -4238,7 +4294,14 @@
     "shikimori",
     "mangabaka",
     "viewDetails",
-    "statusReadingNow"
+    "statusReadingNow",
+    "modeBooks",
+    "contentBooks",
+    "listKindBook",
+    "listKindBookDesc",
+    "yourSavedBookList",
+    "noBooksHereInThisFilter",
+    "booksYouAddAppearHere"
   ],
 
   "zh": [
@@ -4760,7 +4823,14 @@
     "shikimori",
     "mangabaka",
     "viewDetails",
-    "statusReadingNow"
+    "statusReadingNow",
+    "modeBooks",
+    "contentBooks",
+    "listKindBook",
+    "listKindBookDesc",
+    "yourSavedBookList",
+    "noBooksHereInThisFilter",
+    "booksYouAddAppearHere"
   ],
 
   "zh_TW": [
@@ -5282,6 +5352,13 @@
     "shikimori",
     "mangabaka",
     "viewDetails",
-    "statusReadingNow"
+    "statusReadingNow",
+    "modeBooks",
+    "contentBooks",
+    "listKindBook",
+    "listKindBookDesc",
+    "yourSavedBookList",
+    "noBooksHereInThisFilter",
+    "booksYouAddAppearHere"
   ]
 }
