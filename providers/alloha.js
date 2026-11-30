@@ -213,9 +213,14 @@ function getInfo() {
 }
 
 function _serverItem(j) {
+  // TMDb numbers films and series separately, so one `tmdb` id can name both
+  // (155 = «Тёмный рыцарь» and «Третья планета от Солнца»). The catalogue
+  // carries the IMDb id, which is unique across both, so it is the address;
+  // TMDb is only the fallback for the few rows that have none.
+  var imdb = j.imdb_id ? String(j.imdb_id) : '';
   var tmdb = j.tmdb_id;
-  if (!tmdb) return null;
-  var url = 'alloha://tmdb/' + tmdb;
+  if (!imdb && !tmdb) return null;
+  var url = imdb ? ('alloha://imdb/' + imdb) : ('alloha://tmdb/' + tmdb);
   return {
     id: url,
     title: String(j.title || j.title_original || url),
