@@ -102,6 +102,11 @@ List<({String id, String name})> languageNarrowedCandidates(
   return narrowed.isEmpty ? ordered : narrowed;
 }
 
+/// Bundled video sources that carry anime (and, in Kodik's case, Asian
+/// drama) and no reliable live-action identity: Kodik matches by title only,
+/// with no year and no type. Films and series are swept without them.
+const Set<String> kAnimeOnlyVideoSources = {'kodik'};
+
 List<({String id, String name})> candidatesForKind(
   SourceRepository repo,
   ZKind kind,
@@ -116,10 +121,20 @@ List<({String id, String name})> candidatesForKind(
     ZKind.novel => ContentMode.novel,
     _ => ContentMode.anime,
   };
-  return [
+  final pool = [
     for (final s in all)
       if (sourceIdMatchesContentMode(s.id, mode)) s,
   ];
+  // A film or series is not an anime: an anime-only source indexes
+  // live-action by title alone, and title alone is not an identity. Kodik
+  // answered the 2008 film «Железный человек» with the 2014 Korean drama of
+  // that name, and the player showed the drama. Its manifest buckets cannot
+  // say this (a bundled source carries no manifest, so every bundled source
+  // lands in `movies`), hence the explicit list. The Anime tab still uses it.
+  if (kind == ZKind.movie || kind == ZKind.tv) {
+    pool.removeWhere((s) => kAnimeOnlyVideoSources.contains(s.id));
+  }
+  return pool;
 }
 
 /// The order a sweep actually walks: the user's saved priority, then kind

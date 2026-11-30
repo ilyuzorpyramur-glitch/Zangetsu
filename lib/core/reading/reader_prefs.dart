@@ -415,6 +415,27 @@ class ReaderPrefs {
   Future<void> setNovelPaginated(bool value) =>
       _box.put('novelPaginated', value);
 
+  /// Ranobe translation, done on the VPS (Gemini) and cached there. The
+  /// phone only sends the chapter it cannot read in Russian and renders what
+  /// comes back, so no AI key ever lives on the device.
+  bool get novelTranslationAuto =>
+      _box.get('novelTranslationAuto', defaultValue: false) as bool;
+  Future<void> setNovelTranslationAuto(bool value) =>
+      _box.put('novelTranslationAuto', value);
+
+  /// Language the chapter is translated into; Russian by default.
+  String get novelTranslationTarget =>
+      _box.get('novelTranslationTarget', defaultValue: 'ru') as String;
+  Future<void> setNovelTranslationTarget(String value) =>
+      _box.put('novelTranslationTarget', value);
+
+  /// Source language told to the translator: 'auto' lets the server guess
+  /// from the text, otherwise an ISO code ('en', 'ja', 'ko', 'zh', ...).
+  String get novelTranslationSource =>
+      _box.get('novelTranslationSource', defaultValue: 'auto') as String;
+  Future<void> setNovelTranslationSource(String value) =>
+      _box.put('novelTranslationSource', value);
+
   /// Novel text direction: 'auto' | 'ltr' | 'rtl'. 'auto' detects RTL scripts
   /// (Arabic, Hebrew, ...) from the chapter text itself so Arabic novels read
   /// right-to-left without the user having to flip a setting per source.

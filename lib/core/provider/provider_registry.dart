@@ -66,6 +66,14 @@ const List<BuiltinProvider> kBuiltinProviders = [
     title: 'MangaDex',
     asset: 'providers/mangadex.js',
   ),
+  // Chapters and text for the ranobe catalogue: the server keeps the
+  // RanobeLib chapter list and translates a chapter that is not Russian, so
+  // the phone downloads ready HTML.
+  BuiltinProvider(
+    name: 'ranobelib',
+    title: 'RanobeLib',
+    asset: 'providers/ranobelib.js',
+  ),
 ];
 
 /// True if [candidate] is a newer version than [current] (numeric, dot-split

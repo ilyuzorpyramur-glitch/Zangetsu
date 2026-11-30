@@ -167,7 +167,8 @@ function wrapProvider(sourceId, src) {
       getPages:typeof getPages==='function'?getPages:null,
       getText:typeof getText==='function'?getText:null,
       getChapters:typeof getChapters==='function'?getChapters:null,
-      getChapterContent:typeof getChapterContent==='function'?getChapterContent:null
+      getChapterContent:typeof getChapterContent==='function'?getChapterContent:null,
+      getHtmlContent:typeof getHtmlContent==='function'?getHtmlContent:null
     };
   })();`;
 }

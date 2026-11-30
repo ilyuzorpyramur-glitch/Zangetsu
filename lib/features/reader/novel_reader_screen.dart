@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_widget_from_html/flutter_widget_from_html.dart';
 
@@ -8,6 +10,7 @@ import '../../core/models/page_content.dart';
 import '../../core/models/provider_info.dart';
 import '../../core/reading/read_history.dart';
 import '../../core/reading/read_store.dart';
+import '../../core/reading/novel_translation/novel_translation_client.dart';
 import '../../core/reading/reader_prefs.dart';
 import '../../core/reading/tap_zones.dart';
 import '../../core/repository/source_repository.dart';
@@ -89,6 +92,13 @@ class _NovelReaderScreenState extends State<NovelReaderScreen>
   bool _loading = true;
   String? _error;
   ChapterText? _text;
+  // Server translation: the original chapter is kept so the reader can switch
+  // back without another request, and the translated copy so toggling does
+  // not translate twice.
+  ChapterText? _originalText;
+  ChapterText? _translatedText;
+  bool _translating = false;
+  bool _showingTranslation = false;
   bool _chromeVisible = false;
   bool _atEnd = false;
   int _lastScrollSaveMs = 0;
@@ -193,6 +203,7 @@ class _NovelReaderScreenState extends State<NovelReaderScreen>
         _loading = false;
       });
       _restoreScrollPosition();
+      unawaited(_autoTranslateIfNeeded());
     } catch (_) {
       if (!mounted) return;
       setState(() {
@@ -200,6 +211,92 @@ class _NovelReaderScreenState extends State<NovelReaderScreen>
         _loading = false;
       });
     }
+  }
+
+  /// Translates the open chapter on the VPS and shows the result.
+  ///
+  /// The phone holds no AI key: the chapter HTML goes to our API, Gemini does
+  /// the work there and caches it, and what comes back is rendered like any
+  /// other chapter. The original stays in memory for the toggle.
+  Future<void> _translateChapter({bool silent = false}) async {
+    final source = _text;
+    if (source == null || _translating) return;
+    final prefs = sl<ReaderPrefs>();
+    final target = prefs.novelTranslationTarget;
+    if (NovelTranslationClient.looksLike(source.html, target)) {
+      if (!silent && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Глава уже на нужном языке')),
+        );
+      }
+      return;
+    }
+    setState(() => _translating = true);
+    try {
+      final result = await NovelTranslationClient().translate(
+        html: source.html,
+        targetLang: target,
+        sourceLang: prefs.novelTranslationSource == 'auto'
+            ? NovelTranslationClient.detect(source.html)
+            : prefs.novelTranslationSource,
+      );
+      if (!mounted) return;
+      setState(() {
+        _originalText = source;
+        _translatedText = ChapterText(
+          html: result.html,
+          title: source.title,
+          folder: source.folder,
+        );
+        _text = _translatedText;
+        _showingTranslation = true;
+        _translating = false;
+        // Paged mode fingerprints its input on [_text]; a fresh chapter means
+        // a fresh pagination.
+        _pages = const [];
+        _paginationKey = null;
+        _pageIndex = 0;
+      });
+      if (!silent) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'Перевод готов · ${result.blocks} абзацев · '
+              '${result.seconds.toStringAsFixed(1)} с',
+            ),
+          ),
+        );
+      }
+    } on NovelTranslationException catch (error) {
+      if (!mounted) return;
+      setState(() => _translating = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Перевод не удался: ${error.message}')),
+      );
+    }
+  }
+
+  Future<void> _autoTranslateIfNeeded() async {
+    final prefs = sl<ReaderPrefs>();
+    if (!prefs.novelTranslationAuto) return;
+    await _translateChapter(silent: true);
+  }
+
+  /// Swaps between the translated and the original chapter text.
+  void _toggleTranslation() {
+    final original = _originalText;
+    final translated = _translatedText;
+    if (original == null || translated == null) {
+      unawaited(_translateChapter());
+      return;
+    }
+    setState(() {
+      _showingTranslation = !_showingTranslation;
+      _text = _showingTranslation ? translated : original;
+      _pages = const [];
+      _paginationKey = null;
+      _pageIndex = 0;
+    });
   }
 
   /// Jumps to the chapter's saved scroll permille once the fresh content has
@@ -416,6 +513,10 @@ class _NovelReaderScreenState extends State<NovelReaderScreen>
     setState(() {
       _index = newIndex;
       _text = null;
+      _originalText = null;
+      _translatedText = null;
+      _translating = false;
+      _showingTranslation = false;
       _error = null;
       _atEnd = false;
       _lastScrollSaveMs = 0;
@@ -847,6 +948,20 @@ class _NovelReaderScreenState extends State<NovelReaderScreen>
                           ' / ${chapterCountLabel(_chapters)}',
                       onTap: _openChapterSheet,
                     ),
+                  ),
+                  const SizedBox(width: 9),
+                  ReaderPillIconButton(
+                    icon: _translating
+                        ? Icons.hourglass_top_rounded
+                        : Icons.translate_rounded,
+                    tooltip: _showingTranslation
+                        ? 'Показать оригинал'
+                        : 'Перевести главу',
+                    onTap: _translating
+                        ? () {}
+                        : (_translatedText != null
+                              ? _toggleTranslation
+                              : _translateChapter),
                   ),
                   const SizedBox(width: 9),
                   ReaderPillIconButton(
@@ -1366,6 +1481,42 @@ class _NovelReaderScreenState extends State<NovelReaderScreen>
                               activeColor: AppColors.accent,
                               onChanged: (v) =>
                                   apply(() => prefs.setParagraphSpacing(v)),
+                            ),
+                          ),
+                        ]),
+                        readerSheetSection('Перевод'),
+                        readerSheetGroup([
+                          readerSheetRow(
+                            icon: Icons.translate_rounded,
+                            label: 'Переводить при открытии',
+                            trailing: Switch(
+                              value: prefs.novelTranslationAuto,
+                              activeThumbColor: AppColors.accent,
+                              onChanged: (v) =>
+                                  apply(() => prefs.setNovelTranslationAuto(v)),
+                            ),
+                          ),
+                          readerSheetRow(
+                            icon: Icons.language_rounded,
+                            label: 'Язык перевода',
+                            child: ReaderSegmentedControl(
+                              options: [
+                                for (final t in novelTranslationTargets)
+                                  (value: t.code, label: t.label),
+                              ],
+                              selected: prefs.novelTranslationTarget,
+                              onSelect: (v) =>
+                                  apply(() => prefs.setNovelTranslationTarget(v)),
+                            ),
+                          ),
+                          readerSheetRow(
+                            icon: Icons.cloud_outlined,
+                            label: 'Перевод на сервере',
+                            trailing: Text(
+                              _translating ? 'переводим…' : 'Gemini',
+                              style: AppText.caption.copyWith(
+                                color: AppColors.textSecondary,
+                              ),
                             ),
                           ),
                         ]),

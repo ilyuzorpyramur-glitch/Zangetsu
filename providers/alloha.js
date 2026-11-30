@@ -495,20 +495,24 @@ function _resolve(show) {
     function openPage(tries) {
       return fetch(page, { headers: ph, timeoutMs: 25000 }).then(function (r) {
         if (r.ok) return r;
-        // The player throttles a single IP: a second open within a couple of
-        // minutes answers 404 even from Russia. One slow retry covers it; a
-        // real geo-block (non-RU IP) answers 404 immediately and the retry
-        // costs only the wait.
+        // The player answers 404 for two different reasons — a non-Russian IP
+        // (it is geo-locked to Russia, so a phone whose traffic exits through
+        // a VPN abroad cannot open it at all) and its per-IP throttle after a
+        // burst. Two slow retries separate them: a throttled IP recovers, a
+        // geo-blocked one answers 404 every time.
         if (tries > 0) {
           return new Promise(function (resolve) {
-            setTimeout(function () { resolve(openPage(tries - 1)); }, 2500);
+            setTimeout(function () {
+              resolve(openPage(tries - 1));
+            }, tries === 2 ? 2500 : 5000);
           });
         }
-        throw new Error('Alloha: player HTTP ' + r.status +
-          ' (Russian IP needed; if it is Russian, the player is throttling — try again in a minute)');
+        throw new Error('Alloha: плеер не открылся (HTTP ' + r.status +
+          '). Alloha пускает только российские IP: выключите VPN или добавьте ' +
+          'alloha.yani.tv в исключения');
       });
     }
-    return openPage(1).then(function (r) {
+    return openPage(2).then(function (r) {
       var info = _parsePage(r.body || '');
       var token = info.token || TOKEN;
       var borth = _borth(info.seed);
@@ -532,32 +536,105 @@ function _resolve(show) {
         try { dto = JSON.parse(br.body || 'null'); }
         catch (e) { throw new Error('Alloha: bad bnsi JSON'); }
         var srcs = (dto && dto.hlsSource) || [];
-        var out = [];
-        for (var i = 0; i < srcs.length; i++) {
-          var s = srcs[i] || {};
-          var label = String(s.label || s.audioId || '');
-          var qs = _qualityUrls(s);
-          for (var j = 0; j < qs.length; j++) {
-            out.push({
-              url: qs[j].url,
-              quality: qs[j].quality,
-              label: label + ' · ' + qs[j].quality,
-              container: 'hls',
-              // The CDN refuses a request without this Origin (403), for the
-              // master playlist and the segments alike. Referer is not needed.
-              headers: { 'Origin': 'https://alloha.yani.tv' },
-              kind: _isSub(label) ? 'sub' : 'dub',
-              audioLang: _langOf(label),
-              subtitles: [],
+        // The UHD tiers are AV1 (`av01.0.12M.08`): Alloha's `av1=false` only
+        // turns off AV1 *audio*, not the video codec. A phone whose AV1
+        // decoder stops at 1080p (this TECNO ships only a software one,
+        // 1920x1080) cannot open a 2160p AV1 master at all — and the player
+        // starts on the highest quality, so the whole source failed and the
+        // sweep fell through to another one. Drop those tiers before they
+        // reach the player: probe each quality above 1080 once (codecs are the
+        // same for every audio track) and keep the rest untouched.
+        return _dropUndecodableTiers(srcs).then(function (drop) {
+          var out = [];
+          for (var i = 0; i < srcs.length; i++) {
+            var s = srcs[i] || {};
+            var label = String(s.label || s.audioId || '');
+            var qs = _qualityUrls(s);
+            var kept = 0;
+            for (var j = 0; j < qs.length; j++) {
+              if (drop[parseInt(qs[j].quality, 10)]) continue;
+              kept++;
+              out.push({
+                url: qs[j].url,
+                quality: qs[j].quality,
+                label: label + ' · ' + qs[j].quality,
+                container: 'hls',
+                // The CDN refuses a request without this Origin (403), for the
+                // master playlist and the segments alike. Referer is not needed.
+                headers: { 'Origin': 'https://alloha.yani.tv' },
+                kind: _isSub(label) ? 'sub' : 'dub',
+                audioLang: _langOf(label),
+                subtitles: [],
+              });
+            }
+            if (!kept) _qualityUrls(s).forEach(function (q) {
+              out.push({
+                url: q.url,
+                quality: q.quality,
+                label: label + ' · ' + q.quality,
+                container: 'hls',
+                headers: { 'Origin': 'https://alloha.yani.tv' },
+                kind: _isSub(label) ? 'sub' : 'dub',
+                audioLang: _langOf(label),
+                subtitles: [],
+              });
             });
           }
-        }
-        if (!out.length) throw new Error('Alloha: no playable sources');
-        _sessionCache[key] = { at: _now(), sources: out };
-        return out;
+          if (!out.length) throw new Error('Alloha: no playable sources');
+          _sessionCache[key] = { at: _now(), sources: out };
+          return out;
+        });
       });
     });
   });
+}
+
+/// Highest AV1 tier a phone without a 4K AV1 decoder can still play. AV1 up
+/// to 1080p is what every software decoder covers; above it, a device either
+/// has a 4K AV1 decoder or cannot open the stream at all.
+var _AV1_MAX_HEIGHT = 1080;
+
+/// Which quality tiers to drop for this title: `{2160: true}` when the 2160
+/// master is AV1, and so on. One tiny master playlist per tier (>1080 only,
+/// so at most two), resolved in order and cached with the session.
+function _dropUndecodableTiers(srcs) {
+  var first = srcs && srcs[0];
+  if (!first) return Promise.resolve({});
+  var q = first.quality || {};
+  var keys = [];
+  for (var k in q) {
+    if (!Object.prototype.hasOwnProperty.call(q, k)) continue;
+    var n = parseInt(k, 10);
+    if (!isNaN(n)) keys.push(n);
+  }
+  keys.sort(function (a, b) { return b - a; });
+  var drop = {};
+  var i = 0;
+  function probeNext() {
+    if (i >= keys.length || keys[i] <= _AV1_MAX_HEIGHT) return Promise.resolve(drop);
+    var height = keys[i++];
+    var url = String(q[String(height)] || '').split(' or ')[0].trim();
+    if (!url) return probeNext();
+    return fetch(url, {
+      headers: {
+        'Origin': 'https://alloha.yani.tv',
+        'User-Agent': UA,
+        'Accept': '*/*',
+      },
+      timeoutMs: 8000,
+    }).then(function (r) {
+      if (!r.ok) return;
+      var text = String(r.body || '');
+      var codecs = text.match(/CODECS="([^"]*)"/i);
+      var res = text.match(/RESOLUTION=\d+x(\d+)/i);
+      var px = res ? parseInt(res[1], 10) : height;
+      if (codecs && codecs[1].toLowerCase().indexOf('av01') >= 0 &&
+          px > _AV1_MAX_HEIGHT) {
+        drop[height] = true;
+      }
+    }).catch(function () {}).then(probeNext);
+  }
+  return probeNext();
 }
 
 function getVideoSources(episodeUrl, fast) {
