@@ -8,6 +8,8 @@ import '../models/media_extras.dart';
 import '../models/media_item.dart';
 import '../models/person.dart';
 import '../models/provider_info.dart';
+import 'catalogue_card.dart';
+import 'news_item.dart';
 import 'zmode_ids.dart';
 import '../di/injector.dart';
 import '../playback/playback_prefs.dart';
@@ -63,6 +65,7 @@ class RemoteCatalogue {
     ZKind.novel => 'novel',
     ZKind.book => 'book',
     ZKind.movie => 'movie_tv',
+    ZKind.dorama => 'dorama',
     ZKind.tv => 'tv',
     _ => 'anime',
   };
@@ -70,7 +73,7 @@ class RemoteCatalogue {
   static ProviderType _providerType(ZKind kind) => switch (kind) {
     ZKind.manga || ZKind.hentai => ProviderType.manga,
     ZKind.novel || ZKind.book => ProviderType.novel,
-    ZKind.movie || ZKind.tv => ProviderType.movie,
+    ZKind.movie || ZKind.tv || ZKind.dorama => ProviderType.movie,
     _ => ProviderType.anime,
   };
 
@@ -80,6 +83,7 @@ class RemoteCatalogue {
   static ZKind _itemKind(Map<String, dynamic> j, ZKind browse) => switch (j['media_type']) {
     'movie' => ZKind.movie,
     'tv' => ZKind.tv,
+    'dorama' => ZKind.dorama,
     'manga' => ZKind.manga,
     'hentai' => ZKind.hentai,
     'book' => ZKind.book,
@@ -93,9 +97,9 @@ class RemoteCatalogue {
     final kind = _itemKind(j, browse);
     // Books are addressed by our own catalogue row id: their showcase is
     // Flibusta's, and that book has no AniList/TMDb id to key on.
-    if (kind == ZKind.book || kind == ZKind.hentai) {
-      // A gallery/book is one row of our own catalogue and has no AniList or
-      // TMDb id, so the row id is its identity.
+    if (kind == ZKind.book || kind == ZKind.hentai || kind == ZKind.dorama) {
+      // A gallery/book/drama is one row of our own catalogue and has no
+      // AniList or TMDb id, so the row id is its identity.
       final rowId = (j['id'] as num?)?.toInt() ?? 0;
       return (id: '$rowId', kind: kind);
     }
@@ -251,6 +255,70 @@ class RemoteCatalogue {
   Future<Map<String, dynamic>?> staff(int anilistId) async {
     final r = await _dio.get<Map<String, dynamic>>('/api/v1/staff/$anilistId');
     return r.data;
+  }
+
+  /// A shuffled page of titles for the card feed. [seed] keeps the same
+  /// page stable between calls, so a swipe does not reshuffle what is already
+  /// in hand.
+  Future<List<CatalogueCard>> cards({int limit = 20, int? seed}) async {
+    final r = await _dio.get<Map<String, dynamic>>(
+      '/api/v1/cards',
+      queryParameters: {
+        'limit': limit,
+        if (seed != null) 'seed': seed,
+      },
+    );
+    return [
+      for (final j in ((r.data?['items'] as List?) ?? const [])
+          .cast<Map<String, dynamic>>())
+        CatalogueCard.fromJson(this, j),
+    ];
+  }
+
+  /// Anime news for the «Новости» tab: ANN articles, translated on the VPS.
+  ///
+  /// [kind] is the tab the reader is in (`anime`, `manga`, `novel`, `dorama`,
+  /// `game`) — the server keeps manga news out of the Anime tab. Newest first:
+  /// the feed stays in publication order and the top of the screen uses the
+  /// same list as its "main" carousel.
+  Future<List<NewsItem>> news({
+    int limit = 40,
+    int offset = 0,
+    String kind = 'all',
+  }) async {
+    final r = await _dio.get<Map<String, dynamic>>(
+      '/api/v1/news',
+      queryParameters: {
+        'limit': limit,
+        'kind': kind,
+        if (offset > 0) 'offset': offset,
+      },
+      options: Options(receiveTimeout: const Duration(seconds: 30)),
+    );
+    return [
+      for (final j in ((r.data?['items'] as List?) ?? const [])
+          .cast<Map<String, dynamic>>())
+        NewsItem.fromJson(j),
+    ].where((n) => n.title.isNotEmpty).toList();
+  }
+
+  /// One story in full: its paragraphs and pictures in the author's order.
+  Future<NewsItem> newsDetail(int id) async {
+    final r = await _dio.get<Map<String, dynamic>>(
+      '/api/v1/news/$id',
+      options: Options(receiveTimeout: const Duration(seconds: 20)),
+    );
+    return NewsItem.fromJson(r.data ?? const {});
+  }
+
+  /// A month (`YYYY-MM`) of releases from every tab, ready for the calendar.
+  Future<CatalogueCalendar> calendar(String month) async {
+    final r = await _dio.get<Map<String, dynamic>>(
+      '/api/v1/calendar',
+      queryParameters: {'month': month},
+      options: Options(receiveTimeout: const Duration(seconds: 45)),
+    );
+    return CatalogueCalendar.fromJson(r.data ?? const {});
   }
 
   /// Next [days] days of airing episodes.
