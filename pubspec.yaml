@@ -16,7 +16,7 @@ publish_to: "none" # Remove this line if you wish to publish to pub.dev
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
 # In Windows, build-name is used as the major, minor, and patch parts
 # of the product and file versions while build-number is used as the build suffix.
-version: 1.3.29+37698
+version: 1.3.30+37699
 
 environment:
   sdk: ^3.11.5
@@ -287,6 +287,7 @@ flutter:
     - providers/kodik.js
     - providers/alloha.js
     - providers/mangadex.js
+    - providers/ehentai.js
     - providers/ranobelib.js
     - providers/flibusta.js
     - providers/animevost.js
@@ -323,6 +324,7 @@ flutter:
     - assets/icon/providers/yummyanime.png
     - assets/icon/providers/anilist.png
     - assets/icon/providers/mal.png
+    - assets/icon/providers/ehentai.png
     - assets/icon/providers/tmdb.png
     - assets/icon/providers/simkl.png
     - assets/icon/providers/stremio.png

@@ -36,6 +36,12 @@ final List<ModeChoice> modeChoices = [
     kind: StreamKind.anime,
   ),
   (
+    label: (c) => c.l10n.modeHentai,
+    icon: Icons.local_fire_department_outlined,
+    mode: ContentMode.hentai,
+    kind: StreamKind.anime,
+  ),
+  (
     label: (c) => c.l10n.modeNovel,
     icon: Icons.menu_book_outlined,
     mode: ContentMode.novel,

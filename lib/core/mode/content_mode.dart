@@ -6,7 +6,7 @@ import '../models/provider_info.dart';
 
 /// The app-wide content mode. Anime is the default and covers the whole
 /// existing video app (anime + movie sources); manga/novel are reading modes.
-enum ContentMode { anime, manga, novel, book }
+enum ContentMode { anime, manga, hentai, novel, book }
 
 bool sourceIdMatchesContentMode(String sourceId, ContentMode mode) {
   final mangayomiType = mangayomiContentTypeOf(sourceId);
@@ -14,6 +14,7 @@ bool sourceIdMatchesContentMode(String sourceId, ContentMode mode) {
     return switch (mode) {
       ContentMode.anime => mangayomiType == MangayomiContentType.video,
       ContentMode.manga => mangayomiType == MangayomiContentType.manga,
+      ContentMode.hentai => mangayomiType == MangayomiContentType.manga,
       ContentMode.novel => mangayomiType == MangayomiContentType.novel,
       ContentMode.book => mangayomiType == MangayomiContentType.novel,
     };
@@ -26,6 +27,9 @@ bool sourceIdMatchesContentMode(String sourceId, ContentMode mode) {
     // because the id does not start with 'mihon:'.
     ContentMode.manga =>
       sourceId.startsWith('mihon:') || sourceId == 'zm',
+    // The 18+ tab is our own catalogue only: its galleries and their pages are
+    // resolved by the server, no third-party extension is involved.
+    ContentMode.hentai => sourceId == 'zm',
     ContentMode.novel =>
       sourceId.startsWith('lnr:') || sourceId == 'zm',
     // Books live only in our own catalogue: the reader is the novel reader,
@@ -41,6 +45,7 @@ extension ContentModeX on ContentMode {
     // "Anime". (The enum value stays `anime` — only the user-facing label moved.)
     ContentMode.anime => 'Streaming',
     ContentMode.manga => 'Manga',
+    ContentMode.hentai => 'Hentai',
     ContentMode.novel => 'Novel',
     ContentMode.book => 'Book',
   };
@@ -48,6 +53,7 @@ extension ContentModeX on ContentMode {
   IconData get icon => switch (this) {
     ContentMode.anime => Icons.play_circle_outline_rounded,
     ContentMode.manga => Icons.auto_stories_outlined,
+    ContentMode.hentai => Icons.local_fire_department_outlined,
     ContentMode.novel => Icons.menu_book_outlined,
     ContentMode.book => Icons.library_books_outlined,
   };
@@ -58,7 +64,7 @@ extension ContentModeX on ContentMode {
   /// types so today's mixed anime/movie source list is unchanged.
   bool matchesProvider(ProviderType t) => switch (this) {
     ContentMode.anime => t == ProviderType.anime || t == ProviderType.movie,
-    ContentMode.manga => t == ProviderType.manga,
+    ContentMode.manga || ContentMode.hentai => t == ProviderType.manga,
     ContentMode.novel => t == ProviderType.novel,
     ContentMode.book => t == ProviderType.novel,
   };

@@ -979,6 +979,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get modeStreaming => 'بث';
 
   @override
+  String get modeHentai => 'Hentai';
+
+  @override
   String get modeManga => 'مانغا';
 
   @override
@@ -3773,6 +3776,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get contentShows => 'عروض';
+
+  @override
+  String get contentHentai => 'hentai';
 
   @override
   String get contentManga => 'مانغا';

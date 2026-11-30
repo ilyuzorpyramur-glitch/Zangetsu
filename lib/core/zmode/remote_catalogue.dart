@@ -59,6 +59,7 @@ class RemoteCatalogue {
   /// `media_type` decides which half a title belongs to.
   static String _kindName(ZKind kind) => switch (kind) {
     ZKind.manga => 'manga',
+    ZKind.hentai => 'hentai',
     ZKind.novel => 'novel',
     ZKind.book => 'book',
     ZKind.movie => 'movie_tv',
@@ -67,7 +68,7 @@ class RemoteCatalogue {
   };
 
   static ProviderType _providerType(ZKind kind) => switch (kind) {
-    ZKind.manga => ProviderType.manga,
+    ZKind.manga || ZKind.hentai => ProviderType.manga,
     ZKind.novel || ZKind.book => ProviderType.novel,
     ZKind.movie || ZKind.tv => ProviderType.movie,
     _ => ProviderType.anime,
@@ -80,6 +81,7 @@ class RemoteCatalogue {
     'movie' => ZKind.movie,
     'tv' => ZKind.tv,
     'manga' => ZKind.manga,
+    'hentai' => ZKind.hentai,
     'book' => ZKind.book,
     'anime' => ZKind.anime,
     _ => browse,
@@ -91,7 +93,9 @@ class RemoteCatalogue {
     final kind = _itemKind(j, browse);
     // Books are addressed by our own catalogue row id: their showcase is
     // Flibusta's, and that book has no AniList/TMDb id to key on.
-    if (kind == ZKind.book) {
+    if (kind == ZKind.book || kind == ZKind.hentai) {
+      // A gallery/book is one row of our own catalogue and has no AniList or
+      // TMDb id, so the row id is its identity.
       final rowId = (j['id'] as num?)?.toInt() ?? 0;
       return (id: '$rowId', kind: kind);
     }

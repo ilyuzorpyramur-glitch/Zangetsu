@@ -990,6 +990,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get modeStreaming => 'Yayın';
 
   @override
+  String get modeHentai => 'Hentai';
+
+  @override
   String get modeManga => 'Manga';
 
   @override
@@ -3745,6 +3748,9 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get contentShows => 'diziler';
+
+  @override
+  String get contentHentai => 'hentai';
 
   @override
   String get contentManga => 'manga';

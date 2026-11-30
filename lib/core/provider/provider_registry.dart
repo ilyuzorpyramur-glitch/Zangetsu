@@ -66,6 +66,14 @@ const List<BuiltinProvider> kBuiltinProviders = [
     title: 'MangaDex',
     asset: 'providers/mangadex.js',
   ),
+  // The 18+ manga tab: E-Hentai galleries. The server keeps the gallery
+  // metadata and resolves the image links, so the phone never parses the site.
+  BuiltinProvider(
+    name: 'ehentai',
+    title: 'E-Hentai',
+    asset: 'providers/ehentai.js',
+    iconAsset: 'assets/icon/providers/ehentai.png',
+  ),
   // Chapters and text for the ranobe catalogue: the server keeps the
   // RanobeLib chapter list and translates a chapter that is not Russian, so
   // the phone downloads ready HTML.

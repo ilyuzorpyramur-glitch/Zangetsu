@@ -313,11 +313,16 @@ class MetadataRepository implements CatalogueRepository {
     // A book is one row of our own catalogue: Flibusta's book has no AniList
     // or TMDb id, so the row id is its identity.
     final bookId = show.kind == ZKind.book ? int.tryParse(rawId) : null;
-    if (anilistId == null && malId == null && tmdbId == null && bookId == null) {
+    // An E-Hentai gallery is one row of our catalogue as well.
+    final hentaiId = show.kind == ZKind.hentai ? int.tryParse(rawId) : null;
+    if (anilistId == null && malId == null && tmdbId == null &&
+        bookId == null && hentaiId == null) {
       throw _noMetadata();
     }
     final json = bookId != null
         ? await _remote.titleById(bookId)
+        : hentaiId != null
+        ? await _remote.titleById(hentaiId)
         : tmdbId != null
         ? await _remote.titleByTmdb(tmdbId, kind: show.kind)
         : malId != null
@@ -351,6 +356,7 @@ class MetadataRepository implements CatalogueRepository {
           // id. Rewriting it to `zm://…/ep/<n>` — which only the video
           // resolver understands — would leave the reader with nothing to ask.
           final reading = show.kind == ZKind.manga ||
+              show.kind == ZKind.hentai ||
               show.kind == ZKind.novel ||
               show.kind == ZKind.book;
           // For video, the catalogue lists this episode and the source only

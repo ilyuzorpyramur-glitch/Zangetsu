@@ -1967,6 +1967,12 @@ abstract class AppLocalizations {
   /// **'Streaming'**
   String get modeStreaming;
 
+  /// No description provided for @modeHentai.
+  ///
+  /// In en, this message translates to:
+  /// **'Hentai'**
+  String get modeHentai;
+
   /// No description provided for @modeManga.
   ///
   /// In en, this message translates to:
@@ -6803,6 +6809,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'shows'**
   String get contentShows;
+
+  /// No description provided for @contentHentai.
+  ///
+  /// In en, this message translates to:
+  /// **'hentai'**
+  String get contentHentai;
 
   /// No description provided for @contentManga.
   ///

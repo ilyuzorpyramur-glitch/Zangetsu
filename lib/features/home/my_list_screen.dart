@@ -471,7 +471,7 @@ class _MyListViewState extends State<_MyListView> with WidgetsBindingObserver {
         final subtitle = active == null
             ? l10n.yourSavedTitles
             : switch (_selectedKind(context)) {
-                ContentMode.manga => l10n.yourSavedMangaList,
+                ContentMode.manga || ContentMode.hentai => l10n.yourSavedMangaList,
                 ContentMode.novel => l10n.yourSavedNovelList,
                 ContentMode.book => l10n.yourSavedBookList,
                 ContentMode.anime => l10n.yourSavedAnimeList,
@@ -1647,7 +1647,7 @@ class _MyListViewState extends State<_MyListView> with WidgetsBindingObserver {
 String myListFilteredEmptyMessage(AppLocalizations l10n, ContentMode mode) =>
     switch (mode) {
       ContentMode.anime => l10n.nothingHereInThisFilter,
-      ContentMode.manga => l10n.noMangaHereInThisFilter,
+      ContentMode.manga || ContentMode.hentai => l10n.noMangaHereInThisFilter,
       ContentMode.novel => l10n.noNovelsHereInThisFilter,
       ContentMode.book => l10n.noBooksHereInThisFilter,
     };
@@ -1657,7 +1657,7 @@ String myListFilteredEmptyMessage(AppLocalizations l10n, ContentMode mode) =>
 String myListEmptyMessage(AppLocalizations l10n, ContentMode mode) =>
     switch (mode) {
       ContentMode.anime => l10n.titlesYouAddAppearHere,
-      ContentMode.manga => l10n.mangaYouAddAppearHere,
+      ContentMode.manga || ContentMode.hentai => l10n.mangaYouAddAppearHere,
       ContentMode.novel => l10n.novelsYouAddAppearHere,
       ContentMode.book => l10n.booksYouAddAppearHere,
     };

@@ -87,7 +87,7 @@ void openCanonical(
         // items, so a row opened from here is the same shape as one opened
         // from Home rather than a lookalike.
         type: switch (kind) {
-          ZKind.manga => ProviderType.manga,
+          ZKind.manga || ZKind.hentai => ProviderType.manga,
           ZKind.novel || ZKind.book => ProviderType.novel,
           ZKind.movie || ZKind.tv => ProviderType.movie,
           ZKind.anime => ProviderType.anime,

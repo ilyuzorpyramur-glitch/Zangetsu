@@ -107,8 +107,8 @@ bool hasInstalledPlaybackSources(ContentMode mode) {
   );
 
   final result = switch (mode) {
-    ContentMode.manga => allIds.any(
-      (id) => sourceIdMatchesContentMode(id, ContentMode.manga),
+    ContentMode.manga || ContentMode.hentai => allIds.any(
+      (id) => sourceIdMatchesContentMode(id, mode),
     ),
     ContentMode.novel => allIds.any(
       (id) => sourceIdMatchesContentMode(id, ContentMode.novel),

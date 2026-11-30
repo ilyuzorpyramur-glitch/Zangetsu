@@ -388,7 +388,7 @@ ProviderType sourceTypeOf(String id) {
       sl<ContentModeCubit>().state,
       ZModePrefs.streamKind,
     )) {
-      ZKind.manga => ProviderType.manga,
+      ZKind.manga || ZKind.hentai => ProviderType.manga,
       ZKind.novel || ZKind.book => ProviderType.novel,
       ZKind.anime || ZKind.movie || ZKind.tv => ProviderType.anime,
     };

@@ -960,6 +960,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get modeStreaming => '流媒体';
 
   @override
+  String get modeHentai => 'Hentai';
+
+  @override
   String get modeManga => '漫画';
 
   @override
@@ -3641,6 +3644,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get contentShows => '演出';
+
+  @override
+  String get contentHentai => 'hentai';
 
   @override
   String get contentManga => '漫画';

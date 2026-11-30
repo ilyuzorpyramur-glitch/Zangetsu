@@ -118,6 +118,7 @@ List<({String id, String name})> candidatesForKind(
   final all = repo.pickableSources;
   final mode = switch (kind) {
     ZKind.manga => ContentMode.manga,
+    ZKind.hentai => ContentMode.hentai,
     ZKind.novel => ContentMode.novel,
     ZKind.book => ContentMode.book,
     _ => ContentMode.anime,
@@ -291,6 +292,7 @@ SourceRecord sourceRecordOf(String id) {
 /// `anime` by the stream kind. Pure, so it is unit-testable.
 ZKind browseKindFor(ContentMode mode, StreamKind stream) => switch (mode) {
   ContentMode.manga => ZKind.manga,
+  ContentMode.hentai => ZKind.hentai,
   ContentMode.novel => ZKind.novel,
   ContentMode.book => ZKind.book,
   ContentMode.anime => stream == StreamKind.movie ? ZKind.movie : ZKind.anime,

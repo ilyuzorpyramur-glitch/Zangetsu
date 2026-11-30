@@ -1,6 +1,6 @@
 /// What a metadata title is, which decides both the catalogue that serves it
 /// (AniList vs TMDB) and which sources may play it.
-enum ZKind { anime, movie, tv, manga, novel, book }
+enum ZKind { anime, movie, tv, manga, hentai, novel, book }
 
 /// The identity of a metadata title, independent of any source.
 /// [id] is `mal:<n>` or `al:<n>` for AniList titles, `tmdb:<n>` for TMDB.

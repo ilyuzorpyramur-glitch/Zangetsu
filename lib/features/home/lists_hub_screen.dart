@@ -84,7 +84,7 @@ class ListsHubScreen extends StatelessWidget {
 
   static IconData _iconFor(ContentMode k) => switch (k) {
     ContentMode.anime => Icons.play_circle_outline_rounded,
-    ContentMode.manga => Icons.auto_stories_outlined,
+    ContentMode.manga || ContentMode.hentai => Icons.auto_stories_outlined,
     ContentMode.novel => Icons.menu_book_outlined,
     ContentMode.book => Icons.library_books_outlined,
   };
@@ -98,14 +98,14 @@ class ListsHubScreen extends StatelessWidget {
 
   static String _kindLabel(BuildContext context, ContentMode k) => switch (k) {
     ContentMode.anime => context.l10n.anime,
-    ContentMode.manga => context.l10n.listKindManga,
+    ContentMode.manga || ContentMode.hentai => context.l10n.listKindManga,
     ContentMode.novel => context.l10n.listKindNovel,
     ContentMode.book => context.l10n.listKindBook,
   };
 
   static String _descFor(BuildContext context, ContentMode k) => switch (k) {
     ContentMode.anime => context.l10n.listKindAnimeDesc,
-    ContentMode.manga => context.l10n.listKindMangaDesc,
+    ContentMode.manga || ContentMode.hentai => context.l10n.listKindMangaDesc,
     ContentMode.novel => context.l10n.listKindNovelDesc,
     ContentMode.book => context.l10n.listKindBookDesc,
   };

@@ -225,6 +225,7 @@ class _HomeRowsScreenState extends State<HomeRowsScreen> {
   String _layoutLabel(BuildContext context, HomeLayout l) {
     final kind = switch (l.kind) {
       ZKind.manga => context.l10n.modeManga,
+      ZKind.hentai => context.l10n.modeHentai,
       ZKind.novel => context.l10n.modeNovel,
       ZKind.book => context.l10n.modeBooks,
       ZKind.movie || ZKind.tv => context.l10n.moviesTV,

@@ -40,6 +40,7 @@ String contentModeLabel(AppLocalizations l10n, ContentMode mode) =>
     switch (mode) {
       ContentMode.anime => l10n.modeStreaming,
       ContentMode.manga => l10n.modeManga,
+      ContentMode.hentai => l10n.modeHentai,
       ContentMode.novel => l10n.modeNovel,
       ContentMode.book => l10n.modeBooks,
     };
@@ -48,6 +49,7 @@ String contentModeContentNoun(AppLocalizations l10n, ContentMode mode) =>
     switch (mode) {
       ContentMode.anime => l10n.contentShows,
       ContentMode.manga => l10n.contentManga,
+      ContentMode.hentai => l10n.contentHentai,
       ContentMode.novel => l10n.contentNovels,
       ContentMode.book => l10n.contentBooks,
     };
