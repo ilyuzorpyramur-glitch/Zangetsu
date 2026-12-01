@@ -6857,7 +6857,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get statusReadingNow => 'Читаю';
 
   @override
-  String get modeBooks => 'Книги';
+  String get modeBooks => 'Книги/Аудио';
 
   @override
   String get contentBooks => 'книги';

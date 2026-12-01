@@ -11643,7 +11643,7 @@ abstract class AppLocalizations {
   /// No description provided for @modeBooks.
   ///
   /// In en, this message translates to:
-  /// **'Books'**
+  /// **'Books/Audio'**
   String get modeBooks;
 
   /// No description provided for @contentBooks.

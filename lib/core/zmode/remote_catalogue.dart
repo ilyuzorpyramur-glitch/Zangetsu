@@ -8,6 +8,7 @@ import '../models/media_detail.dart';
 import '../models/media_extras.dart';
 import '../models/media_item.dart';
 import '../models/person.dart';
+import 'book_audio.dart';
 import '../models/provider_info.dart';
 import 'catalogue_card.dart';
 import 'news_item.dart';
@@ -333,6 +334,79 @@ class RemoteCatalogue {
   }
 
   /// Full title with characters and the server-side source matches.
+  /// The «Книги/Аудиокниги» tab's two halves as raw rows.
+  ///
+  /// Books and audiobooks do not need a [ZKind]: a book card opens the reader
+  /// by its own row id, and an audiobook card opens the player with the track
+  /// list the server already resolved. Both halves are shelves of plain maps
+  /// (`id`, `title`, `cover`, `authors`, `narrators`, `audio_seconds`…), so the
+  /// screen reads them directly instead of forcing them through the video
+  /// `MediaItem` shape.
+  Future<List<({String id, String title, List<Map<String, dynamic>> items})>>
+  bookHome({String kind = 'book'}) async {
+    final r = await _dio.get<Map<String, dynamic>>(
+      '/api/v1/home',
+      queryParameters: {'kind': kind},
+    );
+    return [
+      for (final row in ((r.data?['rows'] as List?) ?? const [])
+          .cast<Map<String, dynamic>>())
+        (
+          id: (row['id'] ?? '') as String,
+          title: (row['title'] ?? '') as String,
+          items: ((row['items'] as List?) ?? const [])
+              .cast<Map<String, dynamic>>(),
+        ),
+    ];
+  }
+
+  Future<({List<Map<String, dynamic>> items, int total})> bookCatalog({
+    String kind = 'book',
+    String? search,
+    String? genre,
+    String sort = 'popular',
+    int page = 1,
+    int perPage = 30,
+  }) async {
+    final r = await _dio.get<Map<String, dynamic>>(
+      '/api/v1/catalog',
+      queryParameters: {
+        'kind': kind,
+        if (search != null && search.trim().isNotEmpty) 'search': search.trim(),
+        if (genre != null && genre.isNotEmpty) 'genre': genre,
+        'sort': sort,
+        'page': page,
+        'per_page': perPage,
+      },
+    );
+    return (
+      items: ((r.data?['items'] as List?) ?? const [])
+          .cast<Map<String, dynamic>>(),
+      total: ((r.data?['total'] as num?) ?? 0).toInt(),
+    );
+  }
+
+  Future<Map<String, dynamic>> bookFilters({String kind = 'book'}) async {
+    final r = await _dio.get<Map<String, dynamic>>(
+      '/api/v1/filters',
+      queryParameters: {'kind': kind},
+    );
+    return r.data ?? const {};
+  }
+
+  /// The track list of one audiobook. The server re-reads the site's page when
+  /// its signed mp3 urls have expired, so this is also the "play" call.
+  Future<List<Map<String, dynamic>>> audiobookTracks(int id,
+      {bool refresh = false}) async {
+    final r = await _dio.get<Map<String, dynamic>>(
+      '/api/v1/audiobook/tracks',
+      queryParameters: {'title_id': id, if (refresh) 'refresh': 1},
+      options: Options(receiveTimeout: const Duration(seconds: 30)),
+    );
+    return ((r.data?['tracks'] as List?) ?? const [])
+        .cast<Map<String, dynamic>>();
+  }
+
   /// One catalogue row by our own id — how a book card is addressed.
   Future<Map<String, dynamic>?> titleById(int id) async {
     final r = await _dio.get<Map<String, dynamic>>('/api/v1/titles/$id');
@@ -380,6 +454,33 @@ class RemoteCatalogue {
     ZKind kind = ZKind.anime,
   }) {
     final ident = _identity(j, kind);
+    // «Слушать»: the server names the audiobook of the same work (or the card
+    // IS one). Parked in BookAudio — the detail screen reads it by row id.
+    final audio = j['audio'];
+    if (audio is Map) {
+      BookAudio.put(
+        ident.id,
+        titleId: (audio['title_id'] as num?)?.toInt() ?? 0,
+        narrators: [
+          for (final n in (audio['narrators'] as List? ?? const []))
+            if (n is String && n.isNotEmpty) n,
+        ],
+        seconds: (audio['seconds'] as num?)?.toInt(),
+      );
+    } else if (j['media_type'] == 'audiobook' && ident.id.isNotEmpty) {
+      final rowId = int.tryParse(ident.id);
+      if (rowId != null) {
+        BookAudio.put(
+          ident.id,
+          titleId: rowId,
+          narrators: [
+            for (final n in (j['narrators'] as List? ?? const []))
+              if (n is String && n.isNotEmpty) n,
+          ],
+          seconds: (j['audio_seconds'] as num?)?.toInt(),
+        );
+      }
+    }
     final chars = (j['characters'] as List? ?? const [])
         .cast<Map<String, dynamic>>();
     return MediaDetail(

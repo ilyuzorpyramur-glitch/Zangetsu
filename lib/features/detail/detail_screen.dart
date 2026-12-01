@@ -125,6 +125,8 @@ import '../../core/zmode/metadata_repository.dart';
 import '../../core/zmode/source_matcher.dart';
 import '../../core/zmode/match_store.dart';
 import '../../core/zmode/zmode_ids.dart';
+import '../../core/zmode/book_audio.dart';
+import '../books/audiobook_player_screen.dart';
 import '../../core/zmode/chapter_previews.dart';
 import '../../core/aniyomi/aniyomi_image_provider.dart';
 import '../../core/mihon/mihon_image_provider.dart';
@@ -1744,6 +1746,56 @@ class _DetailViewState extends State<_DetailView>
     if (mounted) setState(() {});
   }
 
+  /// «Слушать» from the book card: open the audiobook where reading stopped.
+  ///
+  /// The two recordings never line up page-for-page, so the hand-off is the
+  /// reader's own position as a share of the book — the current chapter plus
+  /// the scroll inside it (novels store a 0–1000 permille per chapter) over
+  /// the chapter count — and the player seeks to that share of the audio.
+  void _openAudiobook(
+    ({int titleId, List<String> narrators, int? seconds}) ref,
+    List<Episode> chapters,
+    MediaDetail detail,
+    String readingSourceId,
+  ) {
+    var fraction = 0.0;
+    if (chapters.isNotEmpty) {
+      final store = sl<ReadStore>();
+      var index = 0;
+      var permille = 0;
+      var found = false;
+      for (var i = 0; i < chapters.length; i++) {
+        final mark = store.get(readingSourceId, widget.item.id, chapters[i].id);
+        if (mark != null) {
+          found = true;
+          index = i;
+          permille = mark.total > 0
+              ? (mark.pos * 1000 ~/ mark.total).clamp(0, 1000)
+              : 0;
+        }
+      }
+      if (found) {
+        fraction =
+            ((index + permille / 1000) / chapters.length).clamp(0.0, 1.0);
+      }
+    }
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => AudiobookPlayerScreen(
+          initial: {
+            'id': ref.titleId,
+            'title': detail.title,
+            'cover': detail.cover ?? widget.item.cover,
+            'authors': detail.authors,
+            'narrators': ref.narrators,
+            'audio_seconds': ref.seconds,
+          },
+          startFraction: fraction,
+        ),
+      ),
+    );
+  }
+
   void _openReader(
     List<Episode> chapters,
     int index,
@@ -2426,6 +2478,10 @@ class _DetailViewState extends State<_DetailView>
         ? (_tmdbBanners[widget.item.id] ?? detail.banner ?? item.banner)
         : (detail.banner ?? item.banner);
 
+    // The book's audiobook, when «Книга в ухе» has the same work: the card
+    // offers «Слушать» next to «Читать», starting where reading stopped.
+    final audioRef = BookAudio.get(widget.item.id);
+
     // Tall phone hero: prefer TMDB's portrait art; other sources stay as-is.
     final coverUrl =
         mobileHeroArt(
@@ -2722,19 +2778,34 @@ class _DetailViewState extends State<_DetailView>
         SliverToBoxAdapter(
           child: Column(
             children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 18, 16, 0),
-                child: _PlayButton(
-                  loading: state.episodesLoading,
-                  label: buttonLabel,
-                  icon: isReading
-                      ? Icons.menu_book_rounded
-                      : Icons.play_arrow_rounded,
-                  onPressed: eps.isNotEmpty
-                      ? () => _openPlayer(eps, resumeIdx, detail, category)
-                      : null,
+              // Reading beats listening: the book is the primary action. A
+              // card whose text has not been found yet keeps only «Слушать»
+              // rather than a greyed-out button that does nothing.
+              if (!isReading || eps.isNotEmpty || audioRef == null)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 18, 16, 0),
+                  child: _PlayButton(
+                    loading: state.episodesLoading,
+                    label: buttonLabel,
+                    icon: isReading
+                        ? Icons.menu_book_rounded
+                        : Icons.play_arrow_rounded,
+                    onPressed: eps.isNotEmpty
+                        ? () => _openPlayer(eps, resumeIdx, detail, category)
+                        : null,
+                  ),
                 ),
-              ),
+              if (audioRef != null)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
+                  child: _PlayButton(
+                    loading: false,
+                    label: 'Слушать',
+                    icon: Icons.headphones_rounded,
+                    onPressed: () =>
+                        _openAudiobook(audioRef, eps, detail, _readingSourceId(detail)),
+                  ),
+                ),
             ],
           ),
         ),

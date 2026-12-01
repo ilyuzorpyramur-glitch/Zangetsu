@@ -1434,6 +1434,10 @@ class _HomeViewState extends State<_HomeView> {
   @override
   Widget build(BuildContext context) {
     if (sl<AppMode>().isTv) return const HomeScreenTv();
+    return _homeBody(context);
+  }
+
+  Widget _homeBody(BuildContext context) {
     // Local Continue Watching/Reading stays visible signed out; cloud sync
     // still needs an account.
     final authState = context.watch<AuthCubit>().state;
@@ -1579,6 +1583,7 @@ class _HomeViewState extends State<_HomeView> {
                       // ── Reconnect banner (session lapsed → sync is off) ───────
                       if (needsReconnect)
                         SliverToBoxAdapter(child: _reconnectBanner()),
+
 
                       // ── The arrangement ─────────────────────────────────────
                       // state.rows is the merged view of this load: the local

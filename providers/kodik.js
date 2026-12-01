@@ -9,6 +9,8 @@
 // Episode urls:
 //   kodik://mal/<mal_id>                     title
 //   kodik://id/<kodik_id>                    title without a MAL/Shikimori id
+//   kodik://mdl/<mydramalist slug>           drama/lakorn (MDL id, as Kodik's
+//                                            own `mdl_id` field)
 //   kodik://mal/<mal_id>/s<season>/e<number> episode
 //
 // The API token belongs to the AniLabX client (a reverse-engineered copy of
@@ -50,7 +52,9 @@ function _json(url, headers) {
 
 function _decodeTarget(url) {
   var s = String(url || '');
-  var m = s.match(/^kodik:\/\/mal\/(\d+)/i);
+  var m = s.match(/^kodik:\/\/mdl\/([A-Za-z0-9._-]+)/i);
+  if (m) return { mal: null, kodikId: null, mdl: m[1] };
+  m = s.match(/^kodik:\/\/mal\/(\d+)/i);
   if (m) return { mal: m[1], kodikId: null };
   m = s.match(/^kodik:\/\/id\/([a-z]+-\d+)/i);
   if (m) return { mal: null, kodikId: m[1] };
@@ -72,12 +76,14 @@ function _decodeEpisode(url) {
 
 /// Every catalogue record for one title (one per translation + season cut).
 function _records(target, withEpisodes) {
-  var key = (target.mal ? 'mal:' + target.mal : 'id:' + target.kodikId) +
+  var key = (target.mdl ? 'mdl:' + target.mdl
+    : target.mal ? 'mal:' + target.mal : 'id:' + target.kodikId) +
     (withEpisodes ? ':eps' : '');
   var hit = _searchCache[key];
   if (hit && _now() - hit.at < CACHE_TTL) return Promise.resolve(hit.results);
   var params = { token: TOKEN, limit: 100, with_episodes: withEpisodes ? 'true' : 'false' };
-  if (target.mal) params.shikimori_id = target.mal;
+  if (target.mdl) params.mdl_id = target.mdl;
+  else if (target.mal) params.shikimori_id = target.mal;
   else params.id = target.kodikId;
   return _json(API + '?' + _q(params)).then(function (j) {
     var rs = (j && j.results) || [];
@@ -150,7 +156,8 @@ function _episodes(records, target) {
     for (var j = 0; j < specials.length; j++) add(specials[j].s, specials[j].n);
   }
   list.sort(function (a, b) { return a.s - b.s || a.n - b.n; });
-  var base = target.mal ? 'kodik://mal/' + target.mal : 'kodik://id/' + target.kodikId;
+  var base = target.mdl ? 'kodik://mdl/' + target.mdl
+    : target.mal ? 'kodik://mal/' + target.mal : 'kodik://id/' + target.kodikId;
   var out = [];
   for (var j = 0; j < list.length; j++) {
     var e = list[j];
@@ -331,13 +338,15 @@ function search(query, page, opts) {
       if (seen[key]) continue;
       seen[key] = 1;
       var mal = r.shikimori_id ? parseInt(r.shikimori_id, 10) : null;
+      var mdl = r.mdl_id ? String(r.mdl_id) : null;
       out.push({
         id: String(r.id || key),
         title: _title(r),
         englishTitle: r.title_orig || null,
         cover: mal ? 'https://shikimori.one/system/animes/original/' + mal + '.jpg' : null,
         coverHeaders: mal ? { 'Referer': 'https://shikimori.one/' } : null,
-        url: mal ? 'kodik://mal/' + mal : 'kodik://id/' + r.id,
+        url: mdl ? 'kodik://mdl/' + mdl
+          : mal ? 'kodik://mal/' + mal : 'kodik://id/' + r.id,
         type: 'anime',
         year: r.year ? String(r.year) : null,
         malId: mal,
@@ -380,7 +389,8 @@ function getEpisodes(url, opts) {
 function getVideoSources(episodeUrl, fast) {
   var t = _decodeEpisode(episodeUrl);
   if (!t) return Promise.reject(new Error('Kodik: bad episode url ' + episodeUrl));
-  var base = t.mal ? { mal: t.mal, kodikId: null } : { mal: null, kodikId: t.kodikId };
+  var base = t.mdl ? { mdl: t.mdl, mal: null, kodikId: null }
+    : t.mal ? { mal: t.mal, kodikId: null } : { mal: null, kodikId: t.kodikId };
   return _records(base, true).then(function (rs) {
     var jobs = [], seen = {};
     for (var i = 0; i < rs.length; i++) {

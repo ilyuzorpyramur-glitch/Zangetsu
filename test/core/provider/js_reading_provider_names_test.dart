@@ -191,3 +191,38 @@ void main() {
     });
   });
 }
+
+// LNReader-era novel providers (Flibusta, RanobeLib) ship the chapter getter
+// as getHtmlContent(name, url); the host asks for getText(url). Before the
+// bridge in js_bootstrap this threw "missing method: getText" for every
+// chapter, so no book in the shop window opened at all.
+const String _htmlContentShapedJs = r'''
+function getDetail(url) {
+  return {
+    id: '42', title: 'Book', url: url, type: 'novel',
+    episodes: [{ id: '0', title: 'I', number: 0, url: 'flibusta://chapter/42/0', date: '' }]
+  };
+}
+function getHtmlContent(name, url) {
+  if (!/^flibusta:\/\/chapter\/42\/0$/.test(url)) throw new Error('bad url ' + url);
+  return '<p>chapter body</p>';
+}
+''';
+
+void mainLnReaderShape() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  late ProviderManager manager;
+
+  setUp(() {
+    manager = ProviderManager(dio: Dio());
+  });
+
+  test('getText() reads a getHtmlContent-only provider', () async {
+    final provider = await manager.load(
+      sourceId: 'flibusta-fake',
+      jsSource: _htmlContentShapedJs,
+    );
+    final t = await provider.getText('flibusta://chapter/42/0');
+    expect(t.html, contains('chapter body'));
+  });
+}

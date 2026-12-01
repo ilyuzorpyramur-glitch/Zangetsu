@@ -9,6 +9,11 @@ import '../hive/safe_box.dart';
 /// distinction only exists when the toggle is on.
 enum StreamKind { anime, movie }
 
+/// Which half of the «Книги/Аудиокниги» tab is open. Same trick as
+/// [StreamKind]: one content mode, two catalogues behind it — no new
+/// `ContentMode` (which would ripple through a dozen exhaustive switches).
+enum BookKind { books, audiobooks }
+
 /// The Zangetsu Mode toggle. Off = the app exactly as it is without it.
 /// Same shape as `LocaleController`: Hive box + a revision notifier the shell
 /// listens to.
@@ -18,6 +23,7 @@ class ZModePrefs {
   static const String boxName = 'zmode_prefs';
   static const String _kEnabled = 'enabled';
   static const String _kStreamKind = 'streamKind';
+  static const String _kBookKind = 'bookKind';
 
   /// Bumped on every change so listeners can rebuild.
   static final ValueNotifier<int> revision = ValueNotifier<int>(0);
@@ -62,6 +68,19 @@ class ZModePrefs {
   static Future<void> setStreamKind(StreamKind kind) async {
     if (kind == streamKind) return;
     await Hive.box(boxName).put(_kStreamKind, kind.name);
+    revision.value++;
+  }
+
+  /// Books first: a fresh install opens the readable half, audiobooks are one
+  /// tap away on the tab strip.
+  static BookKind get bookKind {
+    final v = _boxOrNull?.get(_kBookKind) as String?;
+    return v == BookKind.audiobooks.name ? BookKind.audiobooks : BookKind.books;
+  }
+
+  static Future<void> setBookKind(BookKind kind) async {
+    if (kind == bookKind) return;
+    await Hive.box(boxName).put(_kBookKind, kind.name);
     revision.value++;
   }
 

@@ -6605,7 +6605,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get statusReadingNow => 'Reading';
 
   @override
-  String get modeBooks => 'Books';
+  String get modeBooks => 'Books/Audio';
 
   @override
   String get contentBooks => 'books';

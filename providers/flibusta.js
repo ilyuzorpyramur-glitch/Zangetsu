@@ -13,7 +13,9 @@ var SOURCE_ID = 'flibusta';
 function _json(url) {
   return fetch(url, {
     headers: { 'Accept': 'application/json' },
-    timeoutMs: 60000,
+    // The first open of a book makes the server fetch and parse it from
+    // Flibusta (10–40 s for a big novel); the phone must outwait that.
+    timeoutMs: 120000,
   }).then(function (r) {
     if (!r.ok) throw new Error('Flibusta: HTTP ' + r.status);
     var body = r.body || '';

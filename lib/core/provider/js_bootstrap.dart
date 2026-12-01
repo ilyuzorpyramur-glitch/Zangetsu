@@ -312,7 +312,16 @@ String wrapProviderSource(String sourceId, String providerJs) {
     // provider's JS defines any of these, so they're always null there —
     // purely additive, zero behavior change for existing video sources.
     getPages:          typeof getPages === 'function' ? getPages : null,
-    getText:           typeof getText === 'function' ? getText : null,
+    // LNReader-era providers (Flibusta, RanobeLib) spell the chapter getter
+    // getHtmlContent(name, url); the host asks for getText(url). Without this
+    // bridge every chapter failed with "missing method: getText", so no book
+    // opened at all (owner's report, 01.12). The unused name argument stays
+    // empty — those providers read only the url.
+    getText:           typeof getText === 'function'
+        ? getText
+        : (typeof getHtmlContent === 'function'
+            ? function(u) { return getHtmlContent('', u); }
+            : null),
     getChapters:       typeof getChapters === 'function' ? getChapters : null,
     getChapterContent: typeof getChapterContent === 'function' ? getChapterContent : null
   };

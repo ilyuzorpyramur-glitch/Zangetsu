@@ -18,6 +18,8 @@
 // Episode urls:
 //   alloha://kp/<id>                    film
 //   alloha://kp/<id>/s<season>/e<ep>    series episode
+//   alloha://name/<url-encoded title>   last resort (a drama MDL has no IMDb id
+//                                       for): Alloha's `name` search
 // (tmdb/<id> and imdb/<id> are accepted anywhere kp is.)
 //
 // The API token is the public one that circulates in open projects
@@ -308,7 +310,12 @@ function search(query, page, opts) {
 
 function _showLink(url) {
   var s = String(url || '');
-  var m = s.match(/^alloha:\/\/(kp|tmdb|imdb)\/([A-Za-z0-9]+)/i);
+  var m = s.match(/^alloha:\/\/name\/(.+?)(?:\/s\d+\/e\d+)?$/i);
+  if (m) {
+    var q = decodeURIComponent(m[1]);
+    return { kind: 'name', id: q, base: 'alloha://name/' + encodeURIComponent(q) };
+  }
+  m = s.match(/^alloha:\/\/(kp|tmdb|imdb)\/([A-Za-z0-9]+)/i);
   if (!m) throw new Error('Alloha: bad title url ' + url);
   return { kind: m[1].toLowerCase(), id: m[2], base: 'alloha://' + m[1].toLowerCase() + '/' + m[2] };
 }
@@ -356,10 +363,32 @@ function _episodeNumbers(d, season) {
   return out;
 }
 
+function _sameTitle(a, b) {
+  function norm(x) {
+    return String(x || '').toLowerCase()
+      .replace(/[^a-z0-9а-яё]+/gi, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+  var x = norm(a), y = norm(b);
+  if (!x || !y) return false;
+  if (x === y) return true;
+  // Alloha answers a name search with its closest hit even when nothing
+  // matches — «The Crown Princess» came back as an unrelated Korean drama.
+  // A token-prefix match is the loosest thing worth trusting.
+  return y.indexOf(x) === 0 || x.indexOf(y) === 0;
+}
+
 function getDetail(url, opts) {
   var show = _showLink(url);
   return _lookupFor(show).then(function (d) {
     if (!d || !d.name) throw new Error('Alloha: title not found');
+    // A name lookup is a guess; refuse a guess that does not look like the
+    // title we asked for, so the player does not silently open another show.
+    if (show.kind === 'name' &&
+        !_sameTitle(show.id, d.name) && !_sameTitle(show.id, d.original_name)) {
+      throw new Error('Alloha: name lookup found a different title');
+    }
     var episodes = [];
     if (_isSeries(d)) {
       var seasons = _seasonNumbers(d);
