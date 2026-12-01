@@ -73,6 +73,42 @@ class PersonSocial extends Equatable {
   List<Object?> get props => [label, url, kind];
 }
 
+/// One award on a voice actor's page: what it was for, the ceremony it came
+/// from and the year. Drawn as a badge with the caption under it.
+class PersonAward extends Equatable {
+  const PersonAward({
+    required this.title,
+    this.event,
+    this.year,
+    this.kind = 'award',
+  });
+
+  /// "Лучший начинающий актёр", "Best Supporting Actor".
+  final String title;
+
+  /// "5-я ежегодная премия Сэйю" — the ceremony.
+  final String? event;
+
+  /// The year it was given; null when the wiki does not say.
+  final int? year;
+
+  /// newcomer / supporting / lead / music / world / popular / award — picks
+  /// the badge picture.
+  final String kind;
+
+  factory PersonAward.fromJson(Map<String, dynamic> j) => PersonAward(
+    title: ((j['title'] as String?) ?? '').trim(),
+    event: ((j['event'] as String?) ?? '').trim().isEmpty
+        ? null
+        : (j['event'] as String).trim(),
+    year: (j['year'] as num?)?.toInt(),
+    kind: ((j['kind'] as String?) ?? 'award').trim(),
+  );
+
+  @override
+  List<Object?> get props => [title, event, year, kind];
+}
+
 /// A fully-loaded person profile shown on the person page.
 class PersonProfile extends Equatable {
   const PersonProfile({
@@ -86,6 +122,7 @@ class PersonProfile extends Equatable {
     this.seiyuu = const [],
     this.traits = const [],
     this.socials = const [],
+    this.awards = const [],
   });
 
   final String name;
@@ -116,6 +153,10 @@ class PersonProfile extends Equatable {
   /// Links that were plain text before: agency profile, Twitter, Instagram.
   final List<PersonSocial> socials;
 
+  /// Awards, cut out of the biography on the server: each one is a badge with
+  /// its caption under the picture.
+  final List<PersonAward> awards;
+
   @override
   List<Object?> get props => [
     name,
@@ -128,6 +169,7 @@ class PersonProfile extends Equatable {
     seiyuu,
     traits,
     socials,
+    awards,
   ];
 }
 

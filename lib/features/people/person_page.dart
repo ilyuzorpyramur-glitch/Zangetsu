@@ -106,6 +106,8 @@ class _PersonPageState extends State<PersonPage> {
           SliverToBoxAdapter(child: _socialRow(p.socials)),
         if (p.traits.isNotEmpty)
           SliverToBoxAdapter(child: _facts(p.traits)),
+        if (p.awards.isNotEmpty)
+          SliverToBoxAdapter(child: PersonAwardsBlock(awards: p.awards)),
         if (p.seiyuu.isNotEmpty)
           SliverToBoxAdapter(
             child: _peopleRow('Сейю', p.seiyuu),
@@ -443,6 +445,20 @@ class _PersonPageState extends State<PersonPage> {
   }
 }
 
+/// Which badge picture an award gets (assets/icons/awards). The shapes come
+/// from the category the server parsed: a trophy for a leading role, a star for
+/// a newcomer, a medal for a supporting one, a microphone for singing, a globe
+/// for an international prize.
+String personAwardBadge(String? kind) => switch (kind) {
+  'lead' => 'trophy',
+  'newcomer' => 'star',
+  'supporting' => 'medal',
+  'music' => 'mic',
+  'world' => 'globe',
+  'popular' => 'award',
+  _ => 'award',
+};
+
 /// Icon for a social button. No brand icon set in this app, so the generic
 /// glyph that reads right at 16px.
 IconData personSocialIcon(String? kind) => switch (kind) {
@@ -469,4 +485,100 @@ class _PortraitFallback extends StatelessWidget {
       size: 34,
     ),
   );
+}
+
+/// The awards were a paragraph at the top of the biography ("Награды: …"),
+/// which read as part of the text. Each one is a badge picture now, with its
+/// caption under the picture: the name of the award, the ceremony, the year.
+///
+/// A widget of its own so the layout can be rendered in a test without a
+/// network or the injector.
+class PersonAwardsBlock extends StatelessWidget {
+  const PersonAwardsBlock({super.key, required this.awards});
+
+  final List<PersonAward> awards;
+
+  @override
+  Widget build(BuildContext context) {
+    final width = (MediaQuery.of(context).size.width - 32 - 10) / 2;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 14, 16, 6),
+          child: Text('Награды', style: AppText.overline),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 6),
+          child: Wrap(
+            spacing: 10,
+            runSpacing: 10,
+            children: [
+              for (final a in awards)
+                SizedBox(width: width, child: _awardTile(a)),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  static Widget _awardTile(PersonAward a) {
+    final details = [
+      if ((a.event ?? '').isNotEmpty) a.event!,
+      if (a.year != null) '${a.year}',
+    ].join(' · ');
+    return Container(
+      padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          // A transparent PNG, tinted with the app's own accent: the badge
+          // follows the theme instead of fighting it.
+          Container(
+            width: 40,
+            height: 40,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: AppColors.accentSoft,
+              shape: BoxShape.circle,
+            ),
+            child: Image.asset(
+              'assets/icons/awards/${personAwardBadge(a.kind)}.png',
+              width: 22,
+              height: 22,
+              color: AppColors.accent,
+              colorBlendMode: BlendMode.srcIn,
+              filterQuality: FilterQuality.medium,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            a.title,
+            maxLines: 4,
+            overflow: TextOverflow.ellipsis,
+            style: AppText.caption.copyWith(
+              color: AppColors.textPrimary,
+              fontWeight: FontWeight.w600,
+              height: 1.3,
+            ),
+          ),
+          if (details.isNotEmpty) ...[
+            const SizedBox(height: 3),
+            Text(
+              details,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: AppText.caption.copyWith(fontSize: 11),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
 }

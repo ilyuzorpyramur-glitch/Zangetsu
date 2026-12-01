@@ -7,6 +7,7 @@
 // added is covered without anybody remembering to come back here.
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:watch_app/core/models/credit_person.dart';
 import 'package:watch_app/core/models/episode.dart';
 import 'package:watch_app/core/models/media_detail.dart';
 import 'package:watch_app/core/models/provider_info.dart';
@@ -32,6 +33,20 @@ void main() {
     nativeTitle: 'ONE PIECE',
     synonyms: const ['OP'],
     isAdult: true,
+    // Added after this test was written: the catalogue resolves them, and the
+    // episode lookup copies the record — a copy that drops them is a title
+    // with no author photo and no studio logos.
+    authorPeople: const [
+      CreditPerson(
+        name: 'Касуми Ясуда',
+        role: 'Original Creator',
+        anilistId: 197393,
+        photo: 'https://s4.anilist.co/file/anilistcdn/staff/large/n197393.jpg',
+      ),
+    ],
+    studioCredits: const [
+      StudioCredit(name: 'Shaft', logo: 'https://example.invalid/shaft.png'),
+    ],
   );
 
   test('an untouched copy is the same record', () {
@@ -64,6 +79,12 @@ void main() {
     expect(copied.nativeTitle, full.nativeTitle);
     expect(copied.synonyms, full.synonyms);
     expect(copied.isAdult, full.isAdult);
+    // The author's photo and the studio's logo must survive the same copy:
+    // they were fetched correctly and then silently reset to empty here.
+    expect(copied.authorPeople, full.authorPeople);
+    expect(copied.authorPeople.single.photo, isNotNull);
+    expect(copied.studioCredits, full.studioCredits);
+    expect(copied.studioCredits.single.logo, isNotNull);
   });
 
   test('every field props compares is carried by copyWith', () {

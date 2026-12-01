@@ -113,6 +113,7 @@ class PeopleService {
       subtitle: (j['language'] as String?) == 'Japanese'
           ? 'Сэйю'
           : 'Создатель',
+      awards: _awards(j['awards']),
       related: roles,
       works: [
         for (final w in works)
@@ -139,6 +140,12 @@ class PeopleService {
     for (final f in ((raw as List?) ?? const []).cast<Map<String, dynamic>>())
       if (((f['label'] as String?) ?? '').trim().isNotEmpty)
         PersonFact.fromJson(f),
+  ];
+
+  static List<PersonAward> _awards(Object? raw) => [
+    for (final a in ((raw as List?) ?? const []).cast<Map<String, dynamic>>())
+      if (((a['title'] as String?) ?? '').trim().isNotEmpty)
+        PersonAward.fromJson(a),
   ];
 
   static List<PersonSocial> _socials(Object? raw) => [

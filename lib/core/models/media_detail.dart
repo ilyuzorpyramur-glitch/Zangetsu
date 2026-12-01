@@ -267,6 +267,8 @@ class MediaDetail extends Equatable {
     int? favourites,
     String? nativeTitle,
     List<String>? authors,
+    List<CreditPerson>? authorPeople,
+    List<StudioCredit>? studioCredits,
     String? airedLabel,
     String? nextEpisodeLabel,
     String? trailerUrl,
@@ -312,6 +314,12 @@ class MediaDetail extends Equatable {
     favourites: favourites ?? this.favourites,
     nativeTitle: nativeTitle ?? this.nativeTitle,
     authors: authors ?? this.authors,
+    // The credits with pictures are rebuilt on every source lookup
+    // (`copyWith(episodes: …)` in MetadataRepository.detail); dropping them
+    // here is what made a title lose its author photo and studio logos the
+    // moment its episode list arrived.
+    authorPeople: authorPeople ?? this.authorPeople,
+    studioCredits: studioCredits ?? this.studioCredits,
     airedLabel: airedLabel ?? this.airedLabel,
     nextEpisodeLabel: nextEpisodeLabel ?? this.nextEpisodeLabel,
     trailerUrl: trailerUrl ?? this.trailerUrl,
@@ -360,6 +368,8 @@ class MediaDetail extends Equatable {
     favourites,
     nativeTitle,
     authors,
+    authorPeople,
+    studioCredits,
     airedLabel,
     nextEpisodeLabel,
     trailerUrl,
