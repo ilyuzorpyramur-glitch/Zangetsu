@@ -484,27 +484,26 @@ class _RelationsTab extends StatelessWidget {
 // Details tab — source / status / genres / studios / episode count / synopsis.
 // ─────────────────────────────────────────────────────────────────────────────
 
-class _DetailsTab extends StatelessWidget {
-  const _DetailsTab({
-    required this.sourceName,
+class DetailsCard extends StatelessWidget {
+  const DetailsCard({
     required this.statusStr,
     required this.genres,
     required this.studios,
     required this.episodeCount,
     required this.year,
     this.detail,
-    required this.description,
     this.reading = false,
     this.isMovie = false,
+    this.studioCredits = const [],
+    this.authorPeople = const [],
+    this.onOpenPerson,
   });
 
-  final String sourceName;
   final String statusStr;
   final List<String> genres;
   final List<String> studios;
   final int episodeCount;
   final String? year;
-  final String? description;
 
   /// The whole record, for the provider extras below. Optional: a
   /// source-only title has none of them, and the rows simply do not appear.
@@ -514,88 +513,175 @@ class _DetailsTab extends StatelessWidget {
   final bool reading;
   final bool isMovie;
 
+  /// The same companies and authors as [studios] / `detail.authors`, but with
+  /// a picture each: a studio's logo, an author's photo.
+  final List<StudioCredit> studioCredits;
+  final List<CreditPerson> authorPeople;
+
+  /// A tapped author opens their own page (works and socials behind it).
+  final void Function(PersonRef ref)? onOpenPerson;
+
   @override
   Widget build(BuildContext context) {
-    final desc = description ?? '';
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 20, 16, 40),
-      children: [
-        if (sourceName.isNotEmpty)
-          _DetailRow(label: context.l10n.playerInfoSource, value: sourceName),
-        if (statusStr.isNotEmpty)
-          _DetailRow(label: context.l10n.status, value: statusStr),
-        if ((year ?? '').isNotEmpty)
-          _DetailRow(label: context.l10n.year, value: year!),
-        if (!isMovie)
-          _DetailRow(
-            label: reading ? context.l10n.chapters : context.l10n.episodes,
-            value: '$episodeCount',
-          ),
-        if (studios.isNotEmpty)
-          _DetailRow(label: context.l10n.studio, value: studios.join(', ')),
-        // The person who wrote the source work — resolved on the catalogue,
-        // already in Russian.
-        if ((detail?.authors ?? const <String>[]).isNotEmpty)
-          _DetailRow(
-            label: context.l10n.author,
-            value: detail!.authors.join(', '),
-          ),
-        ..._providerRows(context),
-        if (genres.isNotEmpty) ...[
-          const SizedBox(height: 14),
-          Text(
-            context.l10n.genres,
-            style: AppText.caption.copyWith(color: AppColors.textTertiary),
-          ),
-          const SizedBox(height: 10),
-          ListenableBuilder(
-            listenable: MetaRu.instance,
-            builder: (context, _) => Wrap(
-            spacing: 6,
-            runSpacing: 6,
-            children: genres
-                .map(
-                  (g) => _FilterChip(
-                    text: MetaRu.instance.text(g),
-                    // Tappable only on a metadata title, which is what the
-                    // catalogue behind the tap can actually answer for. A
-                    // source reports its genres as plain strings and filters
-                    // by its own arbitrary list — many sources have no genre
-                    // filter at all, and the ones that do use their own names
-                    // and ids that these strings do not map onto. Sending the
-                    // tap to the metadata catalogue would answer a question
-                    // about a different library than the one on screen.
-                    //
-                    // Gated on the source id, NOT on `detail` being null: the
-                    // record is always passed, so a null check here was never
-                    // once true.
-                    onTap: detail?.sourceId == ZmodeIds.sourceId
-                        ? () => _browseBy(context, MetaFilters(genres: [g]))
-                        : null,
-                  ),
-                )
-                .toList(),
+    return Container(
+      padding: const EdgeInsets.fromLTRB(14, 10, 14, 12),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (statusStr.isNotEmpty)
+            _DetailRow(label: context.l10n.status, value: statusStr),
+          if ((year ?? '').isNotEmpty)
+            _DetailRow(label: context.l10n.year, value: year!),
+          if (!isMovie)
+            _DetailRow(
+              label: reading ? context.l10n.chapters : context.l10n.episodes,
+              value: '$episodeCount',
             ),
-          ),
+          if (studios.isNotEmpty) _studios(context),
+          if (authorPeople.isNotEmpty) _authors(context),
+          ..._providerRows(context),
+          if (genres.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            Text(
+              context.l10n.genres,
+              style: AppText.caption.copyWith(color: AppColors.textTertiary),
+            ),
+            const SizedBox(height: 8),
+            ListenableBuilder(
+              listenable: MetaRu.instance,
+              builder: (context, _) => Wrap(
+                spacing: 6,
+                runSpacing: 6,
+                children: genres
+                    .map(
+                      (g) => _FilterChip(
+                        text: MetaRu.instance.text(g),
+                        onTap: detail?.sourceId == ZmodeIds.sourceId
+                            ? () => _browseBy(context, MetaFilters(genres: [g]))
+                            : null,
+                      ),
+                    )
+                    .toList(),
+              ),
+            ),
+          ],
+          ..._tagChips(context),
         ],
-        ..._tagChips(context),
-        if (desc.isNotEmpty) ...[
-          const SizedBox(height: 20),
+      ),
+    );
+  }
+
+  /// One row per company with its logo — "STUDIO A-CAT" read as bare text
+  /// before, which said nothing about who it is.
+  Widget _studios(BuildContext context) {
+    final byName = {for (final s in studioCredits) s.name: s};
+    final rows = studioCredits.isNotEmpty
+        ? studioCredits
+        : [for (final n in studios) StudioCredit(name: n)];
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
           Text(
-            context.l10n.synopsis,
+            context.l10n.studio,
             style: AppText.caption.copyWith(color: AppColors.textTertiary),
           ),
-          const SizedBox(height: 8),
-          RuMetaText(
-            desc,
-            synopsis: true,
-            malId: detail?.malId,
-            tmdbId: detail?.tmdbId,
-            tmdbIsTv: detail?.tmdbIsTv ?? false,
-            style: AppText.body,
-          ),
+          const SizedBox(height: 6),
+          for (final s in rows)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 6),
+              child: Row(
+                children: [
+                  _Logo(url: (byName[s.name]?.logo) ?? s.logo, radius: 11),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      s.name,
+                      style: AppText.caption.copyWith(
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
         ],
-      ],
+      ),
+    );
+  }
+
+  /// The author's face plus the name; a tap opens their page, where their
+  /// other works and their social links live.
+  Widget _authors(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            context.l10n.author,
+            style: AppText.caption.copyWith(color: AppColors.textTertiary),
+          ),
+          const SizedBox(height: 6),
+          for (final a in authorPeople)
+            Builder(
+              builder: (context) {
+                final row = Padding(
+                  padding: const EdgeInsets.only(bottom: 6),
+                  child: Row(
+                    children: [
+                      _Logo(url: a.photo, radius: 15, person: true),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              a.name,
+                              style: AppText.caption.copyWith(
+                                color: AppColors.textPrimary,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            if ((a.role ?? '').isNotEmpty)
+                              Text(
+                                a.role!,
+                                style: AppText.caption.copyWith(fontSize: 11),
+                              ),
+                          ],
+                        ),
+                      ),
+                      if (a.openable)
+                        const Icon(
+                          Icons.chevron_right_rounded,
+                          size: 18,
+                          color: AppColors.textTertiary,
+                        ),
+                    ],
+                  ),
+                );
+                if (!a.openable || onOpenPerson == null) return row;
+                return GestureDetector(
+                  onTap: () => onOpenPerson!(
+                    PersonRef(
+                      id: a.anilistId!,
+                      source: PersonSource.anilistStaff,
+                      name: a.name,
+                      photo: a.photo,
+                    ),
+                  ),
+                  behavior: HitTestBehavior.opaque,
+                  child: row,
+                );
+              },
+            ),
+        ],
+      ),
     );
   }
 
@@ -605,15 +691,11 @@ class _DetailsTab extends StatelessWidget {
     if (d == null) return const [];
     final l10n = context.l10n;
     String? dates() {
-      // The catalogue already words this ("26 нояб. 2026", "с 3 апр. 2024"):
-      // the old local formatter printed "26/11/2026 — 26/11/2026" for a
-      // batch release, which read as broken data.
       final ready = (d.airedLabel ?? '').trim();
       if (ready.isNotEmpty) return ready;
       final from = d.startDate, to = d.endDate;
       if (from == null) return null;
       final f = _ymd(from);
-      // An open-ended run reads better as "2009 —" than as a false end date.
       if (to == null) return d.status == MediaStatus.ongoing ? '$f  —' : f;
       if (to == from) return f;
       return '$f  —  ${_ymd(to)}';
@@ -646,15 +728,11 @@ class _DetailsTab extends StatelessWidget {
       if (d.synonyms.isNotEmpty)
         _DetailRow(
           label: l10n.alsoKnownAs,
-          // Five is enough to recognise it by; some titles carry thirty.
           value: d.synonyms.take(5).join(' · '),
         ),
     ];
   }
 
-  /// AniList's tags, which say more than the genres do — "Time Travel 92%"
-  /// against "Sci-Fi". Spoiler tags are hidden behind a tap rather than
-  /// dropped, so the choice stays the reader's.
   List<Widget> _tagChips(BuildContext context) {
     final tags = detail?.tags ?? const <MediaTag>[];
     if (tags.isEmpty) return const [];
@@ -673,6 +751,15 @@ class _DetailsTab extends StatelessWidget {
       '${d.day.toString().padLeft(2, '0')}/'
       '${d.month.toString().padLeft(2, '0')}/${d.year}';
 
+  static String _countryName(String code) => switch (code.toUpperCase()) {
+    'JP' => 'Япония',
+    'KR' => 'Южная Корея',
+    'CN' => 'Китай',
+    'TW' => 'Тайвань',
+    'US' => 'США',
+    _ => MetaRu.instance.text(code),
+  };
+
   static String _thousands(int n) {
     final s = '$n';
     final b = StringBuffer();
@@ -682,17 +769,50 @@ class _DetailsTab extends StatelessWidget {
     }
     return b.toString();
   }
+}
 
-  /// The handful that actually appear on animation and comics. Anything else
-  /// keeps its code rather than being guessed at.
-  static String _countryName(String code) => switch (code.toUpperCase()) {
-    'JP' => 'Япония',
-    'KR' => 'Южная Корея',
-    'CN' => 'Китай',
-    'TW' => 'Тайвань',
-    'US' => 'США',
-    _ => MetaRu.instance.text(code),
-  };
+/// A round picture for a details row: a studio's logo or a person's face.
+/// Falls back to an initial-letter tile when the catalogue has no picture.
+class _Logo extends StatelessWidget {
+  const _Logo({this.url, required this.radius, this.person = false});
+
+  final String? url;
+  final double radius;
+  final bool person;
+
+  @override
+  Widget build(BuildContext context) {
+    final size = radius * 2;
+    final fallback = Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        color: AppColors.surface2,
+        shape: BoxShape.circle,
+        border: Border.all(color: AppColors.hairline),
+      ),
+      child: Icon(
+        person ? Icons.person_rounded : Icons.apartment_rounded,
+        size: radius,
+        color: AppColors.textTertiary,
+      ),
+    );
+    if ((url ?? '').isEmpty) return fallback;
+    return ClipOval(
+      child: SizedBox(
+        width: size,
+        height: size,
+        child: Container(
+          color: AppColors.surface2,
+          child: Image.network(
+            url!,
+            fit: BoxFit.contain,
+            errorBuilder: (_, _, _) => fallback,
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 /// Tag chips where the spoilers stay covered until asked for.

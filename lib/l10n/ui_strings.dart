@@ -14,6 +14,8 @@ extension DockTabL10n on DockTab {
   String localizedLabel(BuildContext context) => switch (this) {
         DockTab.home => context.l10n.home,
         DockTab.myList => context.l10n.myList,
+        DockTab.cards => context.l10n.cards,
+        DockTab.news => context.l10n.news,
         DockTab.downloads => context.l10n.downloads,
         DockTab.history => context.l10n.history,
         DockTab.sources => context.l10n.sources,
@@ -39,6 +41,7 @@ extension ContentModeL10n on ContentMode {
 String contentModeLabel(AppLocalizations l10n, ContentMode mode) =>
     switch (mode) {
       ContentMode.anime => l10n.modeStreaming,
+      ContentMode.dorama => l10n.modeDorama,
       ContentMode.manga => l10n.modeManga,
       ContentMode.hentai => l10n.modeHentai,
       ContentMode.novel => l10n.modeNovel,
@@ -48,6 +51,7 @@ String contentModeLabel(AppLocalizations l10n, ContentMode mode) =>
 String contentModeContentNoun(AppLocalizations l10n, ContentMode mode) =>
     switch (mode) {
       ContentMode.anime => l10n.contentShows,
+      ContentMode.dorama => l10n.modeDorama,
       ContentMode.manga => l10n.contentManga,
       ContentMode.hentai => l10n.contentHentai,
       ContentMode.novel => l10n.contentNovels,

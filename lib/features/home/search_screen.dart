@@ -1,4 +1,3 @@
-import '../schedule/schedule_screen.dart';
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
@@ -556,6 +555,7 @@ class _SearchViewState extends State<_SearchView>
       ZKind.hentai => context.l10n.modeHentai,
       ZKind.novel => context.l10n.searchNovels,
       ZKind.book => context.l10n.modeBooks,
+      ZKind.dorama => context.l10n.searchDoramas,
     };
   }
 
@@ -883,75 +883,6 @@ class _SearchViewState extends State<_SearchView>
       ),
     );
   }
-
-  // ── Schedule shortcut ───────────────────────────────────────────────────────
-  // Full-width hub-style card (same furniture as the Lists hub row), not the
-  // old centered pill — it reads as a destination in the idle list.
-  Widget _scheduleShortcut() => Padding(
-    padding: const EdgeInsets.only(top: 8),
-    child: Tooltip(
-      message: context.l10n.schedule,
-      child: Material(
-        key: const ValueKey('search_schedule_action'),
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(14),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: () {
-            _focusNode.unfocus();
-            Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (_) => const ScheduleScreen()),
-            );
-          },
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-            child: Row(
-              children: [
-                Container(
-                  width: 48,
-                  height: 48,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: AppColors.surface2,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Icon(
-                    Icons.calendar_month_rounded,
-                    color: AppColors.accent,
-                    size: 24,
-                  ),
-                ),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        context.l10n.schedule,
-                        style: AppText.headline,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      const SizedBox(height: 3),
-                      Text(
-                        context.l10n.scheduleHubDesc,
-                        style: AppText.caption,
-                      ),
-                    ],
-                  ),
-                ),
-                const Icon(
-                  Icons.chevron_right_rounded,
-                  color: AppColors.textSecondary,
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    ),
-  );
 
   Widget _searchBar() {
     // The redesign is the METADATA search's own. Sources search keeps the bar
@@ -2638,7 +2569,6 @@ class _SearchViewState extends State<_SearchView>
         padding: const EdgeInsets.symmetric(horizontal: 16),
         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
         children: [
-          if (!browsing) _scheduleShortcut(),
           const SizedBox(height: 32),
           Center(
             child: Column(
@@ -2730,7 +2660,6 @@ class _SearchViewState extends State<_SearchView>
             ),
             const SizedBox(height: 12),
           ],
-          if (!browsing) _scheduleShortcut(),
           if (trending.isNotEmpty) ...[
             if (browsing)
               Row(

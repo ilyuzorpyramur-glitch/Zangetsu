@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:json_annotation/json_annotation.dart';
 
+import 'credit_person.dart';
 import 'episode.dart';
 import 'media_extras.dart';
 import 'provider_info.dart';
@@ -141,6 +142,16 @@ class MediaDetail extends Equatable {
   /// Russian — the catalogue resolves it on the server.
   final List<String> authors;
 
+  /// The same authors with their photo and AniList id: the details block shows
+  /// a face per row and opens that person's page on a tap.
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  final List<CreditPerson> authorPeople;
+
+  /// Studios and broadcasters with the picture the details block shows next to
+  /// each name (resolved and cached on the server).
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  final List<StudioCredit> studioCredits;
+
   /// When it came out, as one ready-to-print line from the catalogue
   /// ("26 нояб. 2026", "с 3 апр. 2024") — the app never recomputes it.
   final String? airedLabel;
@@ -203,6 +214,8 @@ class MediaDetail extends Equatable {
     this.favourites,
     this.nativeTitle,
     this.authors = const [],
+    this.authorPeople = const [],
+    this.studioCredits = const [],
     this.airedLabel,
     this.nextEpisodeLabel,
     this.trailerUrl,

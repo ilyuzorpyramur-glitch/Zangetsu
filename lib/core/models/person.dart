@@ -36,6 +36,43 @@ class PersonRef extends Equatable {
   List<Object?> get props => [id, source, name, photo, fromTitle];
 }
 
+/// One line of a person's card: "Рост — 160 см", "Дата рождения — 3 ноября".
+class PersonFact extends Equatable {
+  const PersonFact({required this.label, required this.value});
+
+  final String label;
+  final String value;
+
+  factory PersonFact.fromJson(Map<String, dynamic> j) => PersonFact(
+    label: (j['label'] as String?)?.trim() ?? '',
+    value: (j['value'] as String?)?.trim() ?? '',
+  );
+
+  @override
+  List<Object?> get props => [label, value];
+}
+
+/// A link on a person's card — the agency profile, Twitter, Instagram that
+/// AniList keeps inside the biography. Shown as a button, not as text.
+class PersonSocial extends Equatable {
+  const PersonSocial({required this.label, required this.url, this.kind});
+
+  final String label;
+  final String url;
+
+  /// twitter / instagram / youtube / … — picks the icon.
+  final String? kind;
+
+  factory PersonSocial.fromJson(Map<String, dynamic> j) => PersonSocial(
+    label: (j['label'] as String?)?.trim() ?? '',
+    url: (j['url'] as String?)?.trim() ?? '',
+    kind: (j['kind'] as String?)?.trim(),
+  );
+
+  @override
+  List<Object?> get props => [label, url, kind];
+}
+
 /// A fully-loaded person profile shown on the person page.
 class PersonProfile extends Equatable {
   const PersonProfile({
@@ -47,6 +84,8 @@ class PersonProfile extends Equatable {
     this.works = const [],
     this.related = const [],
     this.seiyuu = const [],
+    this.traits = const [],
+    this.socials = const [],
   });
 
   final String name;
@@ -71,6 +110,12 @@ class PersonProfile extends Equatable {
   /// and their own page behind a tap.
   final List<PersonRef> seiyuu;
 
+  /// Facts from the wiki: birthday, height, weight, affiliation, abilities.
+  final List<PersonFact> traits;
+
+  /// Links that were plain text before: agency profile, Twitter, Instagram.
+  final List<PersonSocial> socials;
+
   @override
   List<Object?> get props => [
     name,
@@ -81,6 +126,8 @@ class PersonProfile extends Equatable {
     works,
     related,
     seiyuu,
+    traits,
+    socials,
   ];
 }
 

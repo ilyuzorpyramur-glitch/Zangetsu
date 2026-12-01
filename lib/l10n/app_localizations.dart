@@ -1571,6 +1571,66 @@ abstract class AppLocalizations {
   /// **'Schedule'**
   String get schedule;
 
+  /// No description provided for @news.
+  ///
+  /// In en, this message translates to:
+  /// **'News'**
+  String get news;
+
+  /// No description provided for @cards.
+  ///
+  /// In en, this message translates to:
+  /// **'Cards'**
+  String get cards;
+
+  /// No description provided for @cardsRefresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh'**
+  String get cardsRefresh;
+
+  /// No description provided for @cardsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No more cards'**
+  String get cardsEmpty;
+
+  /// No description provided for @cardsLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the cards'**
+  String get cardsLoadFailed;
+
+  /// No description provided for @cardsSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get cardsSkip;
+
+  /// No description provided for @cardsLike.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to list'**
+  String get cardsLike;
+
+  /// No description provided for @cardsDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Details'**
+  String get cardsDetails;
+
+  /// No description provided for @calendarLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the calendar'**
+  String get calendarLoadFailed;
+
+  /// No description provided for @calendarEmptyDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is released this day'**
+  String get calendarEmptyDay;
+
   /// No description provided for @pressBackAgainToExit.
   ///
   /// In en, this message translates to:
@@ -11621,6 +11681,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Books you add will appear here'**
   String get booksYouAddAppearHere;
+
+  /// No description provided for @modeDorama.
+  ///
+  /// In en, this message translates to:
+  /// **'Dramas'**
+  String get modeDorama;
+
+  /// No description provided for @searchDoramas.
+  ///
+  /// In en, this message translates to:
+  /// **'Search dramas'**
+  String get searchDoramas;
 }
 
 class _AppLocalizationsDelegate

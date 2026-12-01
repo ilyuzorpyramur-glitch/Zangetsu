@@ -62,6 +62,7 @@ class PeopleService {
       nativeName: j['name_native'] as String?,
       photo: (j['image'] as String?) ?? ref.photo,
       description: j['description'] as String?,
+      traits: _facts(j['traits']),
       seiyuu: seiyuu,
       subtitle: 'Персонаж',
       works: [
@@ -107,6 +108,8 @@ class PeopleService {
       nativeName: j['name_native'] as String?,
       photo: (j['image'] as String?) ?? ref.photo,
       description: j['description'] as String?,
+      traits: _facts(j['traits']),
+      socials: _socials(j['socials']),
       subtitle: (j['language'] as String?) == 'Japanese'
           ? 'Сэйю'
           : 'Создатель',
@@ -131,4 +134,16 @@ class PeopleService {
       ],
     );
   }
+
+  static List<PersonFact> _facts(Object? raw) => [
+    for (final f in ((raw as List?) ?? const []).cast<Map<String, dynamic>>())
+      if (((f['label'] as String?) ?? '').trim().isNotEmpty)
+        PersonFact.fromJson(f),
+  ];
+
+  static List<PersonSocial> _socials(Object? raw) => [
+    for (final f in ((raw as List?) ?? const []).cast<Map<String, dynamic>>())
+      if (((f['url'] as String?) ?? '').trim().isNotEmpty)
+        PersonSocial.fromJson(f),
+  ];
 }

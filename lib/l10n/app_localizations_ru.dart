@@ -780,6 +780,36 @@ class AppLocalizationsRu extends AppLocalizations {
   String get schedule => 'Расписание';
 
   @override
+  String get news => 'Новости';
+
+  @override
+  String get cards => 'Карточки';
+
+  @override
+  String get cardsRefresh => 'Обновить';
+
+  @override
+  String get cardsEmpty => 'Карточки закончились';
+
+  @override
+  String get cardsLoadFailed => 'Не удалось загрузить карточки';
+
+  @override
+  String get cardsSkip => 'Пропустить';
+
+  @override
+  String get cardsLike => 'В список';
+
+  @override
+  String get cardsDetails => 'Подробнее';
+
+  @override
+  String get calendarLoadFailed => 'Не удалось загрузить календарь';
+
+  @override
+  String get calendarEmptyDay => 'В этот день ничего не выходит';
+
+  @override
   String get pressBackAgainToExit => 'Нажмите НАЗАД еще раз, чтобы выйти.';
 
   @override
@@ -6846,4 +6876,10 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get booksYouAddAppearHere => 'Добавленные книги появятся здесь';
+
+  @override
+  String get modeDorama => 'Дорамы';
+
+  @override
+  String get searchDoramas => 'Поиск дорам';
 }

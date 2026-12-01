@@ -40,6 +40,8 @@ import '../auth/auth_cubit.dart';
 import '../home/cubit/home_cubit.dart';
 import '../home/home_screen.dart';
 import '../home/my_list_screen.dart';
+import '../cards/cards_screen.dart';
+import '../news/news_screen.dart';
 import '../home/search_screen.dart';
 import '../settings/settings_screen.dart';
 import 'dock_icons.dart';
@@ -393,6 +395,8 @@ class _RootShellState extends State<RootShell>
                     deferInactiveTabs ? _deferredHomePage : _homePage,
                   DockTab.search => _searchPage,
                   DockTab.myList => const MyListScreen(),
+                  DockTab.cards => const CardsScreen(),
+                  DockTab.news => const NewsScreen(),
                   DockTab.profile => _profilePage,
                   // Both normally get pushed with a back button; as tabs they own the
                   // whole screen, so their own back affordance is suppressed.
@@ -1097,6 +1101,8 @@ class _FloatingDock extends StatelessWidget {
   DockTab.downloads => (Icons.download_outlined, Icons.download_rounded),
   DockTab.history => (Icons.history_outlined, Icons.history_rounded),
   DockTab.sources => (Icons.extension_outlined, Icons.extension_rounded),
+  DockTab.cards => (Icons.style_outlined, Icons.style_rounded),
+  DockTab.news => (Icons.newspaper_outlined, Icons.newspaper_rounded),
   _ => null,
 };
 

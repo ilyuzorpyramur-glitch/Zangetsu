@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart' show debugPrint;
 
+import '../models/credit_person.dart';
 import '../models/episode.dart';
 import '../models/home_section.dart';
 import '../models/media_detail.dart';
@@ -403,6 +404,16 @@ class RemoteCatalogue {
       startDate: DateTime.tryParse((j['start_date'] as String?) ?? ''),
       endDate: DateTime.tryParse((j['end_date'] as String?) ?? ''),
       authors: (j['authors'] as List?)?.cast<String>() ?? const [],
+      authorPeople: [
+        for (final a in (j['authors_full'] as List? ?? const [])
+            .cast<Map<String, dynamic>>())
+          CreditPerson.fromJson(a),
+      ],
+      studioCredits: [
+        for (final st in (j['studios_full'] as List? ?? const [])
+            .cast<Map<String, dynamic>>())
+          StudioCredit.fromJson(st),
+      ],
       airedLabel: j['aired_label'] as String?,
       nextEpisodeLabel: j['next_episode_label'] as String?,
       trailerUrl: j['trailer_url'] as String?,

@@ -766,6 +766,36 @@ class AppLocalizationsAr extends AppLocalizations {
   String get schedule => 'جدول البث';
 
   @override
+  String get news => 'News';
+
+  @override
+  String get cards => 'Cards';
+
+  @override
+  String get cardsRefresh => 'Refresh';
+
+  @override
+  String get cardsEmpty => 'No more cards';
+
+  @override
+  String get cardsLoadFailed => 'Could not load the cards';
+
+  @override
+  String get cardsSkip => 'Skip';
+
+  @override
+  String get cardsLike => 'Add to list';
+
+  @override
+  String get cardsDetails => 'Details';
+
+  @override
+  String get calendarLoadFailed => 'Could not load the calendar';
+
+  @override
+  String get calendarEmptyDay => 'Nothing is released this day';
+
+  @override
   String get pressBackAgainToExit => 'اضغط زر الرجوع مرة أخرى للخروج';
 
   @override
@@ -6817,4 +6847,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get booksYouAddAppearHere => 'Books you add will appear here';
+
+  @override
+  String get modeDorama => 'Dramas';
+
+  @override
+  String get searchDoramas => 'Search dramas';
 }

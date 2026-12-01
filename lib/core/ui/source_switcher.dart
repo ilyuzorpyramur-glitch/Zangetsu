@@ -390,7 +390,8 @@ ProviderType sourceTypeOf(String id) {
     )) {
       ZKind.manga || ZKind.hentai => ProviderType.manga,
       ZKind.novel || ZKind.book => ProviderType.novel,
-      ZKind.anime || ZKind.movie || ZKind.tv => ProviderType.anime,
+      ZKind.anime || ZKind.movie || ZKind.tv || ZKind.dorama =>
+        ProviderType.anime,
     };
   }
   if (id.startsWith('cs:')) {

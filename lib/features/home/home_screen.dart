@@ -13,6 +13,7 @@ import '../../core/platform/apple_tv.dart';
 import '../../core/mihon/mihon_extension_service.dart';
 import '../../core/mode/content_mode.dart';
 import '../../core/ui/nav_prefs.dart';
+import '../schedule/calendar_screen.dart';
 import '../../core/mode/content_mode_cubit.dart';
 import '../../core/models/watch_status.dart';
 import '../../core/zmode/metadata_filters.dart';
@@ -850,6 +851,7 @@ class _HomeViewState extends State<_HomeView> {
           final splitEdgeHeader = edgeBanner && constraints.maxWidth < 520;
           final actions = [
             HomeDownloadsAction(edgeBanner: edgeBanner),
+            HomeCalendarAction(edgeBanner: edgeBanner),
             _notificationBell(context, edgeBanner: edgeBanner),
             HomeSearchAction(
               edgeBanner: edgeBanner,
@@ -1512,6 +1514,9 @@ class _HomeViewState extends State<_HomeView> {
                             ContentMode.manga,
                           ),
                           ContentMode.hentai => false,
+                          // The drama tab is our own catalogue, like hentai:
+                          // there is no installed source it could lack.
+                          ContentMode.dorama => false,
                           ContentMode.novel => !sourceIdMatchesContentMode(
                             activeId,
                             ContentMode.novel,
@@ -1734,6 +1739,32 @@ class HomeDownloadsAction extends StatelessWidget {
   }
 }
 
+/// Opens the release calendar — the home for "what comes out when".
+///
+/// It used to be a card inside Search; the owner asked for a button of its
+/// own, so Search is just search again and the calendar has an icon here.
+class HomeCalendarAction extends StatelessWidget {
+  const HomeCalendarAction({super.key, this.edgeBanner = false});
+
+  final bool edgeBanner;
+
+  @override
+  Widget build(BuildContext context) {
+    return IconButton(
+      icon: DockIcon(
+        DockGlyph.calendar,
+        color: edgeBanner ? Colors.white : AppColors.textSecondary,
+        size: 22,
+      ),
+      tooltip: context.l10n.schedule,
+      style: edgeBanner ? _edgeHeaderButtonStyle() : null,
+      onPressed: () => Navigator.of(context).push(
+        MaterialPageRoute<void>(builder: (_) => const CalendarScreen()),
+      ),
+    );
+  }
+}
+
 /// Opens [SearchScreen] — the Home header way in. Hidden while Search is a
 /// dock tab, so the bar and the header never offer it twice. Normally Search
 /// follows Z Mode; Home passes [fixedSourceId] when its Source Catalogue is
@@ -1930,6 +1961,7 @@ class _NoSourcesGuide extends StatelessWidget {
     final label = mode.label; // Streaming / Manga / Novel
     final (icon, noun) = switch (mode) {
       ContentMode.anime => (Icons.live_tv_rounded, 'shows'),
+      ContentMode.dorama => (Icons.theater_comedy_outlined, 'dramas'),
       ContentMode.manga => (Icons.auto_stories_rounded, 'manga'),
       ContentMode.hentai => (Icons.local_fire_department_rounded, 'hentai'),
       ContentMode.novel => (Icons.menu_book_rounded, 'novels'),

@@ -166,7 +166,12 @@ const String kAdultGenre = 'Hentai';
 /// here can widen what is OFFERED but never what is returned.
 List<String> metaGenresFor(ZKind kind, {bool adult = false}) {
   final base = _metaGenresFor(kind);
-  if (!adult || kind == ZKind.movie || kind == ZKind.tv) return base;
+  if (!adult ||
+      kind == ZKind.movie ||
+      kind == ZKind.tv ||
+      kind == ZKind.dorama) {
+    return base;
+  }
   // Inserted where it sorts, not appended. These lists are alphabetical, and
   // one entry stuck on the end reads as a bolted-on afterthought — you go
   // looking under H and it is at the bottom of the grid.
@@ -218,6 +223,31 @@ List<String> _metaGenresFor(ZKind kind) => switch (kind) {
     'Sports',
     'Supernatural',
     'Thriller',
+  ],
+  // The drama catalogue stores Russian genre names (they come from MDL
+  // already translated), so the chips are the stored strings themselves.
+  ZKind.dorama => const [
+    'Бизнес',
+    'Военный',
+    'Детектив',
+    'Драма',
+    'Дружба',
+    'Исторический',
+    'Комедия',
+    'Криминал',
+    'Медицина',
+    'Мелодрама',
+    'Месть',
+    'Музыка',
+    'Повседневность',
+    'Политика',
+    'Романтика',
+    'Семейный',
+    'Спорт',
+    'Триллер',
+    'Ужасы',
+    'Фэнтези',
+    'Школа',
   ],
   ZKind.movie || ZKind.tv => const [
     'Action',

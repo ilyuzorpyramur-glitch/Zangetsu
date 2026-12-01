@@ -193,7 +193,7 @@ MediaItem _metaItem(
     ZKind.novel || ZKind.book => ProviderType.novel,
     // ProviderType has no `tv`: series and films are both `movie` there, and
     // tmdbIsTv carries the distinction.
-    ZKind.movie || ZKind.tv => ProviderType.movie,
+    ZKind.movie || ZKind.tv || ZKind.dorama => ProviderType.movie,
     ZKind.anime => ProviderType.anime,
   },
   sourceId: ZmodeIds.sourceId,

@@ -1194,14 +1194,25 @@ class _DetailScreenTvState extends State<DetailScreenTv> {
                               tvFocus: true,
                             ),
                             // ── Details ────────────────────────────────────
-                            _DetailsTab(
-                              sourceName: sourceName,
-                              statusStr: statusStr,
-                              genres: detail.genres,
-                              studios: detail.studios,
-                              episodeCount: eps.length,
-                              year: detail.year,
-                              description: detail.description,
+                            SingleChildScrollView(
+                              padding: const EdgeInsets.fromLTRB(48, 12, 48, 40),
+                              child: DetailsCard(
+                                statusStr: statusStr,
+                                genres: detail.genres,
+                                studios: detail.studios,
+                                studioCredits: detail.studioCredits,
+                                authorPeople: detail.authorPeople,
+                                episodeCount: eps.length,
+                                year: detail.year,
+                                detail: detail,
+                                onOpenPerson: (ref) => Navigator.of(context)
+                                    .push(
+                                      PersonPage.route(
+                                        ref,
+                                        sourceId: item.sourceId,
+                                      ),
+                                    ),
+                              ),
                             ),
                           ],
                         ),

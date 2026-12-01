@@ -315,14 +315,15 @@ class MetadataRepository implements CatalogueRepository {
     final bookId = show.kind == ZKind.book ? int.tryParse(rawId) : null;
     // An E-Hentai gallery is one row of our catalogue as well.
     final hentaiId = show.kind == ZKind.hentai ? int.tryParse(rawId) : null;
+    // A drama is one catalogue row too: its identity is the MyDramaList
+    // showcase row on our server, not an AniList or TMDb number.
+    final doramaId = show.kind == ZKind.dorama ? int.tryParse(rawId) : null;
     if (anilistId == null && malId == null && tmdbId == null &&
-        bookId == null && hentaiId == null) {
+        bookId == null && hentaiId == null && doramaId == null) {
       throw _noMetadata();
     }
-    final json = bookId != null
-        ? await _remote.titleById(bookId)
-        : hentaiId != null
-        ? await _remote.titleById(hentaiId)
+    final json = (bookId ?? hentaiId ?? doramaId) != null
+        ? await _remote.titleById((bookId ?? hentaiId ?? doramaId)!)
         : tmdbId != null
         ? await _remote.titleByTmdb(tmdbId, kind: show.kind)
         : malId != null

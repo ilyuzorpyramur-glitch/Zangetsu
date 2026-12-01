@@ -284,6 +284,16 @@
   "home": "Home",
   "myList": "My List",
   "schedule": "Schedule",
+  "news": "News",
+  "cards": "Cards",
+  "cardsRefresh": "Refresh",
+  "cardsEmpty": "No more cards",
+  "cardsLoadFailed": "Could not load the cards",
+  "cardsSkip": "Skip",
+  "cardsLike": "Add to list",
+  "cardsDetails": "Details",
+  "calendarLoadFailed": "Could not load the calendar",
+  "calendarEmptyDay": "Nothing is released this day",
   "pressBackAgainToExit": "Press BACK again to exit",
   "pressBackAgainToExitTv": "Press back again to exit",
   "selectSource": "Select Source",
@@ -3834,5 +3844,7 @@
   "listKindBookDesc": "Books you read",
   "yourSavedBookList": "Your book list",
   "noBooksHereInThisFilter": "No books here with this filter",
-  "booksYouAddAppearHere": "Books you add will appear here"
+  "booksYouAddAppearHere": "Books you add will appear here",
+  "modeDorama": "Dramas",
+  "searchDoramas": "Search dramas"
 }

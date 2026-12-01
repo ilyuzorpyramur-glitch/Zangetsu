@@ -121,6 +121,9 @@ List<({String id, String name})> candidatesForKind(
     ZKind.hentai => ContentMode.hentai,
     ZKind.novel => ContentMode.novel,
     ZKind.book => ContentMode.book,
+    // Drama cards are video: the two providers that carry them are Kodik and
+    // Alloha, and the filter below keeps the pool to exactly those.
+    ZKind.dorama => ContentMode.anime,
     _ => ContentMode.anime,
   };
   final pool = [
@@ -135,6 +138,12 @@ List<({String id, String name})> candidatesForKind(
   // lands in `movies`), hence the explicit list. The Anime tab still uses it.
   if (kind == ZKind.movie || kind == ZKind.tv) {
     pool.removeWhere((s) => kAnimeOnlyVideoSources.contains(s.id));
+  }
+  if (kind == ZKind.dorama) {
+    // Only the two providers the catalogue links dramas to; an anime source
+    // would answer by title alone and put a Korean drama behind «Айонмэн».
+    const dramaSources = {'kodik', 'alloha'};
+    pool.removeWhere((s) => !dramaSources.contains(s.id));
   }
   return pool;
 }
@@ -291,6 +300,7 @@ SourceRecord sourceRecordOf(String id) {
 /// The catalogue kind to browse: the content mode, with Movie/TV split out of
 /// `anime` by the stream kind. Pure, so it is unit-testable.
 ZKind browseKindFor(ContentMode mode, StreamKind stream) => switch (mode) {
+  ContentMode.dorama => ZKind.dorama,
   ContentMode.manga => ZKind.manga,
   ContentMode.hentai => ZKind.hentai,
   ContentMode.novel => ZKind.novel,

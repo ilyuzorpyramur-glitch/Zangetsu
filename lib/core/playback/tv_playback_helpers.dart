@@ -110,7 +110,7 @@ MediaItem? mediaItemForPlayback({
 
 ProviderType? _typeForZ(ZKind? kind) => switch (kind) {
   ZKind.anime => ProviderType.anime,
-  ZKind.movie || ZKind.tv => ProviderType.movie,
+  ZKind.movie || ZKind.tv || ZKind.dorama => ProviderType.movie,
   ZKind.manga || ZKind.hentai => ProviderType.manga,
   ZKind.novel || ZKind.book => ProviderType.novel,
   null => null,

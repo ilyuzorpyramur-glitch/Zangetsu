@@ -474,7 +474,8 @@ class _MyListViewState extends State<_MyListView> with WidgetsBindingObserver {
                 ContentMode.manga || ContentMode.hentai => l10n.yourSavedMangaList,
                 ContentMode.novel => l10n.yourSavedNovelList,
                 ContentMode.book => l10n.yourSavedBookList,
-                ContentMode.anime => l10n.yourSavedAnimeList,
+                ContentMode.anime || ContentMode.dorama =>
+                  l10n.yourSavedAnimeList,
               };
         return Padding(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
@@ -1650,6 +1651,7 @@ String myListFilteredEmptyMessage(AppLocalizations l10n, ContentMode mode) =>
       ContentMode.manga || ContentMode.hentai => l10n.noMangaHereInThisFilter,
       ContentMode.novel => l10n.noNovelsHereInThisFilter,
       ContentMode.book => l10n.noBooksHereInThisFilter,
+      ContentMode.dorama => l10n.nothingHereInThisFilter,
     };
 
 /// EmptyState message for a genuinely empty My List (nothing saved yet, of
@@ -1660,4 +1662,5 @@ String myListEmptyMessage(AppLocalizations l10n, ContentMode mode) =>
       ContentMode.manga || ContentMode.hentai => l10n.mangaYouAddAppearHere,
       ContentMode.novel => l10n.novelsYouAddAppearHere,
       ContentMode.book => l10n.booksYouAddAppearHere,
+      ContentMode.dorama => l10n.titlesYouAddAppearHere,
     };

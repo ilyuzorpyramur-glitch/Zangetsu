@@ -68,6 +68,7 @@ import '../../core/download/download_manager.dart';
 import '../../core/mode/content_mode.dart';
 import '../../core/models/episode.dart';
 import '../../core/models/episode_title.dart';
+import '../../core/models/credit_person.dart';
 import '../../core/models/media_detail.dart';
 import 'chapter_meta.dart';
 import '../../core/tv/tv_episode_range_chips.dart';
@@ -545,9 +546,13 @@ class _DetailViewState extends State<_DetailView>
     ..addListener(_onScroll);
 
   late final TabController _tabController = TabController(
-    length: 4,
+    length: 3,
     vsync: this,
   );
+
+  /// The synopsis opens in place: "Читать далее" un-clamps the text AND
+  /// reveals the details underneath, so there is no separate «Подробности» tab.
+  bool _descOpen = false;
 
   // ── My List (status-organised library) ────────────────────────────────────
   final MyListStore _myList = sl<MyListStore>();
@@ -2734,26 +2739,81 @@ class _DetailViewState extends State<_DetailView>
           ),
         ),
 
-        // ── 4. Synopsis (clamped) + "Read more" → Details tab ───────────────
+        // ── 4. Synopsis + "Читать далее" ─────────────────────────────────────
+        // The owner asked for the details where the title lives, not on a
+        // fourth tab: the tap un-clamps the synopsis and shows the whole card
+        // (status, studios with logos, authors with photos, genres, tags…)
+        // right under it.
         SliverToBoxAdapter(
           child: AnimatedSize(
             duration: const Duration(milliseconds: 250),
             curve: Curves.easeOut,
             alignment: Alignment.topCenter,
-            child: (cleanSynopsis(detail.description) ?? '').isNotEmpty
-                ? Padding(
+            child: Padding(
                     padding: const EdgeInsets.fromLTRB(16, 18, 16, 0),
-                    child: _Description(
-                      text: cleanSynopsis(detail.description) ?? '',
-                      malId: detail.malId,
-                      tmdbId: detail.tmdbId,
-                      tmdbIsTv: detail.tmdbIsTv,
-                      // "Read more" reveals the Details tab (full synopsis) rather
-                      // than expanding inline; the header stays clamped to 3 lines.
-                      onReadMore: () => _revealTab(3),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        if ((cleanSynopsis(detail.description) ?? '').isNotEmpty)
+                          _Description(
+                            text: cleanSynopsis(detail.description) ?? '',
+                            malId: detail.malId,
+                            tmdbId: detail.tmdbId,
+                            tmdbIsTv: detail.tmdbIsTv,
+                            expanded: _descOpen,
+                            onToggle: () => setState(
+                              () => _descOpen = !_descOpen,
+                            ),
+                          )
+                        else
+                          GestureDetector(
+                            onTap: () =>
+                                setState(() => _descOpen = !_descOpen),
+                            behavior: HitTestBehavior.opaque,
+                            child: Text(
+                              _descOpen ? 'Свернуть' : 'Подробнее',
+                              style: AppText.caption.copyWith(
+                                color: AppColors.accent,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                        if (_descOpen) ...[
+                          const SizedBox(height: 8),
+                          DetailsCard(
+                            statusStr: statusStr,
+                            reading: isReading,
+                            genres: detail.genres,
+                            studios: detail.studios,
+                            studioCredits: detail.studioCredits,
+                            authorPeople: detail.authorPeople,
+                            episodeCount: eps.length,
+                            isMovie: detail.isFilm,
+                            year: detail.year,
+                            detail: detail,
+                            onOpenPerson: (ref) => Navigator.of(context).push(
+                              PersonPage.route(
+                                ref,
+                                sourceId: widget.item.sourceId,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          GestureDetector(
+                            onTap: () => setState(() => _descOpen = false),
+                            behavior: HitTestBehavior.opaque,
+                            child: Text(
+                              'Свернуть',
+                              style: AppText.caption.copyWith(
+                                color: AppColors.accent,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ],
                     ),
-                  )
-                : const SizedBox.shrink(),
+                  ),
           ),
         ),
 
@@ -2926,7 +2986,6 @@ class _DetailViewState extends State<_DetailView>
                   text: isReading ? context.l10n.characters : context.l10n.cast,
                 ),
                 Tab(text: context.l10n.relations),
-                Tab(text: context.l10n.details),
               ],
             ),
             tint: ThemeController.adaptiveColour ? _tint : null,
@@ -3032,19 +3091,6 @@ class _DetailViewState extends State<_DetailView>
             relations: state.relations,
             seasons: state.seasons,
             onOpen: _openRelation,
-          ),
-          // ── Details ──────────────────────────────────────────────────────────
-          _DetailsTab(
-            sourceName: sourceName,
-            statusStr: statusStr,
-            reading: isReading,
-            genres: detail.genres,
-            studios: detail.studios,
-            episodeCount: eps.length,
-            isMovie: detail.isFilm,
-            year: detail.year,
-            description: cleanSynopsis(detail.description),
-            detail: detail,
           ),
         ],
       ),

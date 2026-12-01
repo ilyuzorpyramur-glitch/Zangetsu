@@ -33,8 +33,8 @@ bool trackerServesKind(Tracker t, ZKind kind) => switch (kind) {
   ZKind.anime => trackerSupportsVideo(t),
   // Reading works only where a reading library exists.
   ZKind.manga || ZKind.hentai || ZKind.novel || ZKind.book => t.supportsReading,
-  // Only Simkl has movie/series lists.
-  ZKind.movie || ZKind.tv => t.displayName == 'Simkl',
+  // Only Simkl has movie/series lists (dramas are filed there with series).
+  ZKind.movie || ZKind.tv || ZKind.dorama => t.displayName == 'Simkl',
 };
 
 /// `fetchList()` returns everything a tracker holds — this narrows it to the
@@ -44,7 +44,8 @@ bool itemMatchesKind(TrackerListItem e, ZKind kind) => switch (kind) {
   ZKind.anime => e.item.type == ProviderType.anime,
   ZKind.manga || ZKind.hentai => e.item.type == ProviderType.manga,
   ZKind.novel || ZKind.book => e.item.type == ProviderType.novel,
-  ZKind.movie || ZKind.tv => e.item.type == ProviderType.movie,
+  ZKind.movie || ZKind.tv || ZKind.dorama =>
+    e.item.type == ProviderType.movie,
 };
 
 /// Episodes/chapters released so far: one behind the next airing episode

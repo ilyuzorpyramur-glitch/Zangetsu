@@ -31,6 +31,7 @@ String searchHintForScope(BuildContext context, SearchScope scope) {
     ZKind.hentai => context.l10n.modeHentai,
     ZKind.novel => context.l10n.searchNovels,
     ZKind.book => context.l10n.modeBooks,
+    ZKind.dorama => context.l10n.searchDoramas,
   };
 }
 

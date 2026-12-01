@@ -229,6 +229,7 @@ class _HomeRowsScreenState extends State<HomeRowsScreen> {
       ZKind.novel => context.l10n.modeNovel,
       ZKind.book => context.l10n.modeBooks,
       ZKind.movie || ZKind.tv => context.l10n.moviesTV,
+      ZKind.dorama => context.l10n.modeDorama,
       ZKind.anime => context.l10n.modeAnime,
     };
     return '${l.provider} · $kind';

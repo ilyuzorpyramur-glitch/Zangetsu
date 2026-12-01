@@ -1,5 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/di/injector.dart';
 import '../../core/metadata/people_service.dart';
@@ -101,6 +102,10 @@ class _PersonPageState extends State<PersonPage> {
     return CustomScrollView(
       slivers: [
         SliverToBoxAdapter(child: _header(p)),
+        if (p.socials.isNotEmpty)
+          SliverToBoxAdapter(child: _socialRow(p.socials)),
+        if (p.traits.isNotEmpty)
+          SliverToBoxAdapter(child: _facts(p.traits)),
         if (p.seiyuu.isNotEmpty)
           SliverToBoxAdapter(
             child: _peopleRow('Сейю', p.seiyuu),
@@ -286,9 +291,104 @@ class _PersonPageState extends State<PersonPage> {
             ),
             const SizedBox(height: 4),
             Text(
-              _bioExpanded ? 'Show less' : 'Read more',
+              _bioExpanded ? 'Свернуть' : 'Читать далее',
               style: AppText.caption.copyWith(color: AppColors.accent),
             ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// The agency profile, Twitter, Instagram that used to be printed as one
+  /// line of text ("ПРОФИЛЬ | TWITTER") — now a button each, opened outside.
+  Widget _socialRow(List<PersonSocial> socials) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 6),
+      child: Wrap(
+        spacing: 8,
+        runSpacing: 8,
+        children: [
+          for (final s in socials)
+            Material(
+              color: AppColors.surface,
+              borderRadius: BorderRadius.circular(10),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(10),
+                onTap: () => launchUrl(
+                  Uri.parse(s.url),
+                  mode: LaunchMode.externalApplication,
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 8,
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        personSocialIcon(s.kind),
+                        size: 16,
+                        color: AppColors.accent,
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        s.label,
+                        style: AppText.caption.copyWith(
+                          color: AppColors.textPrimary,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  /// Birthday, height, weight, affiliation, abilities — whatever the wiki has.
+  Widget _facts(List<PersonFact> facts) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(14, 6, 14, 6),
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(14),
+        ),
+        child: Column(
+          children: [
+            for (final f in facts)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 5),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SizedBox(
+                      width: 116,
+                      child: Text(
+                        f.label,
+                        style: AppText.caption.copyWith(
+                          color: AppColors.textTertiary,
+                        ),
+                      ),
+                    ),
+                    Expanded(
+                      child: Text(
+                        f.value,
+                        style: AppText.caption.copyWith(
+                          color: AppColors.textPrimary,
+                          height: 1.35,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
           ],
         ),
       ),
@@ -342,6 +442,20 @@ class _PersonPageState extends State<PersonPage> {
     );
   }
 }
+
+/// Icon for a social button. No brand icon set in this app, so the generic
+/// glyph that reads right at 16px.
+IconData personSocialIcon(String? kind) => switch (kind) {
+  'twitter' => Icons.alternate_email_rounded,
+  'instagram' => Icons.photo_camera_outlined,
+  'youtube' => Icons.play_circle_outline_rounded,
+  'tiktok' || 'spotify' || 'soundcloud' => Icons.music_note_rounded,
+  'facebook' => Icons.facebook_rounded,
+  'twitch' => Icons.live_tv_rounded,
+  'weibo' || 'threads' || 'bluesky' => Icons.public_rounded,
+  'line' => Icons.chat_bubble_outline_rounded,
+  _ => Icons.link_rounded,
+};
 
 class _PortraitFallback extends StatelessWidget {
   const _PortraitFallback();

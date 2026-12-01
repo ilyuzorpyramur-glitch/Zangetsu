@@ -68,7 +68,8 @@ class _CreditLine extends StatelessWidget {
 class _Description extends StatelessWidget {
   const _Description({
     required this.text,
-    required this.onReadMore,
+    required this.onToggle,
+    required this.expanded,
     this.malId,
     this.tmdbId,
     this.tmdbIsTv = false,
@@ -79,13 +80,18 @@ class _Description extends StatelessWidget {
   final int? tmdbId;
   final bool tmdbIsTv;
 
-  /// Jumps to the Details tab (full synopsis) — no inline expansion.
-  final VoidCallback onReadMore;
+  /// True once the reader tapped "Читать далее": the text is un-clamped and
+  /// the details card is shown underneath by the caller.
+  final bool expanded;
+
+  /// Un-clamps the synopsis and reveals the whole card in place — no fourth
+  /// «Подробности» tab any more.
+  final VoidCallback onToggle;
 
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: onReadMore,
+      onTap: expanded ? null : onToggle,
       behavior: HitTestBehavior.opaque,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -97,17 +103,19 @@ class _Description extends StatelessWidget {
             tmdbId: tmdbId,
             tmdbIsTv: tmdbIsTv,
             style: AppText.body,
-            maxLines: 3,
-            overflow: TextOverflow.ellipsis,
+            maxLines: expanded ? null : 3,
+            overflow: expanded ? TextOverflow.visible : TextOverflow.ellipsis,
           ),
-          const SizedBox(height: 6),
-          Text(
-            context.l10n.readMore,
-            style: AppText.caption.copyWith(
-              color: AppColors.accent,
-              fontWeight: FontWeight.w700,
+          if (!expanded) ...[
+            const SizedBox(height: 6),
+            Text(
+              'Читать далее',
+              style: AppText.caption.copyWith(
+                color: AppColors.accent,
+                fontWeight: FontWeight.w700,
+              ),
             ),
-          ),
+          ],
         ],
       ),
     );

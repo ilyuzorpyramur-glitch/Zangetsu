@@ -119,6 +119,11 @@ bool hasInstalledPlaybackSources(ContentMode mode) {
     ContentMode.anime => allIds.any(
       (id) => sourceIdMatchesContentMode(id, ContentMode.anime),
     ),
+    // Dramas play through the same video providers as anime mode (Kodik,
+    // Alloha), so the check is the video one, not the catalogue id.
+    ContentMode.dorama => allIds.any(
+      (id) => sourceIdMatchesContentMode(id, ContentMode.anime),
+    ),
   };
   debugPrint(
     '[tv-playback] hasInstalledPlaybackSources · mode=$mode → $result '

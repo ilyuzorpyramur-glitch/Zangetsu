@@ -722,6 +722,7 @@ class _HomeScreenTvState extends State<HomeScreenTv> {
               ContentMode.manga,
             ),
             ContentMode.hentai => false,
+            ContentMode.dorama => false,
             ContentMode.novel => !sourceIdMatchesContentMode(
               activeId,
               ContentMode.novel,
@@ -1116,6 +1117,7 @@ class _TvNoSourcesGuide extends StatelessWidget {
   Widget build(BuildContext context) {
     final (icon, _) = switch (mode) {
       ContentMode.anime => (Icons.live_tv_rounded, 'shows'),
+      ContentMode.dorama => (Icons.theater_comedy_outlined, 'dramas'),
       ContentMode.manga => (Icons.auto_stories_rounded, 'manga'),
       ContentMode.hentai => (Icons.local_fire_department_rounded, 'hentai'),
       ContentMode.novel => (Icons.menu_book_rounded, 'novels'),

@@ -38,6 +38,16 @@
     "changeProfilePin",
     "removeProfileLock",
     "useFingerprint",
+    "news",
+    "cards",
+    "cardsRefresh",
+    "cardsEmpty",
+    "cardsLoadFailed",
+    "cardsSkip",
+    "cardsLike",
+    "cardsDetails",
+    "calendarLoadFailed",
+    "calendarEmptyDay",
     "modeHentai",
     "openEpisodesIn",
     "openingLayoutWatchPage",
@@ -413,7 +423,9 @@
     "listKindBookDesc",
     "yourSavedBookList",
     "noBooksHereInThisFilter",
-    "booksYouAddAppearHere"
+    "booksYouAddAppearHere",
+    "modeDorama",
+    "searchDoramas"
   ],
 
   "de": [
@@ -468,6 +480,16 @@
     "changeProfilePin",
     "removeProfileLock",
     "useFingerprint",
+    "news",
+    "cards",
+    "cardsRefresh",
+    "cardsEmpty",
+    "cardsLoadFailed",
+    "cardsSkip",
+    "cardsLike",
+    "cardsDetails",
+    "calendarLoadFailed",
+    "calendarEmptyDay",
     "modeHentai",
     "openEpisodesIn",
     "openingLayoutWatchPage",
@@ -944,7 +966,9 @@
     "listKindBookDesc",
     "yourSavedBookList",
     "noBooksHereInThisFilter",
-    "booksYouAddAppearHere"
+    "booksYouAddAppearHere",
+    "modeDorama",
+    "searchDoramas"
   ],
 
   "es": [
@@ -999,6 +1023,16 @@
     "changeProfilePin",
     "removeProfileLock",
     "useFingerprint",
+    "news",
+    "cards",
+    "cardsRefresh",
+    "cardsEmpty",
+    "cardsLoadFailed",
+    "cardsSkip",
+    "cardsLike",
+    "cardsDetails",
+    "calendarLoadFailed",
+    "calendarEmptyDay",
     "modeHentai",
     "openEpisodesIn",
     "openingLayoutWatchPage",
@@ -1475,7 +1509,9 @@
     "listKindBookDesc",
     "yourSavedBookList",
     "noBooksHereInThisFilter",
-    "booksYouAddAppearHere"
+    "booksYouAddAppearHere",
+    "modeDorama",
+    "searchDoramas"
   ],
 
   "fr": [
@@ -1530,6 +1566,16 @@
     "changeProfilePin",
     "removeProfileLock",
     "useFingerprint",
+    "news",
+    "cards",
+    "cardsRefresh",
+    "cardsEmpty",
+    "cardsLoadFailed",
+    "cardsSkip",
+    "cardsLike",
+    "cardsDetails",
+    "calendarLoadFailed",
+    "calendarEmptyDay",
     "modeHentai",
     "openEpisodesIn",
     "openingLayoutWatchPage",
@@ -2006,7 +2052,9 @@
     "listKindBookDesc",
     "yourSavedBookList",
     "noBooksHereInThisFilter",
-    "booksYouAddAppearHere"
+    "booksYouAddAppearHere",
+    "modeDorama",
+    "searchDoramas"
   ],
 
   "id": [
@@ -2048,6 +2096,16 @@
     "changeProfilePin",
     "removeProfileLock",
     "useFingerprint",
+    "news",
+    "cards",
+    "cardsRefresh",
+    "cardsEmpty",
+    "cardsLoadFailed",
+    "cardsSkip",
+    "cardsLike",
+    "cardsDetails",
+    "calendarLoadFailed",
+    "calendarEmptyDay",
     "modeHentai",
     "openEpisodesIn",
     "openingLayoutWatchPage",
@@ -2423,7 +2481,9 @@
     "listKindBookDesc",
     "yourSavedBookList",
     "noBooksHereInThisFilter",
-    "booksYouAddAppearHere"
+    "booksYouAddAppearHere",
+    "modeDorama",
+    "searchDoramas"
   ],
 
   "it": [
@@ -2478,6 +2538,16 @@
     "changeProfilePin",
     "removeProfileLock",
     "useFingerprint",
+    "news",
+    "cards",
+    "cardsRefresh",
+    "cardsEmpty",
+    "cardsLoadFailed",
+    "cardsSkip",
+    "cardsLike",
+    "cardsDetails",
+    "calendarLoadFailed",
+    "calendarEmptyDay",
     "modeHentai",
     "openEpisodesIn",
     "openingLayoutWatchPage",
@@ -2954,7 +3024,9 @@
     "listKindBookDesc",
     "yourSavedBookList",
     "noBooksHereInThisFilter",
-    "booksYouAddAppearHere"
+    "booksYouAddAppearHere",
+    "modeDorama",
+    "searchDoramas"
   ],
 
   "ja": [
@@ -3009,6 +3081,16 @@
     "changeProfilePin",
     "removeProfileLock",
     "useFingerprint",
+    "news",
+    "cards",
+    "cardsRefresh",
+    "cardsEmpty",
+    "cardsLoadFailed",
+    "cardsSkip",
+    "cardsLike",
+    "cardsDetails",
+    "calendarLoadFailed",
+    "calendarEmptyDay",
     "modeHentai",
     "openEpisodesIn",
     "openingLayoutWatchPage",
@@ -3485,7 +3567,9 @@
     "listKindBookDesc",
     "yourSavedBookList",
     "noBooksHereInThisFilter",
-    "booksYouAddAppearHere"
+    "booksYouAddAppearHere",
+    "modeDorama",
+    "searchDoramas"
   ],
 
   "pt": [
@@ -3527,6 +3611,16 @@
     "changeProfilePin",
     "removeProfileLock",
     "useFingerprint",
+    "news",
+    "cards",
+    "cardsRefresh",
+    "cardsEmpty",
+    "cardsLoadFailed",
+    "cardsSkip",
+    "cardsLike",
+    "cardsDetails",
+    "calendarLoadFailed",
+    "calendarEmptyDay",
     "modeHentai",
     "openEpisodesIn",
     "openingLayoutWatchPage",
@@ -3902,7 +3996,9 @@
     "listKindBookDesc",
     "yourSavedBookList",
     "noBooksHereInThisFilter",
-    "booksYouAddAppearHere"
+    "booksYouAddAppearHere",
+    "modeDorama",
+    "searchDoramas"
   ],
 
   "tr": [
@@ -3944,6 +4040,16 @@
     "changeProfilePin",
     "removeProfileLock",
     "useFingerprint",
+    "news",
+    "cards",
+    "cardsRefresh",
+    "cardsEmpty",
+    "cardsLoadFailed",
+    "cardsSkip",
+    "cardsLike",
+    "cardsDetails",
+    "calendarLoadFailed",
+    "calendarEmptyDay",
     "modeHentai",
     "openEpisodesIn",
     "openingLayoutWatchPage",
@@ -4319,7 +4425,9 @@
     "listKindBookDesc",
     "yourSavedBookList",
     "noBooksHereInThisFilter",
-    "booksYouAddAppearHere"
+    "booksYouAddAppearHere",
+    "modeDorama",
+    "searchDoramas"
   ],
 
   "zh": [
@@ -4374,6 +4482,16 @@
     "changeProfilePin",
     "removeProfileLock",
     "useFingerprint",
+    "news",
+    "cards",
+    "cardsRefresh",
+    "cardsEmpty",
+    "cardsLoadFailed",
+    "cardsSkip",
+    "cardsLike",
+    "cardsDetails",
+    "calendarLoadFailed",
+    "calendarEmptyDay",
     "modeHentai",
     "openEpisodesIn",
     "openingLayoutWatchPage",
@@ -4850,7 +4968,9 @@
     "listKindBookDesc",
     "yourSavedBookList",
     "noBooksHereInThisFilter",
-    "booksYouAddAppearHere"
+    "booksYouAddAppearHere",
+    "modeDorama",
+    "searchDoramas"
   ],
 
   "zh_TW": [
@@ -4905,6 +5025,16 @@
     "changeProfilePin",
     "removeProfileLock",
     "useFingerprint",
+    "news",
+    "cards",
+    "cardsRefresh",
+    "cardsEmpty",
+    "cardsLoadFailed",
+    "cardsSkip",
+    "cardsLike",
+    "cardsDetails",
+    "calendarLoadFailed",
+    "calendarEmptyDay",
     "modeHentai",
     "openEpisodesIn",
     "openingLayoutWatchPage",
@@ -5381,6 +5511,8 @@
     "listKindBookDesc",
     "yourSavedBookList",
     "noBooksHereInThisFilter",
-    "booksYouAddAppearHere"
+    "booksYouAddAppearHere",
+    "modeDorama",
+    "searchDoramas"
   ]
 }

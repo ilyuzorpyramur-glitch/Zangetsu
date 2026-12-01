@@ -12,6 +12,8 @@ import 'package:watch_app/core/hive/safe_box.dart';
 enum DockTab {
   home('Home'),
   myList('My List'),
+  cards('Cards'),
+  news('News'),
   downloads('Downloads'),
   history('History'),
   sources('Sources'),
@@ -40,11 +42,13 @@ class NavPrefs extends ChangeNotifier {
   static const String _tabsKey = 'tabs';
   static const String _startKey = 'start';
   static const String _keepDockExpandedKey = 'keepDockExpanded';
+  static const String _cardsSeenKey = 'cardsTabSeen';
   static const String _styleKey = 'style';
   static const String _glassTintKey = 'glassTint';
   static const String _glassQualityKey = 'glassQuality';
   static const String _glassBlurKey = 'glassBlur';
   static const String _glassVisibilityKey = 'glassVisibility';
+  static const String _newsSeenKey = 'newsTabSeen';
   static const double defaultGlassTint = 0.82;
   static const GlassQuality defaultGlassQuality = GlassQuality.premium;
 
@@ -55,7 +59,7 @@ class NavPrefs extends ChangeNotifier {
   /// the tabs as the dock's centre button and is not a [DockTab] — so the
   /// bar always renders one more icon than there are tabs.
   static const int minTabs = 3;
-  static const int maxTabs = 4;
+  static const int maxTabs = 5;
 
   /// What the dock shipped with, and what a corrupt or empty value falls back
   /// to. Search lives in the Home header and Schedule on the Home card row,
@@ -66,7 +70,8 @@ class NavPrefs extends ChangeNotifier {
   static const List<DockTab> defaultTabs = [
     DockTab.home,
     DockTab.myList,
-    DockTab.sources,
+    DockTab.cards,
+    DockTab.news,
     DockTab.profile,
   ];
 
@@ -92,6 +97,36 @@ class NavPrefs extends ChangeNotifier {
     for (final name in raw) {
       final tab = DockTab.values.where((t) => t.name == name).firstOrNull;
       if (tab != null && !out.contains(tab)) out.add(tab);
+    }
+    // The card feed shipped after docks were already customised by hand. Slot
+    // it in next to My List exactly once — after this the user's own choice,
+    // including removing it, stands.
+    if (_box?.get(_cardsSeenKey) != true) {
+      if (!out.contains(DockTab.cards)) {
+        if (out.length >= maxTabs && out.contains(DockTab.sources)) {
+          out.remove(DockTab.sources);
+        }
+        final at = out.indexOf(DockTab.myList);
+        out.insert(at >= 0 ? at + 1 : 0, DockTab.cards);
+      }
+      _box?.put(_cardsSeenKey, true);
+    }
+    // The news tab shipped after that. Same one-time slotting, but right
+    // before Profile — the owner's order: Cards, News, Profile.
+    if (_box?.get(_newsSeenKey) != true) {
+      if (!out.contains(DockTab.news)) {
+        if (out.length >= maxTabs) {
+          final at = out.indexOf(DockTab.sources);
+          if (at >= 0) {
+            out.removeAt(at);
+          } else if (!out.contains(DockTab.downloads)) {
+            out.removeLast();
+          }
+        }
+        final at = out.indexOf(DockTab.profile);
+        out.insert(at >= 0 ? at : out.length, DockTab.news);
+      }
+      _box?.put(_newsSeenKey, true);
     }
     return _sanitize(out);
   }

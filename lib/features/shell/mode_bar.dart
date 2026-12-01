@@ -30,6 +30,12 @@ final List<ModeChoice> modeChoices = [
     kind: StreamKind.movie,
   ),
   (
+    label: (c) => c.l10n.modeDorama,
+    icon: Icons.theater_comedy_outlined,
+    mode: ContentMode.dorama,
+    kind: StreamKind.anime,
+  ),
+  (
     label: (c) => c.l10n.modeManga,
     icon: Icons.auto_stories_outlined,
     mode: ContentMode.manga,

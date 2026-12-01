@@ -19,6 +19,7 @@ import '../detail/detail_screen.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text.dart';
 import '../home/search_screen.dart';
+import 'calendar_screen.dart';
 import 'schedule_cubit.dart';
 import 'schedule_screen_tv.dart';
 import '../../l10n/l10n.dart';
@@ -31,6 +32,11 @@ class ScheduleScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Phone: a month grid of every tab's release dates, straight from the
+    // catalogue — it needs no AniList fetch of its own. The TV keeps the rail
+    // it had (a grid on a d-pad is a worse read than a list), and that one
+    // still runs on the ScheduleCubit.
+    if (!sl<AppMode>().isTv) return const CalendarScreen();
     return BlocProvider(
       create: (_) => ScheduleCubit(
         sl<AiringService>(),
@@ -38,9 +44,7 @@ class ScheduleScreen extends StatelessWidget {
         sl<MyListStore>(),
         trackerHub: sl.isRegistered<TrackerHub>() ? sl<TrackerHub>() : null,
       )..load(),
-      child: sl<AppMode>().isTv
-          ? const ScheduleScreenTv()
-          : const ScheduleBody(),
+      child: const ScheduleScreenTv(),
     );
   }
 }
@@ -89,7 +93,7 @@ void openCanonical(
         type: switch (kind) {
           ZKind.manga || ZKind.hentai => ProviderType.manga,
           ZKind.novel || ZKind.book => ProviderType.novel,
-          ZKind.movie || ZKind.tv => ProviderType.movie,
+          ZKind.movie || ZKind.tv || ZKind.dorama => ProviderType.movie,
           ZKind.anime => ProviderType.anime,
         },
         sourceId: ZmodeIds.sourceId,
