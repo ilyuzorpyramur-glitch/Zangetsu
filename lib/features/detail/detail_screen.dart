@@ -3051,6 +3051,10 @@ class _DetailViewState extends State<_DetailView>
             trackerProgress: _trackerProgress,
             nextAiringEpisode: _nextAiringEpisode ?? detail.nextEpisode,
             nextAiringAt: _nextAiringAt ?? detail.airingAt,
+            // The countdown lives only as long as the episode itself: the
+            // catalogue's run time, 24 minutes for an episode it does not
+            // know, and a film's own length for a film.
+            airingRunTime: Duration(minutes: detail.durationMins ?? 24),
             onOpen: (fullIndex) =>
                 _openPlayer(eps, fullIndex, detail, category),
             // Reading has no player to pick, but it does have the marking

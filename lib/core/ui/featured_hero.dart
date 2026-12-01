@@ -122,6 +122,12 @@ class _FeaturedHeroState extends State<FeaturedHero> {
   /// Current background tint from [widget.backgroundTint] (null → theme bg).
   Color? _bgTint;
 
+  /// Set when the preferred artwork fails to load. AniList's CDN drops files
+  /// (its record keeps pointing at a 404), and the hero then painted a blank
+  /// card with the title over it — the owner's «Герб демонов» slide. The
+  /// banner is the next source of art, then the flat surface colour.
+  bool _artErrored = false;
+
   @override
   void initState() {
     super.initState();
@@ -137,9 +143,13 @@ class _FeaturedHeroState extends State<FeaturedHero> {
     setState(() => _bgTint = widget.backgroundTint?.value);
   }
 
-  /// Tall phone artwork uses TMDB's portrait poster when available.
-  String? _art(MediaItem item) =>
-      mobileHeroArt(item.cover, _bannerFor(item), sourceId: item.sourceId);
+  /// Tall phone artwork uses TMDB's portrait poster when available; a poster
+  /// that failed to load gives way to the banner, which usually still exists.
+  String? _art(MediaItem item) => mobileHeroArt(
+        _artErrored ? null : item.cover,
+        _bannerFor(item),
+        sourceId: item.sourceId,
+      );
 
   String? _bannerFor(MediaItem item) => tmdbBannerFor(item, _tmdbBanners);
 
@@ -160,6 +170,7 @@ class _FeaturedHeroState extends State<FeaturedHero> {
     // Keyed on the ITEM, not on its artwork. Two different titles can share one
     // cover URL (same art, or both with no cover), and keying on the art left the
     // previous title's TMDB logo sitting on the new hero — the "old header".
+    if (!_sameItem(old.item, widget.item)) _artErrored = false;
     if (!_sameItem(old.item, widget.item) ||
         (widget.item.sourceId == stremioSourceId &&
             old.item.titleLogo != widget.item.titleLogo)) {
@@ -327,6 +338,16 @@ class _FeaturedHeroState extends State<FeaturedHero> {
                 // "ghosted" title.
                 alignment: Alignment.topCenter,
                 gaplessPlayback: true,
+                // A dead URL must not leave the card empty: fall back to the
+                // banner, and only then to the flat surface.
+                errorBuilder: (_, _, _) {
+                  if (!_artErrored) {
+                    WidgetsBinding.instance.addPostFrameCallback((_) {
+                      if (mounted) setState(() => _artErrored = true);
+                    });
+                  }
+                  return ColoredBox(color: AppColors.surface2);
+                },
               ),
             )
           else

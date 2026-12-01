@@ -7,9 +7,16 @@ String? mobileHeroArt(String? cover, String? banner, {String? sourceId}) {
   // Hataru catalogue: `banner` is a still from the trailer, which reads as a
   // random blurry frame in the carousel. The owner asked for the title's own
   // poster there; the detail page still plays the trailer in the hero.
+  //
+  // The URL is used exactly as the catalogue stores it. It used to be rewritten
+  // medium → large for sharpness, but AniList's CDN keeps one file per path:
+  // `/cover/large/<hash>` only exists when the title was uploaded that big, and
+  // for every other one the rewrite turned a working poster into a 404 — the
+  // «Герб демонов» slide that came up empty. The server stores whichever size
+  // the CDN actually serves (tools/upgrade_covers.py), so nothing is guessed
+  // here any more.
   if (sourceId == 'zm' && cover?.trim().isNotEmpty == true) {
-    return cover!.trim().replaceFirst(RegExp(r'/cover/(medium|large)/'),
-        '/cover/large/');
+    return cover!.trim();
   }
   if (cover != null && cover.startsWith('https://image.tmdb.org/t/p/')) {
     return cover.replaceFirst(RegExp(r'/t/p/[^/]+/'), '/t/p/original/');

@@ -28,6 +28,7 @@ class _EpisodesTab extends StatefulWidget {
     this.trackerProgress,
     this.nextAiringEpisode,
     this.nextAiringAt,
+    this.airingRunTime,
     required this.onOpen,
     this.onEpisodeMenu,
     this.onRefresh,
@@ -90,6 +91,13 @@ class _EpisodesTab extends StatefulWidget {
   /// shows and movies instead of showing an empty countdown.
   final int? nextAiringEpisode;
   final DateTime? nextAiringAt;
+
+  /// How long the announced episode runs (the catalogue's `duration`, 24 min
+  /// when it does not know). The countdown is only true up to the end of the
+  /// episode: the owner saw «Серия 9 · выйдет через сейчас» hanging for two
+  /// days after the airing, so the strip now disappears once the episode has
+  /// had its run time to play out (a movie gets its own length the same way).
+  final Duration? airingRunTime;
   final void Function(int fullIndex) onOpen;
 
   /// Long-press an episode → pick which player opens it, this once. Null on
@@ -139,15 +147,52 @@ class _EpisodesTabState extends State<_EpisodesTab> {
   int _rangeIndex = 0;
   String? _highlightEpId; // outlines a grid tile right after a jump
 
+  /// Drops the countdown chip when the announced episode has finished airing,
+  /// and schedules the rebuild that does it while the screen is open.
+  Timer? _airTimer;
+
+  Duration get _airingRunTime =>
+      widget.airingRunTime ?? const Duration(minutes: 24);
+
+  /// The announced airing, while it is still worth a countdown. Null once the
+  /// episode has run for its full length.
+  DateTime? get _liveAiringAt {
+    final at = widget.nextAiringAt;
+    if (at == null || widget.nextAiringEpisode == null) return null;
+    return DateTime.now().isBefore(at.add(_airingRunTime)) ? at : null;
+  }
+
+  void _scheduleAiringExpiry() {
+    _airTimer?.cancel();
+    final at = widget.nextAiringAt;
+    if (at == null) return;
+    final left = at.add(_airingRunTime).difference(DateTime.now());
+    if (left.isNegative) return;
+    _airTimer = Timer(left + const Duration(seconds: 1), () {
+      if (mounted) setState(() {});
+    });
+  }
+
   @override
   void initState() {
     super.initState();
     _rangeIndex = _initialRange();
+    _scheduleAiringExpiry();
+  }
+
+  @override
+  void dispose() {
+    _airTimer?.cancel();
+    super.dispose();
   }
 
   @override
   void didUpdateWidget(covariant _EpisodesTab old) {
     super.didUpdateWidget(old);
+    if (old.nextAiringAt != widget.nextAiringAt ||
+        old.airingRunTime != widget.airingRunTime) {
+      _scheduleAiringExpiry();
+    }
     // Season switched (or the episode set changed) → reset to the resume chunk.
     if (old.currentSeason != widget.currentSeason ||
         old.seasonEps.length != widget.seasonEps.length) {
@@ -361,7 +406,7 @@ class _EpisodesTabState extends State<_EpisodesTab> {
         // Only when the tracker says the show is still airing. Sits under the
         // header so it reads as part of the episode list rather than another
         // thing competing with the hero.
-        if (widget.nextAiringEpisode != null && widget.nextAiringAt != null)
+        if (widget.nextAiringEpisode != null && _liveAiringAt != null)
           SliverToBoxAdapter(
             child: Padding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
@@ -384,7 +429,7 @@ class _EpisodesTabState extends State<_EpisodesTab> {
                     // glancing at; the rest is scaffolding around it.
                     TextSpan(
                       text: airsIn(
-                        widget.nextAiringAt!,
+                        _liveAiringAt!,
                         long: true,
                         language: Localizations.localeOf(context).languageCode,
                       ),
