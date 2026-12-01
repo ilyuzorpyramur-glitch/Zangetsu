@@ -110,9 +110,10 @@ class PeopleService {
       description: j['description'] as String?,
       traits: _facts(j['traits']),
       socials: _socials(j['socials']),
-      subtitle: (j['language'] as String?) == 'Japanese'
-          ? 'Сэйю'
-          : 'Создатель',
+      // The badge under the name: the server sends the person's own role
+      // («Сэйю», «Мангака», «Автор»). Every Japanese profile used to be called
+      // «Сэйю», so the mangaka's page named her a voice actor.
+      subtitle: personRoleLabel(j),
       awards: _awards(j['awards']),
       related: roles,
       works: [
@@ -153,4 +154,13 @@ class PeopleService {
       if (((f['url'] as String?) ?? '').trim().isNotEmpty)
         PersonSocial.fromJson(f),
   ];
+}
+
+/// The badge under a person's name: whatever the server worked out from the
+/// person's own occupations («Сэйю», «Мангака», «Автор»), falling back to the
+/// old language guess for older servers.
+String personRoleLabel(Map<String, dynamic> j) {
+  final role = (j['role'] as String?)?.trim();
+  if (role != null && role.isNotEmpty) return role;
+  return (j['language'] as String?) == 'Japanese' ? 'Сэйю' : 'Создатель';
 }
