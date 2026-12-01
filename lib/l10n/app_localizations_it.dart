@@ -1957,6 +1957,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get cast => 'Trasmetti';
 
   @override
+  String get actors => 'Actors';
+
+  @override
   String get playbackStats => 'Statistiche di riproduzione';
 
   @override

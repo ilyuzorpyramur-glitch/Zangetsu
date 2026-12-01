@@ -1957,6 +1957,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get cast => 'Siaran';
 
   @override
+  String get actors => 'Actors';
+
+  @override
   String get playbackStats => 'Statistik pemutaran';
 
   @override

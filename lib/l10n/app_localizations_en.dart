@@ -1943,6 +1943,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cast => 'Cast';
 
   @override
+  String get actors => 'Actors';
+
+  @override
   String get playbackStats => 'Playback stats';
 
   @override

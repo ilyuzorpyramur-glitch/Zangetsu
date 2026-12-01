@@ -8,6 +8,7 @@ import '../detail/open_related.dart';
 import '../../core/models/person.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text.dart';
+import '../../core/ui/app_toast.dart';
 import '../../core/ui/states.dart';
 
 /// A person page — an anime character or voice actor/staff (AniList), or a
@@ -45,17 +46,35 @@ class _PersonPageState extends State<PersonPage> {
   ///
   /// An author's page is mostly manga, and a voice actor's is mostly anime —
   /// so which source to ask depends on the work, not on where you came from.
-  Future<void> _openWork(PersonWork w) => openRelatedTitle(
-    context,
-    title: w.title,
-    romaji: w.romaji,
-    cover: w.cover,
-    isReading: w.isReading,
-    malId: w.malId,
-    anilistId: w.anilistId,
-    sourceId: widget.sourceId,
-    fromReadingPage: !w.isReading,
-  );
+  Future<void> _openWork(PersonWork w) {
+    // A film/series has a TMDb id: open our own catalogue page for it rather
+    // than searching a source by its Russian title. A credit we do not carry
+    // stays informational — there is no page behind it.
+    if (w.tmdbId != null && !w.inCatalogue) {
+      showAppToast(context, 'Этого тайтла нет в каталоге');
+      return Future<void>.value();
+    }
+    if (w.tmdbId != null) {
+      return openCatalogueTitle(
+        context,
+        title: w.title,
+        cover: w.cover,
+        tmdbId: w.tmdbId,
+        tmdbIsTv: w.tmdbIsTv,
+      );
+    }
+    return openRelatedTitle(
+      context,
+      title: w.title,
+      romaji: w.romaji,
+      cover: w.cover,
+      isReading: w.isReading,
+      malId: w.malId,
+      anilistId: w.anilistId,
+      sourceId: widget.sourceId,
+      fromReadingPage: !w.isReading,
+    );
+  }
 
   void _openRelated(PersonRef ref) {
     Navigator.of(
@@ -105,13 +124,23 @@ class _PersonPageState extends State<PersonPage> {
         if (p.socials.isNotEmpty)
           SliverToBoxAdapter(child: _socialRow(p.socials)),
         if (p.traits.isNotEmpty)
-          SliverToBoxAdapter(child: _facts(p.traits)),
-        if (p.awards.isNotEmpty)
-          SliverToBoxAdapter(child: PersonAwardsBlock(awards: p.awards)),
-        if (p.seiyuu.isNotEmpty)
           SliverToBoxAdapter(
-            child: _peopleRow('Сейю', p.seiyuu),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // A film actor's block is «Характеристики» by the owner's
+                // wording; the anime cards keep their unlabelled box.
+                if (isFilmPerson) _sectionLabel('Характеристики'),
+                _facts(p.traits),
+              ],
+            ),
           ),
+        if (p.awards.isNotEmpty)
+          SliverToBoxAdapter(child: PersonAwardsBlock(awards: p.awards))
+        else if (isFilmPerson && (p.awardsNote ?? '').isNotEmpty)
+          SliverToBoxAdapter(child: _awardsNote(p.awardsNote!)),
+        if (p.seiyuu.isNotEmpty)
+          SliverToBoxAdapter(child: _peopleRow('Сейю', p.seiyuu)),
         if (p.description != null && p.description!.isNotEmpty)
           SliverToBoxAdapter(child: _bio(p.description!)),
         if (p.related.isNotEmpty)
@@ -151,6 +180,27 @@ class _PersonPageState extends State<PersonPage> {
       ],
     );
   }
+
+  /// A film/TV actor (TMDB) rather than an anime character or staff member:
+  /// a few section names differ.
+  bool get isFilmPerson => widget.person.source == PersonSource.tmdb;
+
+  /// TMDB has no awards at all and Wikidata does not always know the person;
+  /// the section then says so in a line instead of disappearing or guessing.
+  Widget _awardsNote(String note) => Padding(
+    padding: const EdgeInsets.fromLTRB(16, 14, 16, 4),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text('Награды', style: AppText.overline),
+        const SizedBox(height: 6),
+        Text(
+          note,
+          style: AppText.caption.copyWith(color: AppColors.textTertiary),
+        ),
+      ],
+    ),
+  );
 
   Widget _header(PersonProfile p) {
     return Padding(
@@ -403,43 +453,49 @@ class _PersonPageState extends State<PersonPage> {
   );
 
   Widget _workCard(PersonWork w) {
-    return GestureDetector(
-      onTap: () => _openWork(w),
-      behavior: HitTestBehavior.opaque,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(10),
-            child: AspectRatio(
-              aspectRatio: 2 / 3,
-              child: (w.cover != null && w.cover!.isNotEmpty)
-                  ? CachedNetworkImage(
-                      imageUrl: w.cover!,
-                      fit: BoxFit.cover,
-                      placeholder: (_, _) =>
-                          Container(color: AppColors.surface2),
-                      errorWidget: (_, _, _) =>
-                          Container(color: AppColors.surface2),
-                    )
-                  : Container(color: AppColors.surface2),
+    final known = w.inCatalogue || w.tmdbId == null;
+    return Opacity(
+      // Not in our catalogue: still part of the filmography, but there is
+      // nothing to open, so it reads a little quieter than the rest.
+      opacity: known ? 1 : 0.55,
+      child: GestureDetector(
+        onTap: () => _openWork(w),
+        behavior: HitTestBehavior.opaque,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(10),
+              child: AspectRatio(
+                aspectRatio: 2 / 3,
+                child: (w.cover != null && w.cover!.isNotEmpty)
+                    ? CachedNetworkImage(
+                        imageUrl: w.cover!,
+                        fit: BoxFit.cover,
+                        placeholder: (_, _) =>
+                            Container(color: AppColors.surface2),
+                        errorWidget: (_, _, _) =>
+                            Container(color: AppColors.surface2),
+                      )
+                    : Container(color: AppColors.surface2),
+              ),
             ),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            w.title,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: AppText.caption.copyWith(color: AppColors.textPrimary),
-          ),
-          if (w.subtitle != null && w.subtitle!.isNotEmpty)
+            const SizedBox(height: 6),
             Text(
-              w.subtitle!,
-              maxLines: 1,
+              w.title,
+              maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: AppText.caption.copyWith(fontSize: 11),
+              style: AppText.caption.copyWith(color: AppColors.textPrimary),
             ),
-        ],
+            if (w.subtitle != null && w.subtitle!.isNotEmpty)
+              Text(
+                w.subtitle!,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppText.caption.copyWith(fontSize: 11),
+              ),
+          ],
+        ),
       ),
     );
   }
@@ -467,6 +523,7 @@ IconData personSocialIcon(String? kind) => switch (kind) {
   'youtube' => Icons.play_circle_outline_rounded,
   'tiktok' || 'spotify' || 'soundcloud' => Icons.music_note_rounded,
   'facebook' => Icons.facebook_rounded,
+  'imdb' => Icons.movie_outlined,
   'twitch' => Icons.live_tv_rounded,
   'weibo' || 'threads' || 'bluesky' => Icons.public_rounded,
   'line' => Icons.chat_bubble_outline_rounded,

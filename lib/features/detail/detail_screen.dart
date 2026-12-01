@@ -3054,7 +3054,13 @@ class _DetailViewState extends State<_DetailView>
                             : context.l10n.episodes),
                 ),
                 Tab(
-                  text: isReading ? context.l10n.characters : context.l10n.cast,
+                  // A film or a series has actors, not characters: the same
+                  // tab, named for what it holds in this mode.
+                  text: isReading
+                      ? context.l10n.characters
+                      : (detail.type == ProviderType.movie
+                            ? context.l10n.actors
+                            : context.l10n.cast),
                 ),
                 Tab(text: context.l10n.relations),
               ],

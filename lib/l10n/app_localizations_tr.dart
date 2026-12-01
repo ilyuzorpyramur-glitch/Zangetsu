@@ -1959,6 +1959,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get cast => 'Yayınla';
 
   @override
+  String get actors => 'Actors';
+
+  @override
   String get playbackStats => 'Oynatma istatistikleri';
 
   @override

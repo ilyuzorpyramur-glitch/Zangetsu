@@ -1895,6 +1895,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get cast => '投屏';
 
   @override
+  String get actors => 'Actors';
+
+  @override
   String get playbackStats => '播放统计';
 
   @override

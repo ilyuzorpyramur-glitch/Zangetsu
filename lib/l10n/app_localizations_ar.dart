@@ -1959,6 +1959,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get cast => 'البث';
 
   @override
+  String get actors => 'Actors';
+
+  @override
   String get playbackStats => 'إحصاءات التشغيل';
 
   @override

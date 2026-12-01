@@ -131,6 +131,47 @@ Future<void> openRelatedTitle(
   }
 }
 
+/// Open a title we already know by id — a work from an actor's filmography —
+/// straight on its catalogue page, with no source search in between.
+///
+/// The search path in [openRelatedTitle] is right for a relation someone has
+/// only heard of; a filmography row knows the TMDb id, and searching a source
+/// by its Russian title could open the wrong film or none.
+Future<void> openCatalogueTitle(
+  BuildContext context, {
+  required String title,
+  String? cover,
+  int? malId,
+  int? anilistId,
+  int? tmdbId,
+  bool tmdbIsTv = false,
+  bool isReading = false,
+}) async {
+  final canonical = _canonicalFor(
+    isReading: isReading,
+    malId: malId,
+    anilistId: anilistId,
+    tmdbId: tmdbId,
+    tmdbIsTv: tmdbIsTv,
+  );
+  if (canonical == null) {
+    showAppToast(context, context.l10n.couldntOpenTitle(title));
+    return;
+  }
+  await Navigator.of(context).push(
+    DetailScreen.route(
+      _metaItem(
+        canonical,
+        title: title,
+        cover: cover,
+        malId: malId,
+        tmdbId: tmdbId,
+        tmdbIsTv: tmdbIsTv,
+      ),
+    ),
+  );
+}
+
 /// Exposed for tests: which catalogue entry a relation points at is the rule
 /// the whole routing turns on, and it is pure.
 @visibleForTesting

@@ -1984,6 +1984,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get cast => 'Персонажи';
 
   @override
+  String get actors => 'Актёры';
+
+  @override
   String get playbackStats => 'Статистика воспроизведения';
 
   @override

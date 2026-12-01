@@ -47,7 +47,8 @@ class RemoteCatalogue {
   /// profile is not a kids one). The same switch already governs the AniList
   /// half, so there is one age gate in the app, not two.
   bool get _nsfw {
-    if (!sl.isRegistered<PlaybackPrefs>() || !sl<PlaybackPrefs>().adultMetadata) {
+    if (!sl.isRegistered<PlaybackPrefs>() ||
+        !sl<PlaybackPrefs>().adultMetadata) {
       return false;
     }
     return !sl.isRegistered<ViewerProfileStore>() ||
@@ -82,20 +83,24 @@ class RemoteCatalogue {
   /// Which half of the catalogue a card belongs to: the server stamps every
   /// row with `media_type`, and on the mixed tab that is the only answer —
   /// the browse kind there is `movie_tv`.
-  static ZKind _itemKind(Map<String, dynamic> j, ZKind browse) => switch (j['media_type']) {
-    'movie' => ZKind.movie,
-    'tv' => ZKind.tv,
-    'dorama' => ZKind.dorama,
-    'manga' => ZKind.manga,
-    'hentai' => ZKind.hentai,
-    'book' => ZKind.book,
-    'anime' => ZKind.anime,
-    _ => browse,
-  };
+  static ZKind _itemKind(Map<String, dynamic> j, ZKind browse) =>
+      switch (j['media_type']) {
+        'movie' => ZKind.movie,
+        'tv' => ZKind.tv,
+        'dorama' => ZKind.dorama,
+        'manga' => ZKind.manga,
+        'hentai' => ZKind.hentai,
+        'book' => ZKind.book,
+        'anime' => ZKind.anime,
+        _ => browse,
+      };
 
   /// A film or series is addressed by its TMDb id; the anime half keeps its
   /// AniList id. Which one a row carries is what `media_type` says.
-  static ({String id, ZKind kind}) _identity(Map<String, dynamic> j, ZKind browse) {
+  static ({String id, ZKind kind}) _identity(
+    Map<String, dynamic> j,
+    ZKind browse,
+  ) {
     final kind = _itemKind(j, browse);
     // Books are addressed by our own catalogue row id: their showcase is
     // Flibusta's, and that book has no AniList/TMDb id to key on.
@@ -106,7 +111,9 @@ class RemoteCatalogue {
       return (id: '$rowId', kind: kind);
     }
     final tmdbId = (j['tmdb_id'] as num?)?.toInt();
-    if ((kind == ZKind.movie || kind == ZKind.tv) && tmdbId != null && tmdbId > 0) {
+    if ((kind == ZKind.movie || kind == ZKind.tv) &&
+        tmdbId != null &&
+        tmdbId > 0) {
       return (id: 'tmdb:$tmdbId', kind: kind);
     }
     final anilistId = (j['anilist_id'] as num?)?.toInt() ?? 0;
@@ -148,10 +155,7 @@ class RemoteCatalogue {
     try {
       final r = await _dio.get<Map<String, dynamic>>(
         '/api/v1/home',
-        queryParameters: {
-          'kind': _kindName(kind),
-          if (_nsfw) 'nsfw': 1,
-        },
+        queryParameters: {'kind': _kindName(kind), if (_nsfw) 'nsfw': 1},
       );
       final rows = (r.data?['rows'] as List?) ?? const [];
       return [
@@ -159,8 +163,9 @@ class RemoteCatalogue {
           HomeSection(
             title: (row['title'] ?? '') as String,
             items: [
-              for (final it in (row['items'] as List? ?? const [])
-                  .cast<Map<String, dynamic>>())
+              for (final it
+                  in (row['items'] as List? ?? const [])
+                      .cast<Map<String, dynamic>>())
                 item(it, kind: kind),
             ],
             // The row id tells the repository how to page this row in
@@ -196,7 +201,8 @@ class RemoteCatalogue {
       final r = await _dio.get<Map<String, dynamic>>(
         '/api/v1/catalog',
         queryParameters: {
-          if (search != null && search.trim().isNotEmpty) 'search': search.trim(),
+          if (search != null && search.trim().isNotEmpty)
+            'search': search.trim(),
           if (genre != null) 'genre': genre,
           if (formatCode != null) 'format': formatCode,
           if (statusCode != null) 'status': statusCode,
@@ -212,8 +218,9 @@ class RemoteCatalogue {
         },
       );
       final items = [
-        for (final it in (r.data?['items'] as List? ?? const [])
-            .cast<Map<String, dynamic>>())
+        for (final it
+            in (r.data?['items'] as List? ?? const [])
+                .cast<Map<String, dynamic>>())
           item(it, kind: kind),
       ];
       return (items: items, total: ((r.data?['total'] as num?) ?? 0).toInt());
@@ -229,10 +236,7 @@ class RemoteCatalogue {
   Future<Map<String, dynamic>> filters({ZKind kind = ZKind.anime}) async {
     final r = await _dio.get<Map<String, dynamic>>(
       '/api/v1/filters',
-      queryParameters: {
-        'kind': _kindName(kind),
-        if (_nsfw) 'nsfw': 1,
-      },
+      queryParameters: {'kind': _kindName(kind), if (_nsfw) 'nsfw': 1},
     );
     return r.data ?? const {};
   }
@@ -265,14 +269,12 @@ class RemoteCatalogue {
   Future<List<CatalogueCard>> cards({int limit = 20, int? seed}) async {
     final r = await _dio.get<Map<String, dynamic>>(
       '/api/v1/cards',
-      queryParameters: {
-        'limit': limit,
-        if (seed != null) 'seed': seed,
-      },
+      queryParameters: {'limit': limit, if (seed != null) 'seed': seed},
     );
     return [
-      for (final j in ((r.data?['items'] as List?) ?? const [])
-          .cast<Map<String, dynamic>>())
+      for (final j
+          in ((r.data?['items'] as List?) ?? const [])
+              .cast<Map<String, dynamic>>())
         CatalogueCard.fromJson(this, j),
     ];
   }
@@ -298,8 +300,9 @@ class RemoteCatalogue {
       options: Options(receiveTimeout: const Duration(seconds: 30)),
     );
     return [
-      for (final j in ((r.data?['items'] as List?) ?? const [])
-          .cast<Map<String, dynamic>>())
+      for (final j
+          in ((r.data?['items'] as List?) ?? const [])
+              .cast<Map<String, dynamic>>())
         NewsItem.fromJson(j),
     ].where((n) => n.title.isNotEmpty).toList();
   }
@@ -349,8 +352,9 @@ class RemoteCatalogue {
       queryParameters: {'kind': kind},
     );
     return [
-      for (final row in ((r.data?['rows'] as List?) ?? const [])
-          .cast<Map<String, dynamic>>())
+      for (final row
+          in ((r.data?['rows'] as List?) ?? const [])
+              .cast<Map<String, dynamic>>())
         (
           id: (row['id'] ?? '') as String,
           title: (row['title'] ?? '') as String,
@@ -396,8 +400,10 @@ class RemoteCatalogue {
 
   /// The track list of one audiobook. The server re-reads the site's page when
   /// its signed mp3 urls have expired, so this is also the "play" call.
-  Future<List<Map<String, dynamic>>> audiobookTracks(int id,
-      {bool refresh = false}) async {
+  Future<List<Map<String, dynamic>>> audiobookTracks(
+    int id, {
+    bool refresh = false,
+  }) async {
     final r = await _dio.get<Map<String, dynamic>>(
       '/api/v1/audiobook/tracks',
       queryParameters: {'title_id': id, if (refresh) 'refresh': 1},
@@ -430,6 +436,19 @@ class RemoteCatalogue {
           : {'kind': kind == ZKind.tv ? 'tv' : 'movie'},
     );
     return r.data;
+  }
+
+  /// An actor of a film or series: one server-built page (TMDB's filmography
+  /// and social links, Wikidata's awards, height and education). The phone
+  /// never calls TMDB/Wikidata itself — this catalogue owns the keys and the
+  /// cache.
+  Future<Map<String, dynamic>?> person(int tmdbId) async {
+    try {
+      final r = await _dio.get<Map<String, dynamic>>('/api/v1/people/$tmdbId');
+      return r.data;
+    } catch (_) {
+      return null;
+    }
   }
 
   /// Same title, addressed by its MAL id (the schedule's fallback identity).
@@ -506,13 +525,15 @@ class RemoteCatalogue {
       endDate: DateTime.tryParse((j['end_date'] as String?) ?? ''),
       authors: (j['authors'] as List?)?.cast<String>() ?? const [],
       authorPeople: [
-        for (final a in (j['authors_full'] as List? ?? const [])
-            .cast<Map<String, dynamic>>())
+        for (final a
+            in (j['authors_full'] as List? ?? const [])
+                .cast<Map<String, dynamic>>())
           CreditPerson.fromJson(a),
       ],
       studioCredits: [
-        for (final st in (j['studios_full'] as List? ?? const [])
-            .cast<Map<String, dynamic>>())
+        for (final st
+            in (j['studios_full'] as List? ?? const [])
+                .cast<Map<String, dynamic>>())
           StudioCredit.fromJson(st),
       ],
       airedLabel: j['aired_label'] as String?,
@@ -521,7 +542,24 @@ class RemoteCatalogue {
       malId: (j['id_mal'] as num?)?.toInt(),
       airingAt: DateTime.tryParse((j['next_airing_at'] as String?) ?? ''),
       nextEpisode: (j['next_episode'] as num?)?.toInt(),
+      // A film/series card carries its actors in `cast` (TMDB credits, billing
+      // order); anime and manga keep their characters in `characters`.
       castMembers: [
+        for (final c
+            in ((j['cast'] as List?) ?? const []).cast<Map<String, dynamic>>())
+          CastMember(
+            name: ((c['name'] ?? '') as String),
+            role: c['character'] as String?,
+            photo: c['image'] as String?,
+            person: (c['tmdb_person_id'] as num?) == null
+                ? null
+                : PersonRef(
+                    id: (c['tmdb_person_id'] as num).toInt(),
+                    source: PersonSource.tmdb,
+                    name: ((c['name'] ?? '') as String),
+                    photo: c['image'] as String?,
+                  ),
+          ),
         for (final c in chars)
           CastMember(
             name: (c['name'] ?? '') as String,
@@ -540,8 +578,9 @@ class RemoteCatalogue {
       ],
       cast: [for (final c in chars) (c['name'] ?? '') as String],
       relations: [
-        for (final r in (j['relations'] as List? ?? const [])
-            .cast<Map<String, dynamic>>())
+        for (final r
+            in (j['relations'] as List? ?? const [])
+                .cast<Map<String, dynamic>>())
           MediaRelation(
             title: (r['title'] ?? '') as String,
             cover: r['cover'] as String?,

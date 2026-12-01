@@ -605,7 +605,7 @@ Future<void> initDependencies({bool Function()? isOffline}) async {
 
   // Person pages (characters + voice actors/staff from AniList, movie/TV people
   // from TMDB), opened from the Detail screen's Cast tab.
-  sl.registerSingleton<PeopleService>(PeopleService(dio));
+  sl.registerSingleton<PeopleService>(PeopleService());
 
   // TMDB title-logo lookup for the home hero (stylized title art; falls back to
   // text when absent). Cached per title (in-memory + a persisted Hive box, so

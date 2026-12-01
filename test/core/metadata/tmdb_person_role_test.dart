@@ -14,7 +14,9 @@ class _Adapter implements HttpClientAdapter {
     return ResponseBody.fromString(
       jsonEncode(respond(o.uri)),
       200,
-      headers: {'content-type': ['application/json']},
+      headers: {
+        'content-type': ['application/json'],
+      },
     );
   }
 
@@ -24,55 +26,95 @@ class _Adapter implements HttpClientAdapter {
 
 void main() {
   PeopleService build(Object? Function(Uri uri) respond) =>
-      PeopleService(Dio()..httpClientAdapter = _Adapter(respond));
+      PeopleService(dio: Dio()..httpClientAdapter = _Adapter(respond));
 
-  const person = {
-    'name': 'Bryan Cranston',
-    'profile_path': '/p.jpg',
-    'biography': 'An actor.',
-    'known_for_department': 'Acting',
+  const payload = {
+    'tmdb_id': 17419,
+    'name': 'Брайан Крэнстон',
+    'name_original': 'Bryan Cranston',
+    'image': 'https://image.tmdb.org/t/p/w300/p.jpg',
+    'description': 'Американский актёр.',
+    'role': 'Актёр',
+    'traits': [
+      {'label': 'Дата рождения', 'value': '7 марта 1956 (70 г.)'},
+      {'label': 'Рост', 'value': '179 см'},
+    ],
+    'socials': [
+      {
+        'label': 'IMDb',
+        'url': 'https://www.imdb.com/name/nm0186505/',
+        'kind': 'imdb',
+      },
+      {'label': 'Instagram', 'url': 'https://www.instagram.com/bryancranston/', 'kind': 'instagram'},
+    ],
+    'awards': [
+      {'title': 'Премия «Эмми»', 'event': 'Награда', 'year': 2014, 'kind': 'lead'},
+      {'title': 'Премия «Золотой глобус»', 'event': 'Номинация', 'year': 2013},
+    ],
+    'awards_note': null,
+    'works': [
+      {
+        'tmdb_id': 1396,
+        'media_type': 'tv',
+        'title': 'Во все тяжкие',
+        'year': '2008',
+        'role': 'Уолтер Уайт',
+        'cover': 'https://image.tmdb.org/t/p/w342/t.jpg',
+      },
+      {
+        'tmdb_id': 11660,
+        'media_type': 'movie',
+        'title': 'Драйв',
+        'year': '2011',
+        'role': null,
+      },
+    ],
+    'works_total': 236,
   };
 
-  Object? credits(List<Map<String, Object?>> cast) => {'cast': cast};
+  Future<PersonProfile?> load(Map<String, Object?> body) => build(
+    (uri) => body,
+  ).load(const PersonRef(id: 17419, source: PersonSource.tmdb, name: 'X'));
 
-  Map<String, Object?> credit(
-    String title,
-    String character,
-    int? order,
-  ) => {
-    'title': title,
-    'poster_path': '/t.jpg',
-    'character': character,
-    'order': order,
-    'popularity': 10,
-  };
+  test('a film actor comes from the catalogue page, not from TMDB', () async {
+    final p = await load(payload);
 
-  Future<PersonProfile?> load(List<Map<String, Object?>> cast) => build(
-    (uri) => uri.path.endsWith('/combined_credits')
-        ? credits(cast)
-        : person,
-  ).load(const PersonRef(id: 1, source: PersonSource.tmdb, name: 'X'));
-
-  test('top-billed TMDB credits read as Main, the rest as Supporting', () async {
-    final p = await load([
-      credit('Breaking Bad', 'Walter White', 0),
-      credit('Malcolm', 'Hal', 5),
-    ]);
-
-    final byTitle = {for (final w in p!.works) w.title: w.subtitle};
-    expect(byTitle['Breaking Bad'], 'Main · Walter White');
-    expect(byTitle['Malcolm'], 'Supporting · Hal');
+    expect(p!.name, 'Брайан Крэнстон');
+    expect(p.nativeName, 'Bryan Cranston');
+    expect(p.subtitle, 'Актёр');
+    expect(p.traits.map((t) => t.label), ['Дата рождения', 'Рост']);
+    expect(p.socials.map((s) => s.label), ['IMDb', 'Instagram']);
   });
 
-  test('a credit with no billing order keeps the name-only line', () async {
-    final p = await load([credit('Indie Film', 'Stranger', null)]);
+  test('filmography carries the year and the role, and its TMDb identity',
+      () async {
+    final p = await load(payload);
 
-    expect(p!.works.single.subtitle, 'Stranger');
+    final byTitle = {for (final w in p!.works) w.title: w};
+    expect(byTitle['Во все тяжкие']!.subtitle, '2008 · Уолтер Уайт');
+    expect(byTitle['Во все тяжкие']!.tmdbId, 1396);
+    expect(byTitle['Во все тяжкие']!.tmdbIsTv, isTrue);
+    // A credit with no character keeps the year alone.
+    expect(byTitle['Драйв']!.subtitle, '2011');
+    expect(byTitle['Драйв']!.tmdbIsTv, isFalse);
+    // A film has no chapters to read.
+    expect(byTitle['Драйв']!.isReading, isFalse);
   });
 
-  test('a nameless credit still gets its role label', () async {
-    final p = await load([credit('Mystery Show', '', 1)]);
+  test('awards and the honest "none in the base" note both reach the page',
+      () async {
+    final p = await load(payload);
+    expect(p!.awards.map((a) => a.title),
+        ['Премия «Эмми»', 'Премия «Золотой глобус»']);
+    expect(p.awards.first.year, 2014);
+    expect(p.awardsNote, isNull);
 
-    expect(p!.works.single.subtitle, 'Main');
+    final empty = await load({
+      ...payload,
+      'awards': <Object>[],
+      'awards_note': 'Наград и номинаций в открытой базе (Wikidata) нет',
+    });
+    expect(empty!.awards, isEmpty);
+    expect(empty.awardsNote, contains('Wikidata'));
   });
 }

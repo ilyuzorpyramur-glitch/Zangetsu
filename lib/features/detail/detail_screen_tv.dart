@@ -31,9 +31,15 @@ class DetailScreenTv extends StatefulWidget {
 
 class _DetailScreenTvState extends State<DetailScreenTv> {
   int _tab = 0;
-  List<String> _tabLabels(BuildContext context) {
+  List<String> _tabLabels(BuildContext context, ProviderType? type) {
     final l = context.l10n;
-    return [l.episodes, l.cast, l.relations, l.details];
+    // A film or a series has actors; an anime card keeps its characters.
+    return [
+      l.episodes,
+      type == ProviderType.movie ? l.actors : l.cast,
+      l.relations,
+      l.details,
+    ];
   }
 
   // Episode search. The query is typed in a DIALOG (opened from the left-pane
@@ -1023,7 +1029,11 @@ class _DetailScreenTvState extends State<DetailScreenTv> {
                                     children: [
                                       for (
                                         int i = 0;
-                                        i < _tabLabels(context).length;
+                                        i <
+                                            _tabLabels(
+                                              context,
+                                              state.detail?.type,
+                                            ).length;
                                         i++
                                       )
                                         Padding(
@@ -1038,6 +1048,7 @@ class _DetailScreenTvState extends State<DetailScreenTv> {
                                                 setState(() => _tab = i),
                                             semanticLabel: _tabLabels(
                                               context,
+                                              state.detail?.type,
                                             )[i],
                                             builder: (focused) => Padding(
                                               padding:
@@ -1049,7 +1060,10 @@ class _DetailScreenTvState extends State<DetailScreenTv> {
                                               // already announces the tab name.
                                               child: ExcludeSemantics(
                                                 child: Text(
-                                                  _tabLabels(context)[i],
+                                                  _tabLabels(
+                                                    context,
+                                                    state.detail?.type,
+                                                  )[i],
                                                   style: AppText.headline.copyWith(
                                                     fontSize: 15,
                                                     // Active tab reads from bright
@@ -1089,8 +1103,10 @@ class _DetailScreenTvState extends State<DetailScreenTv> {
                                       child: TvFocusable(
                                         key: ValueKey('tv-version-$i'),
                                         variant: TvFocusVariant.pill,
-                                        onTap: () =>
-                                            _changeEpisodeVersion(context, version),
+                                        onTap: () => _changeEpisodeVersion(
+                                          context,
+                                          version,
+                                        ),
                                         semanticLabel: label,
                                         builder: (focused) => DecoratedBox(
                                           decoration: BoxDecoration(
@@ -1177,13 +1193,9 @@ class _DetailScreenTvState extends State<DetailScreenTv> {
                               // Characters are the one tab whose cards were
                               // also the one D-pad dead end: plain
                               // GestureDetector cells, nothing focusable.
-                              onOpenPerson: (ref) => Navigator.of(context)
-                                  .push(
-                                    PersonPage.route(
-                                      ref,
-                                      sourceId: item.sourceId,
-                                    ),
-                                  ),
+                              onOpenPerson: (ref) => Navigator.of(context).push(
+                                PersonPage.route(ref, sourceId: item.sourceId),
+                              ),
                               tvFocus: true,
                             ),
                             // ── Relations ──────────────────────────────────
@@ -1195,7 +1207,12 @@ class _DetailScreenTvState extends State<DetailScreenTv> {
                             ),
                             // ── Details ────────────────────────────────────
                             SingleChildScrollView(
-                              padding: const EdgeInsets.fromLTRB(48, 12, 48, 40),
+                              padding: const EdgeInsets.fromLTRB(
+                                48,
+                                12,
+                                48,
+                                40,
+                              ),
                               child: DetailsCard(
                                 statusStr: statusStr,
                                 genres: detail.genres,
@@ -1205,8 +1222,8 @@ class _DetailScreenTvState extends State<DetailScreenTv> {
                                 episodeCount: eps.length,
                                 year: detail.year,
                                 detail: detail,
-                                onOpenPerson: (ref) => Navigator.of(context)
-                                    .push(
+                                onOpenPerson: (ref) =>
+                                    Navigator.of(context).push(
                                       PersonPage.route(
                                         ref,
                                         sourceId: item.sourceId,
@@ -1478,7 +1495,8 @@ Future<void> showTvEpisodeDescriptionDialog(
       episodeDisplayTitle(ep, sourceTitle: srcTitle, number: epNum) ?? '';
   final genericLabel = l10n.episodeLabel(epNum);
   final heading =
-      titleText.isNotEmpty && titleText.toLowerCase() != genericLabel.toLowerCase()
+      titleText.isNotEmpty &&
+          titleText.toLowerCase() != genericLabel.toLowerCase()
       ? '$epNum. $titleText'
       : genericLabel;
   final desc = (ep.description != null && ep.description!.trim().isNotEmpty)

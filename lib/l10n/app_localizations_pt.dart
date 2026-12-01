@@ -1970,6 +1970,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get cast => 'Transmitir';
 
   @override
+  String get actors => 'Actors';
+
+  @override
   String get playbackStats => 'Estatísticas de reprodução';
 
   @override

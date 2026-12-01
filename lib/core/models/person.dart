@@ -123,6 +123,7 @@ class PersonProfile extends Equatable {
     this.traits = const [],
     this.socials = const [],
     this.awards = const [],
+    this.awardsNote,
   });
 
   final String name;
@@ -157,6 +158,12 @@ class PersonProfile extends Equatable {
   /// its caption under the picture.
   final List<PersonAward> awards;
 
+  /// Why there are no awards — "в открытой базе их нет". Films' people come
+  /// from TMDB, which carries no awards at all; the server checks Wikidata and
+  /// says plainly when the base has nothing, instead of inventing a prize or
+  /// silently hiding the section.
+  final String? awardsNote;
+
   @override
   List<Object?> get props => [
     name,
@@ -170,6 +177,7 @@ class PersonProfile extends Equatable {
     traits,
     socials,
     awards,
+    awardsNote,
   ];
 }
 
@@ -183,6 +191,9 @@ class PersonWork extends Equatable {
     this.subtitle,
     this.malId,
     this.anilistId,
+    this.tmdbId,
+    this.tmdbIsTv = false,
+    this.inCatalogue = true,
     this.isReading = false,
   });
 
@@ -204,10 +215,34 @@ class PersonWork extends Equatable {
   /// AniList's own id — the only identity many entries have (no MAL id).
   final int? anilistId;
 
+  /// TMDb id of a film or series, so the card opens our catalogue page with
+  /// its «Смотреть» button instead of searching a source by title.
+  final int? tmdbId;
+
+  /// True when [tmdbId] names a series (TMDb numbers the two halves apart).
+  final bool tmdbIsTv;
+
+  /// Whether this work is a row of our own catalogue. Filming credits come
+  /// from TMDB's full filmography, and most of it is not in the catalogue —
+  /// those cards stay on the page as information instead of opening a page
+  /// that has nothing behind it.
+  final bool inCatalogue;
+
   /// True for a manga or light novel. An author's page is mostly these, and
   /// they cannot be opened on a video source.
   final bool isReading;
 
   @override
-  List<Object?> get props => [title, romaji, cover, subtitle, malId, anilistId, isReading];
+  List<Object?> get props => [
+    title,
+    romaji,
+    cover,
+    subtitle,
+    malId,
+    anilistId,
+    tmdbId,
+    tmdbIsTv,
+    inCatalogue,
+    isReading,
+  ];
 }

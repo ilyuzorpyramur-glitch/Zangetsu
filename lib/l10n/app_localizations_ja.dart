@@ -1906,6 +1906,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get cast => 'キャスト';
 
   @override
+  String get actors => 'Actors';
+
+  @override
   String get playbackStats => '再生統計';
 
   @override

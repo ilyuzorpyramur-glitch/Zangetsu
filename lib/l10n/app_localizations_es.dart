@@ -1956,6 +1956,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get cast => 'Transmitir';
 
   @override
+  String get actors => 'Actors';
+
+  @override
   String get playbackStats => 'Estadísticas de reproducción';
 
   @override

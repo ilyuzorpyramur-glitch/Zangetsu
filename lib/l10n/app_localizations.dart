@@ -3738,6 +3738,12 @@ abstract class AppLocalizations {
   /// **'Cast'**
   String get cast;
 
+  /// No description provided for @actors.
+  ///
+  /// In en, this message translates to:
+  /// **'Actors'**
+  String get actors;
+
   /// No description provided for @playbackStats.
   ///
   /// In en, this message translates to:

@@ -1957,6 +1957,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get cast => 'Übertragen';
 
   @override
+  String get actors => 'Actors';
+
+  @override
   String get playbackStats => 'Wiedergabe-Stats';
 
   @override

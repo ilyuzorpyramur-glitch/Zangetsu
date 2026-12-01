@@ -1961,6 +1961,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get cast => 'Diffuser';
 
   @override
+  String get actors => 'Actors';
+
+  @override
   String get playbackStats => 'Stats de lecture';
 
   @override
