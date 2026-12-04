@@ -16,6 +16,7 @@ import '../mode/content_mode.dart';
 import '../repository/catalogue_repository.dart';
 import '../repository/source_repository.dart';
 import 'adult_catalogue.dart';
+import 'local_book_catalogue.dart';
 import 'local_manga_catalogue.dart';
 import 'anilist_catalogue.dart';
 import 'anime_catalogue.dart';
@@ -121,10 +122,10 @@ class MetadataRepository implements CatalogueRepository {
   /// Kinds whose catalogue rows still live only in the server's database
   /// (books, dramas, 18+). Until each has its own on-device source, they are
   /// read from there — everything else is built on the phone.
-  static bool _serverOnly(ZKind k) => switch (k) {
-    ZKind.book => true,
-    _ => false,
-  };
+  static bool _serverOnly(ZKind k) => false;
+
+  /// «Книги» are read straight from Flibusta on the phone now.
+  static bool _localBooks(ZKind k) => k == ZKind.book;
 
   /// 18+ video is a local catalogue (Eporner); the rest of the 18+ shelves
   /// are still being moved off the old server.
@@ -154,6 +155,12 @@ class MetadataRepository implements CatalogueRepository {
   /// «Комиксы», «Хентай манга» and «Порно комиксы» are MangaDex shelves now;
   /// chapters and pages still come from the bundled MangaDex provider.
   late final LocalMangaCatalogue _manga = LocalMangaCatalogue(
+    sl.isRegistered<Dio>() ? sl<Dio>() : Dio(),
+  );
+
+  /// «Книги»: OPDS for the shelves and search, the book page for the card,
+  /// the bundled `flibusta` provider for the text.
+  late final LocalBookCatalogue _books = LocalBookCatalogue(
     sl.isRegistered<Dio>() ? sl<Dio>() : Dio(),
   );
   final List<({String id, String name})> Function(ZKind) _searchCandidates;
@@ -529,6 +536,7 @@ class MetadataRepository implements CatalogueRepository {
     if (_nsfwLocal(k) && !_adultAllowed()) return const [];
     if (_localAdultVideo(k)) return _adult.home(k);
     if (_localManga(k)) return _manga.home(k);
+    if (_localBooks(k)) return _books.home(k);
     if (_serverOnly(k)) return _server.home(kind: k);
     final rows = _isTmdb(k)
         ? await _viaVideo(
@@ -657,6 +665,7 @@ class MetadataRepository implements CatalogueRepository {
           ? const []
           : _manga.search(query, k);
     }
+    if (_localBooks(k)) return _books.search(query, k);
     if (_serverOnly(k)) {
       final hit = await _server.catalog(
         search: query,
@@ -722,6 +731,7 @@ class MetadataRepository implements CatalogueRepository {
     final items = switch (more.kind) {
       'zm_adult' => await _adult.browseRow(_browseKind(), rowId, page),
       'zm_manga_local' => await _manga.browseRow(_browseKind(), rowId, page),
+      'zm_books' => await _books.browseRow(rowId, page),
       'zm_video' => await _viaVideo((c) => c.browseRow(rowId, page)),
       'zm_dorama' => await _viaVideo(
         (c) => c is TmdbCatalogue
@@ -786,6 +796,7 @@ class MetadataRepository implements CatalogueRepository {
           ? const []
           : _manga.search(query, k);
     }
+    if (_localBooks(k)) return _books.search(query, k);
     if (_serverOnly(k)) {
       final hit = await _server.catalog(search: query, kind: k, perPage: 30);
       return hit.items;
@@ -840,6 +851,24 @@ class MetadataRepository implements CatalogueRepository {
     return _server.detail(j, url: url, kind: c.kind);
   }
 
+  /// The book card from Flibusta's own page, plus the chapter list the
+  /// bundled `flibusta` provider builds from the book's text.
+  Future<MediaDetail> _localBookDetail(ZCanonical c) async {
+    final d = await _books.detail(c);
+    final bookId = c.id.startsWith('fl:') ? c.id.substring(3) : c.id;
+    try {
+      final chapters = await _src.episodes(
+        'flibusta://title/$bookId',
+        sourceId: 'flibusta',
+      );
+      if (chapters.isEmpty) return d;
+      return d.copyWith(episodes: chapters, sourceId: 'flibusta');
+    } catch (e) {
+      debugPrint('[metadata] flibusta chapters failed: $e');
+      return d;
+    }
+  }
+
   /// Metadata from MangaDex plus its chapter list from the bundled provider.
   /// Reading needs the provider's real chapter urls — the metadata API knows
   /// the counts but not what is actually readable.
@@ -882,6 +911,7 @@ class MetadataRepository implements CatalogueRepository {
     }
     if (_localAdultVideo(c.kind)) return _adult.detail(c);
     if (_localManga(c.kind)) return _localMangaDetail(c);
+    if (_localBooks(c.kind)) return _localBookDetail(c);
     final sw = Stopwatch()..start();
     final via = _isTmdb(c.kind) ? 'video' : 'anime';
     AppLogger.instance.log(
