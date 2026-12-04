@@ -226,7 +226,6 @@ class _CardStackState extends State<_CardStack>
   );
   Offset _flightFrom = Offset.zero;
   Offset _flightTo = Offset.zero;
-  bool _liked = false;
 
   @override
   void dispose() {
@@ -252,7 +251,6 @@ class _CardStackState extends State<_CardStack>
 
   Future<void> _fly(bool liked) async {
     if (_flying || _index >= widget.cards.length) return;
-    _liked = liked;
     _flightFrom = _drag;
     _flightTo = Offset(liked ? 520 : -520, _drag.dy - 40);
     _flying = true;
@@ -339,73 +337,11 @@ class _CardStackState extends State<_CardStack>
             },
           ),
         ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(24, 14, 24, 18),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-            children: [
-              _RoundAction(
-                icon: Icons.close_rounded,
-                tooltip: context.l10n.cardsSkip,
-                onTap: () => _fly(false),
-              ),
-              _RoundAction(
-                icon: Icons.favorite_rounded,
-                tooltip: context.l10n.cardsLike,
-                highlighted: _liked,
-                onTap: () => _fly(true),
-              ),
-              _RoundAction(
-                icon: Icons.info_outline_rounded,
-                tooltip: context.l10n.cardsDetails,
-                onTap: () => widget.onOpen(_top),
-              ),
-            ],
-          ),
-        ),
       ],
     );
   }
 }
 
-class _RoundAction extends StatelessWidget {
-  const _RoundAction({
-    required this.icon,
-    required this.tooltip,
-    required this.onTap,
-    this.highlighted = false,
-  });
-
-  final IconData icon;
-  final String tooltip;
-  final VoidCallback onTap;
-  final bool highlighted;
-
-  @override
-  Widget build(BuildContext context) {
-    return Tooltip(
-      message: tooltip,
-      child: Material(
-        color: highlighted ? AppColors.accent : AppColors.surface2,
-        shape: const CircleBorder(),
-        child: InkWell(
-          customBorder: const CircleBorder(),
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Icon(
-              icon,
-              size: 26,
-              color: highlighted ? Colors.white : AppColors.textPrimary,
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// A single card: artwork, then — three seconds in — the trailer.
 class _CardFace extends StatefulWidget {
   const _CardFace({
     super.key,
@@ -524,7 +460,10 @@ class _CardFaceState extends State<_CardFace> {
               Positioned(
                 left: 18,
                 right: 18,
-                bottom: 18,
+                // The dock floats over the body (extendBody), so its height
+                // arrives as MediaQuery bottom padding. Without it the card's
+                // title and description sat underneath the dock.
+                bottom: 18 + MediaQuery.paddingOf(context).bottom,
                 child: _CardText(card: card),
               ),
               if (_showTrailer)
@@ -675,6 +614,23 @@ class _CardText extends StatelessWidget {
             style: AppText.body.copyWith(color: Colors.white.withValues(alpha: 0.86)),
           ),
         ],
+        const SizedBox(height: 12),
+        Row(
+          children: [
+            Icon(
+              Icons.swipe_rounded,
+              size: 16,
+              color: Colors.white.withValues(alpha: 0.55),
+            ),
+            const SizedBox(width: 6),
+            Expanded(
+              child: Text(
+                'Вправо — в «Мой список», влево — дальше',
+                style: AppText.caption.copyWith(color: Colors.white54),
+              ),
+            ),
+          ],
+        ),
       ],
     );
   }

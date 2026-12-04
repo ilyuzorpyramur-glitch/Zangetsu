@@ -101,8 +101,8 @@ Future<AuthRouteDecision> _selectLaunchAuthRoute() async {
           // the root app exists — it needs its own delegates or every label here
           // would silently fall back to English in the Russian build.
           localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          locale: LocaleController.locale,
+          supportedLocales: const [Locale('ru')],
+          locale: const Locale('ru'),
           home: Builder(
             builder: (context) => Scaffold(
               body: Center(
@@ -982,10 +982,11 @@ class _WatchAppState extends State<WatchApp> with WidgetsBindingObserver {
         theme: buildAppTheme(),
         debugShowCheckedModeBanner: false,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        locale: LocaleController.locale,
-        localeResolutionCallback: (locale, supported) =>
-            resolveAppLocale(locale, supported),
+        // Hataru speaks Russian only: the language picker is gone, and every
+        // device boots into the one shipped locale whatever its system
+        // language is.
+        supportedLocales: const [Locale('ru')],
+        locale: const Locale('ru'),
         scaffoldMessengerKey: shellFeatures ? rootMessengerKey : null,
         navigatorKey: rootNavigatorKey,
         navigatorObservers: [

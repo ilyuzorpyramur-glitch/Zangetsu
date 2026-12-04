@@ -10,6 +10,7 @@ import '../repository/source_repository.dart';
 import '../state/active_source_cubit.dart';
 import '../zmode/zmode_ids.dart';
 import '../zmode/zmode_prefs.dart';
+import '../app_mode.dart';
 import 'content_mode.dart';
 
 /// App-wide content mode (anime | manga | novel), persisted across launches.
@@ -30,10 +31,23 @@ class ContentModeCubit extends Cubit<ContentMode> {
     final stored = box.get('mode') as String?;
     if (stored == null) return ContentMode.anime;
     try {
-      return ContentMode.values.byName(stored);
+      final mode = ContentMode.values.byName(stored);
+      return _videoOnlyOnTv(mode);
     } catch (_) {
       return ContentMode.anime;
     }
+  }
+
+  /// The TV build carries video only: a stored reading mode (restored from a
+  /// phone's settings sync) becomes Anime instead of opening a manga section
+  /// the remote cannot navigate.
+  static ContentMode _videoOnlyOnTv(ContentMode mode) {
+    if (sl.isRegistered<AppMode>() &&
+        sl<AppMode>().isTv &&
+        contentGroupOf(mode) != ContentGroup.moviesTv) {
+      return ContentMode.anime;
+    }
+    return mode;
   }
 
   /// True if [id] is a currently-loaded source. [SourceRepository] is
@@ -86,6 +100,7 @@ class ContentModeCubit extends Cubit<ContentMode> {
   void ensureSourceForMode() => _fallBackToModeSource(state);
 
   Future<void> setMode(ContentMode m) async {
+    m = _videoOnlyOnTv(m);
     if (m == state) return;
     // Capture the outgoing mode/source BEFORE emitting or restoring anything
     // — read after a restore, this would park the newly-restored source

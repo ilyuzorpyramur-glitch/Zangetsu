@@ -108,7 +108,9 @@ class _ProfileLaunchGateState extends State<ProfileLaunchGate> {
     // trust the count once this account's profiles have loaded: right after
     // a first sign-in the list can still be the phone's single local one.
     final onlyOne = store.isLoadedForCurrentUser && store.profiles.length == 1;
-    if (checkLaunchPreference && store.askOnLaunch && !onlyOne) {
+    // The owner wants the "who is watching?" question on every cold start
+    // when there is more than one profile — no preference can switch it off.
+    if (checkLaunchPreference && !onlyOne) {
       _pickerShown = true;
       if (mounted) _showPicker();
       return;

@@ -18,19 +18,9 @@ class LocaleController {
 
   /// Selectable UI locales. First is English (source). Chinese is split into
   /// Simplified (`zh_CN`) and Traditional (`zh_TW`).
+  /// Hataru ships one language: Russian. Kept as a list because the settings
+  /// backup and the (now hidden) picker code still read it.
   static const List<(String tag, String nativeName)> options = [
-    ('en', 'English'),
-    ('ja', '日本語'),
-    ('zh_CN', '简体中文'),
-    ('zh_TW', '繁體中文'),
-    ('es', 'Español'),
-    ('de', 'Deutsch'),
-    ('fr', 'Français'),
-    ('it', 'Italiano'),
-    ('pt', 'Português'),
-    ('tr', 'Türkçe'),
-    ('id', 'Bahasa Indonesia'),
-    ('ar', 'العربية'),
     ('ru', 'Русский'),
   ];
 
@@ -55,11 +45,8 @@ class LocaleController {
   /// Whether the user left language on "System (auto)".
   static bool get followsSystem => tag == systemTag;
 
-  /// Override for [MaterialApp.locale], or null to follow the device.
-  static Locale? get locale {
-    if (followsSystem) return null;
-    return localeFromTag(tag);
-  }
+  /// Hataru is Russian-only regardless of a stored tag.
+  static Locale? get locale => const Locale('ru');
 
   /// Persist an override (`en`, `ja`, …) or [systemTag]/null for device.
   static Future<void> setTag(String? value) async {

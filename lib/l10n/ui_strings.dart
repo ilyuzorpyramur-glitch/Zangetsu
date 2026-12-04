@@ -20,7 +20,8 @@ extension DockTabL10n on DockTab {
         DockTab.history => context.l10n.history,
         DockTab.sources => context.l10n.sources,
         DockTab.search => context.l10n.search,
-        DockTab.profile => context.l10n.profile,
+        // The tab is the switcher between profiles now, not a profile page.
+        DockTab.profile => 'Профили',
       };
 }
 

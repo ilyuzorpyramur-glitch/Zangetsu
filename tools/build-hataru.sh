@@ -6,10 +6,14 @@
 # values. The release build is obfuscated and its symbols are kept outside the
 # APK so a crash can still be decoded.
 #
-#   tools/build-hataru.sh            # build the current version from pubspec
+#   tools/build-hataru.sh            # phone (arm64) build
+#   tools/build-hataru.sh tv         # Android TV build (armeabi-v7a, leanback)
+#   tools/build-hataru.sh both       # both, one after the other
 #
-# Expected keys in the env file (each optional):
-#   HATARU_TMDB_KEY=...             TMDB v3 key (falls back to the bundled one)
+# The TV build is the same app: TV mode is detected at runtime from the
+# device (UI_MODE_TYPE_TELEVISION + leanback) and the manifest already
+# carries the LEANBACK_LAUNCHER entry and banner. Only the ABI differs —
+# most Android TV boxes are 32-bit ARM.
 set -eu
 
 HERE="$(cd "$(dirname "$0")/.." && pwd)"
@@ -21,10 +25,30 @@ fi
 VER="$(sed -n 's/^version: *//p' "$HERE/pubspec.yaml" | cut -d+ -f1)"
 cd "$HERE"
 
-set -- --release --target-platform android-arm64 -PnoDiscord \
-  --obfuscate --split-debug-info="build/symbols/$VER"
+DEFINES=""
 if [ -n "${HATARU_TMDB_KEY:-}" ]; then
-  set -- "$@" --dart-define=HATARU_TMDB_KEY="$HATARU_TMDB_KEY"
+  DEFINES="--dart-define=HATARU_TMDB_KEY=$HATARU_TMDB_KEY"
 fi
 
-flutter build apk "$@"
+build_phone() {
+  # shellcheck disable=SC2086
+  flutter build apk --release --target-platform android-arm64 -PnoDiscord \
+    --obfuscate --split-debug-info="build/symbols/$VER-phone" $DEFINES
+  cp build/app/outputs/flutter-apk/app-release.apk "build/Hataru-$VER-phone.apk"
+  echo "phone: build/Hataru-$VER-phone.apk"
+}
+
+build_tv() {
+  # shellcheck disable=SC2086
+  flutter build apk --release --target-platform android-arm -PnoDiscord \
+    --obfuscate --split-debug-info="build/symbols/$VER-tv" $DEFINES
+  cp build/app/outputs/flutter-apk/app-release.apk "build/Hataru-$VER-tv.apk"
+  echo "tv: build/Hataru-$VER-tv.apk"
+}
+
+case "${1:-phone}" in
+  phone) build_phone ;;
+  tv) build_tv ;;
+  both) build_phone; build_tv ;;
+  *) echo "usage: $0 [phone|tv|both]" >&2; exit 2 ;;
+esac

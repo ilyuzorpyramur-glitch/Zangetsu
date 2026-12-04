@@ -171,7 +171,16 @@ class _MyListScreenTvState extends State<MyListScreenTv> {
 
   Widget _ownListBody(BuildContext context) {
     return BlocBuilder<MyListCubit, List<MyListEntry>>(
-      builder: (context, entries) {
+      builder: (context, all) {
+        // The TV build is video only: manga/novel entries saved on the phone
+        // must not appear where the remote cannot open them.
+        final entries = all
+            .where(
+              (e) =>
+                  e.item.type == ProviderType.anime ||
+                  e.item.type == ProviderType.movie,
+            )
+            .toList(growable: false);
         if (entries.isEmpty) {
           return EmptyState(
             icon: Icons.bookmark_outline,

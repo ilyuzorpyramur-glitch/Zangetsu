@@ -35,7 +35,7 @@ import '../downloads/downloads_screen.dart';
 import '../history/history_screen.dart';
 import '../profiles/profile_lock_gate.dart';
 import '../profiles/viewer_profiles_screen.dart';
-import '../profiles/viewer_profile_home_screen.dart';
+import '../profiles/profiles_tab_screen.dart';
 import '../auth/auth_cubit.dart';
 import '../home/cubit/home_cubit.dart';
 import '../home/home_screen.dart';
@@ -149,16 +149,8 @@ class _RootShellState extends State<RootShell>
     activeDockTab: _selectedTab,
     deferStartupPrompts: true,
   );
-  late final _profilePage = ViewerProfileHomeScreen(
-    onProfileSelected: () {
-      setState(() => _deferTabsForPicker = true);
-      _onTabSelected(DockTab.home);
-    },
-    onPickerClosed: () {
-      if (mounted && _deferTabsForPicker) {
-        setState(() => _deferTabsForPicker = false);
-      }
-    },
+  late final _profilePage = ProfilesTabScreen(
+    onProfileSelected: () => _onTabSelected(DockTab.home),
   );
   SearchScreen _searchPage = const SearchScreen(showBack: false);
 

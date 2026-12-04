@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../core/app_mode.dart';
 import '../../core/di/injector.dart';
 import '../../core/profiles/profile_lock_store.dart';
 import '../../core/profiles/profile_lock_remote.dart';
@@ -10,6 +11,7 @@ import '../../core/profiles/viewer_profile.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text.dart';
 import '../../l10n/l10n.dart';
+import '../sync/tv_unlock_dialog.dart';
 
 /// Reuses authentication only for the active profile. Switching back to a
 /// locked profile requires biometric/PIN verification again.
@@ -549,6 +551,17 @@ class _PinUnlockSheetState extends State<_PinUnlockSheet> {
     setState(() => _busy = false);
   }
 
+  Future<void> _unlockFromPhone() async {
+    final unlocked = await showTvQrUnlockDialog(
+      context,
+      profileId: widget.profile.id,
+      profileName: widget.profile.name,
+    );
+    if (!unlocked || !mounted) return;
+    widget.locks.markUnlocked(widget.profile.id);
+    Navigator.of(context).pop(true);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -633,6 +646,12 @@ class _PinUnlockSheetState extends State<_PinUnlockSheet> {
                 ),
             ],
           ),
+          if (sl.isRegistered<AppMode>() && sl<AppMode>().isTv)
+            TextButton.icon(
+              onPressed: _busy ? null : _unlockFromPhone,
+              icon: const Icon(Icons.qr_code_rounded),
+              label: const Text('Разблокировать с телефона'),
+            ),
           TextButton(
             onPressed: _busy
                 ? null

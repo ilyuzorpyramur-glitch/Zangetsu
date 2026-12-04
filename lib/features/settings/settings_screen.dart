@@ -28,13 +28,8 @@ import '../player/tv_exo_spike_screen.dart';
 import '../../core/di/injector.dart';
 import '../../core/platform/apple_tv.dart';
 import '../../core/playback/external_player.dart';
-import '../../core/playback/my_list.dart';
 import '../../core/playback/playback_prefs.dart';
-import '../../core/playback/watch_history.dart';
-import '../auth/reconnect.dart';
 import '../../core/privacy/incognito_mode.dart';
-import '../../core/profiles/viewer_profile.dart';
-import '../../core/profiles/viewer_profile_avatar.dart';
 import '../../core/playback/search_prefs.dart';
 import '../../core/playback/subtitle_language.dart';
 import '../../core/aniyomi/aniyomi_provider.dart';
@@ -49,13 +44,12 @@ import 'poster_card_settings_screen.dart';
 import 'home_rows_screen.dart';
 import 'nav_tabs_screen.dart';
 import 'reader_settings_screen.dart';
-import 'discord_settings_screen.dart';
 import 'torrent_settings_screen.dart';
 import '../../core/provider/provider_downloader.dart';
 import '../../core/provider/provider_registry.dart';
 import '../../core/state/active_source_cubit.dart';
 import '../../core/theme/app_colors.dart';
-import '../../core/locale/app_language_picker.dart';
+
 import '../../l10n/l10n.dart';
 import '../home/cubit/home_cubit.dart';
 import '../../l10n/ui_strings.dart';
@@ -65,19 +59,14 @@ import '../../core/ui/app_dialog.dart';
 import '../../core/ui/settings_widgets.dart';
 import '../../core/tv/tv_list_focusable.dart';
 import '../../core/ui/dock_visibility.dart';
-import '../../core/ui/team_section.dart';
-import '../auth/auth_cubit.dart';
 import '../backup/backup_screen.dart';
-import '../watch_together/ui/watch_party_lobby_screen.dart';
-import '../watch_together/watch_together_controller.dart';
-import '../profiles/viewer_profiles_screen.dart';
+import '../sync/sync_screen.dart';
+import '../sync/tv_sync_screen.dart';
 import '../onboarding/how_it_works.dart';
 import '../notify/subscriptions_screen.dart';
 import 'tracker_settings_screen.dart';
-import '../sources/sources_screen.dart';
 import 'player_controls_screen.dart';
 import 'native_player_cache_screen.dart';
-import 'connections_screen_tv.dart';
 import 'settings_search_index.dart';
 import 'cubit/settings_cubit.dart';
 import '../../core/tv/tv_focusable.dart';
@@ -622,102 +611,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
     if (mounted) setState(() {});
   }
 
-  /// One Settings entry for both the active viewer profile and the account.
-  Widget _accountCard(BuildContext context) {
-    final profiles = sl<ViewerProfileStore>();
-    return BlocBuilder<AuthCubit, AuthState>(
-      builder: (context, auth) => ValueListenableBuilder<ViewerProfile?>(
-        valueListenable: profiles.active,
-        builder: (context, active, _) {
-          final profile = active ?? profiles.activeProfile;
-          return Padding(
-            padding: const EdgeInsets.only(bottom: 10),
-            child: SettingsCard(
-              children: [
-                _accountRow(
-                  onTap: () => _push(const ViewerProfilesScreen()),
-                  autofocus: _isTv,
-                  semanticLabel: context.l10n.settingsProfilesAndAccount,
-                  avatar: CircleAvatar(
-                    radius: 24,
-                    backgroundColor: viewerProfileAvatarColor(profile.avatar),
-                    child: ProfileAvatarFace(
-                      profile: profile,
-                      photoUrl: profilePhotoForFace(
-                        profile: profile,
-                        accountPhotoUrl: auth.avatarUrl,
-                      ),
-                      iconSize: 24,
-                      photoDiameter: 48,
-                    ),
-                  ),
-                  title: context.l10n.settingsProfilesAndAccount,
-                  subtitle: profile.name,
-                  trailing: const Icon(
-                    Icons.chevron_right_rounded,
-                    color: AppColors.textTertiary,
-                    size: 20,
-                  ),
-                ),
-              ],
-            ),
-          );
-        },
-      ),
-    );
-  }
-
-  Widget _accountRow({
-    required VoidCallback onTap,
-    required Widget avatar,
-    required String title,
-    required String subtitle,
-    required Widget trailing,
-    bool autofocus = false,
-    String? semanticLabel,
-  }) {
-    final content = Padding(
-      padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
-      child: Row(
-        children: [
-          avatar,
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: AppText.headline.copyWith(fontSize: 16),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  subtitle,
-                  style: AppText.caption,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 10),
-          trailing,
-        ],
-      ),
-    );
-    if (_isTv) {
-      return TvListFocusable(
-        autofocus: autofocus,
-        semanticLabel: semanticLabel ?? title,
-        onTap: onTap,
-        child: ExcludeSemantics(child: content),
-      );
-    }
-    return InkWell(onTap: onTap, child: content);
-  }
-
   /// A plain grey value shown at the row's trailing edge (before the chevron).
   /// Used for e.g. "Rows", "Off", "2 linked".
   Widget _value(String text) => Row(
@@ -807,6 +700,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
       subtitle: l10n.backupAndRestoreSubtitle,
       keywords: 'backup restore export import save cloud',
       onTap: () => _push(const BackupScreen()),
+    ),
+    _SettingsEntry(
+      section: SettingsSection.account,
+      icon: Icons.sync_rounded,
+      title: 'Синхронизация с ТВ',
+      subtitle: _isTv
+          ? 'Показать QR: телефон перенесёт список, прогресс и настройки'
+          : 'Сканировать QR на телевизоре и перенести данные по Wi-Fi',
+      keywords: 'sync tv wifi qr перенос синхронизация телевизор телефон',
+      onTap: () => _push(
+        _isTv ? const TvSyncScreen() : const SyncScreen(),
+      ),
     ),
     // Sources are bundled with the app now: there is nothing to add or
     // manage in Settings, so no entry is listed here.
@@ -1031,23 +936,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
         if (mounted) setState(() {});
       },
     ),
-    _SettingsEntry(
-      section: SettingsSection.interface,
-      group: l10n.settingsGroupLanguage,
-      icon: Icons.language_rounded,
-      title: l10n.appLanguage,
-      subtitle: l10n.appLanguageSubtitle,
-      keywords: l10n.appLanguageKeywords,
-      trailing: _value(appLanguageValueLabel(context)),
-      onTap: () async {
-        if (_isTv) {
-          await pickAppLanguageTv(context);
-        } else {
-          await pickAppLanguagePhone(context);
-        }
-        if (mounted) setState(() {});
-      },
-    ),
     if (Platform.isAndroid)
       _SettingsEntry(
         section: SettingsSection.notifications,
@@ -1219,9 +1107,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               if (!_isTv) children.add(_searchField(query));
               if (query.isEmpty) {
                 // Browse view: account row + one tappable row per section.
-                children
-                  ..add(_accountCard(context))
-                  ..addAll(_categoryRows(entries));
+                children.addAll(_categoryRows(entries));
               } else {
                 // Search cuts across every section (unchanged behaviour).
                 children.addAll(_buildSettingsList(entries, query));
