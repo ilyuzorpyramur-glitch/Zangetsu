@@ -88,7 +88,7 @@ class _TvPlaybackLoadErrorDialog extends StatelessWidget {
         onPrimary = () => Navigator.pop(context);
       case TvPlaybackLoadFailureKind.episodeNotAvailable:
         title = failure.detail == null
-            ? "Couldn't load this episode"
+            ? l10n.tvCouldntLoadEpisode
             : l10n.tvCouldntCheckEverySource;
         body = failure.detail ?? l10n.noSourcesFoundForThisEpisode;
         primaryLabel = l10n.ok;

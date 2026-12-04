@@ -446,7 +446,7 @@ class _TvExoPlayerScreenState extends State<TvExoPlayerScreen> {
     setState(() {
       _resolvingEpisode = false;
       _error = failure.kind == TvPlaybackLoadFailureKind.generic
-          ? "Couldn't load this episode."
+          ? context.l10n.tvCouldntLoadEpisode
           : null;
     });
     if (_loadErrorDialogOpen) return;
