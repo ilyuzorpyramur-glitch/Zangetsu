@@ -53,7 +53,6 @@ import '../detail/detail_screen.dart';
 import '../player/tv_playback_launch.dart';
 import '../search/browse_sources_screen.dart';
 import '../sources/providers_hub_screen.dart';
-import '../sources/source_picker_row_actions.dart';
 import 'home_screen.dart' show HomeLoadedEmptyView;
 import 'see_all_screen.dart';
 import 'cubit/home_cubit.dart';
@@ -221,17 +220,6 @@ class _HomeScreenTvState extends State<HomeScreenTv> {
     };
   }
 
-  void _selectHomeCatalogueSource(String sourceId) {
-    if (sourceId == _sourceCatalogueSourceId) return;
-    setState(() {
-      _sourceCatalogueSourceId = sourceId;
-      _sourceCatalogueSections = const [];
-    });
-    unawaited(
-      HomeCataloguePrefs.setSourceIdFor(sl<ContentModeCubit>().state, sourceId),
-    );
-  }
-
   void _setSourceCatalogueSections(List<HomeSection> sections) {
     if (!mounted || !_sourceCatalogueSelected) return;
     setState(() => _sourceCatalogueSections = sections);
@@ -250,18 +238,6 @@ class _HomeScreenTvState extends State<HomeScreenTv> {
   }
 
   Widget _homeCatalogueToolbar() {
-    final sourceId = _sourceCatalogueSourceId;
-    final sourceIsAvailable =
-        sourceId != null &&
-        sl.isRegistered<SourceRepository>() &&
-        sl<SourceRepository>().loadedSources.any(
-          (source) => source.id == sourceId,
-        );
-    final showSource =
-        _sourceCatalogueSelected &&
-        sourceIsAvailable &&
-        !HomeCataloguePrefs.stremioSelected;
-
     // Every video section the TV build carries, in the owner's order. The
     // first two share ContentMode.anime and differ by stream kind; the rest
     // are their own local catalogues.
@@ -385,31 +361,6 @@ class _HomeScreenTvState extends State<HomeScreenTv> {
               ),
             ),
             const SizedBox(width: 12),
-            if (showSource)
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Text(
-                    'Source · ',
-                    style: TextStyle(color: AppColors.textSecondary),
-                  ),
-                  SourceSwitcher(
-                    currentId: sourceId,
-                    onChanged: _selectHomeCatalogueSource,
-                    trailingBuilder: (id) => SourcePickerRowActions(
-                      sourceId: id,
-                      onCloudflareSolved: (solvedId) async {
-                        if (!mounted || solvedId != _sourceCatalogueSourceId) {
-                          return;
-                        }
-                        await _sourceCatalogueController.refresh();
-                      },
-                    ),
-                  ),
-                ],
-              )
-            else
-              const SizedBox(width: 42),
           ],
         ),
       ),
@@ -649,12 +600,6 @@ class _HomeScreenTvState extends State<HomeScreenTv> {
           return null;
         }
       });
-
-  void _openBrowseSources() {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(builder: (_) => const BrowseSourcesScreen()),
-    );
-  }
 
   /// Open the full-grid "See All" view of a browse row.
   /// to the TV variant when [AppMode.isTv]; a paginable row (Aniyomi
@@ -1015,7 +960,6 @@ class _HomeScreenTvState extends State<HomeScreenTv> {
                 },
               ),
               wrapButton: _tvWrapButton,
-              onBrowseSources: _openBrowseSources,
             ),
           ),
         if (history.isNotEmpty)
@@ -1104,7 +1048,6 @@ class _HomeScreenTvState extends State<HomeScreenTv> {
                 },
               ),
               wrapButton: _tvWrapButton,
-              onBrowseSources: _openBrowseSources,
             ),
           ),
         if (history.isNotEmpty)

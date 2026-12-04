@@ -576,7 +576,7 @@ class TmdbCatalogue implements VideoCatalogue {
           if (g is Map && g['name'] is String) g['name'] as String,
       ],
       episodes: isTv
-          ? _tvEpisodes(m, c)
+          ? await _tvEpisodes(m, c, id)
           : [
               Episode(
                 id: '1',
@@ -689,7 +689,11 @@ class TmdbCatalogue implements VideoCatalogue {
   /// Seasons 1..n in order, episodes numbered continuously across them, so
   /// "episode 11" of a 10-episode-season show is S2E1. Specials (season 0)
   /// are skipped.
-  static List<Episode> _tvEpisodes(Map<String, dynamic> m, ZCanonical c) {
+  Future<List<Episode>> _tvEpisodes(
+    Map<String, dynamic> m,
+    ZCanonical c,
+    String id,
+  ) async {
     final seasons =
         (m['seasons'] as List? ?? const [])
             .whereType<Map>()
@@ -700,6 +704,31 @@ class TmdbCatalogue implements VideoCatalogue {
               b['season_number'] as int,
             ),
           );
+    // Episode names live one request deeper than the show: /tv/{id}/season/{n}.
+    // Fetched in parallel and best-effort — a failed season keeps the numbered
+    // stub rather than emptying the list.
+    final names = <String, String>{};
+    if (seasons.length <= 12) {
+      final fetched = await Future.wait([
+        for (final s in seasons)
+          _get('/tv/$id/season/${s['season_number']}', {
+            'language': 'ru-RU',
+          }).catchError((Object _) => null),
+      ]);
+      for (final season in fetched) {
+        final eps = season?['episodes'];
+        if (eps is! List) continue;
+        for (final e in eps) {
+          if (e is! Map) continue;
+          final number = (e['episode_number'] as num?)?.toInt();
+          final name = (e['name'] as String?)?.trim();
+          if (number != null && name != null && name.isNotEmpty) {
+            final key = '${season?['season_number']}:$number';
+            names[key] = name;
+          }
+        }
+      }
+    }
     final out = <Episode>[];
     var n = 0;
     for (final s in seasons) {
@@ -707,10 +736,11 @@ class TmdbCatalogue implements VideoCatalogue {
       final season = s['season_number'] as int;
       for (var i = 1; i <= count; i++) {
         n++;
+        final name = names['$season:$i'];
         out.add(
           Episode(
             id: '$n',
-            title: 'S$season · E$i',
+            title: name ?? 'S$season · E$i',
             number: n.toDouble(),
             url: ZmodeIds.episodeUrl(c, n),
             season: season,

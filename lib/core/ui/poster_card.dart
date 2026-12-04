@@ -234,8 +234,16 @@ bool posterTitleInside(
   MediaItem? item,
 }) {
   PosterCardScope.watch(context);
-  return switch (_posterPrefs?.posterTitlePlacement ??
-      PosterTitlePlacement.adaptive) {
+  final placement =
+      _posterPrefs?.posterTitlePlacement ?? PosterTitlePlacement.adaptive;
+  if (placement == PosterTitlePlacement.adaptive &&
+      sl.isRegistered<AppMode>() &&
+      sl<AppMode>().isTv) {
+    // Ten-foot cards always carry the title on the artwork: text under a
+    // poster is unreadable from the sofa and the owner asked for it inside.
+    return true;
+  }
+  return switch (placement) {
     PosterTitlePlacement.adaptive => item?.sourceId == 'stremio' ? false : wide,
     PosterTitlePlacement.inside => true,
     PosterTitlePlacement.below => false,

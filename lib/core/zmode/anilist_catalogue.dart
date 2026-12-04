@@ -69,6 +69,9 @@ class AniListCatalogue implements AnimeCatalogue {
       // airingAt as well as the number: an episode count with no date is a
       // fact nobody needs, a countdown is the reason to open the page.
       'nextAiringEpisode{episode airingAt} '
+      // Episode names as the streaming services list them; the fallback when a
+      // source hands back bare numbers.
+      'streamingEpisodes{ title } '
       'averageScore popularity favourites format duration source countryOfOrigin '
       'isAdult synonyms startDate{year month day} endDate{year month day} '
       // Ranked, so the page can show the ones voters actually agreed on and
@@ -495,11 +498,17 @@ class AniListCatalogue implements AnimeCatalogue {
     }
     if (n == null || n <= 0) return const [];
     final word = c.kind == ZKind.anime ? 'Episode' : 'Chapter';
+    final streaming = (m['streamingEpisodes'] as List? ?? const [])
+        .whereType<Map>()
+        .map((e) => (e['title'] as String?)?.trim())
+        .whereType<String>()
+        .where((t) => t.isNotEmpty)
+        .toList();
     return [
       for (var i = 1; i <= n; i++)
         Episode(
           id: '$i',
-          title: '$word $i',
+          title: i <= streaming.length ? streaming[i - 1] : '$word $i',
           number: i.toDouble(),
           url: ZmodeIds.episodeUrl(c, i),
         ),

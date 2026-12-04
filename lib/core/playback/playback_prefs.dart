@@ -5,6 +5,9 @@ import 'package:flutter/services.dart';
 import 'package:hive/hive.dart';
 import 'package:watch_app/core/hive/safe_box.dart';
 
+import '../app_mode.dart';
+import '../di/injector.dart';
+
 /// Subtitle font families bundled in the app (registered in pubspec's
 /// `flutter: fonts:`). Used by the player's Subtitle-style font picker; the
 /// stored value is the mpv `sub-font` family name. The leading empty entry is
@@ -261,8 +264,17 @@ class PlaybackPrefs {
   Box get _box => Hive.box(boxName);
 
   /// Preferred stream quality: 'auto'|'highest'|'1080p'|'720p'|'480p'.
-  String get defaultQuality =>
-      _box.get('defaultQuality', defaultValue: 'auto') as String;
+  ///
+  /// TV starts on the best stream the source has: a 10-foot screen makes a
+  /// soft 480p obvious, and the owner asked for maximum available quality.
+  /// Only an explicit saved choice overrides it.
+  String get defaultQuality {
+    final stored = _box.get('defaultQuality') as String?;
+    if (stored != null && stored.isNotEmpty) return stored;
+    final tv = sl.isRegistered<AppMode>() && sl<AppMode>().isTv;
+    return tv ? 'highest' : 'auto';
+  }
+
   Future<void> setDefaultQuality(String value) =>
       _box.put('defaultQuality', value);
 

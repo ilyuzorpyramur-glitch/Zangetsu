@@ -346,7 +346,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
       return;
     }
     await SharePlus.instance.share(
-      ShareParams(files: [XFile(file.path)], subject: context.l10n.logsShareSubject),
+      ShareParams(
+        files: [XFile(file.path)],
+        subject: context.l10n.logsShareSubject,
+      ),
     );
   }
 
@@ -709,13 +712,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ? 'Показать QR: телефон перенесёт список, прогресс и настройки'
           : 'Сканировать QR на телевизоре и перенести данные по Wi-Fi',
       keywords: 'sync tv wifi qr перенос синхронизация телевизор телефон',
-      onTap: () => _push(
-        _isTv ? const TvSyncScreen() : const SyncScreen(),
-      ),
+      onTap: () => _push(_isTv ? const TvSyncScreen() : const SyncScreen()),
     ),
     // Sources are bundled with the app now: there is nothing to add or
     // manage in Settings, so no entry is listed here.
-    if (Platform.isAndroid) ...[
+    // Sources are an implementation detail on TV by the owner's request:
+    // no update prompts, no extension switches in the ten-foot UI.
+    if (Platform.isAndroid && !_isTv) ...[
       _SettingsEntry(
         section: SettingsSection.advanced,
         icon: Icons.update_rounded,

@@ -15,6 +15,10 @@ class PrivacySettingsScreen extends StatefulWidget {
 }
 
 class _PrivacySettingsScreenState extends State<PrivacySettingsScreen> {
+  /// Sources are not part of the TV UI: the TV hub only keeps the catalogue
+  /// switch, which is what the 18+ sections need.
+  bool get _isTv => sl.isRegistered<AppMode>() && sl<AppMode>().isTv;
+
   bool get _nsfw => sl<PlaybackPrefs>().nsfwSources;
   bool get _nsfwAni => sl<PlaybackPrefs>().showNsfwAniyomi;
   bool get _adultMeta => sl<PlaybackPrefs>().adultMetadata;
@@ -153,17 +157,18 @@ class _PrivacySettingsScreenState extends State<PrivacySettingsScreen> {
           ),
           SettingsCard(
             children: [
-              SettingsTile(
-                icon: Icons.shield_outlined,
-                title: context.l10n.enableNSFWSources2,
-                subtitle: context.l10n.showSourcesMarked18,
-                onTap: () => _onNsfwChanged(!_nsfw),
-                trailing: Switch.adaptive(
-                  value: _nsfw,
-                  activeThumbColor: AppColors.accent,
-                  onChanged: _onNsfwChanged,
+              if (!_isTv)
+                SettingsTile(
+                  icon: Icons.shield_outlined,
+                  title: context.l10n.enableNSFWSources2,
+                  subtitle: context.l10n.showSourcesMarked18,
+                  onTap: () => _onNsfwChanged(!_nsfw),
+                  trailing: Switch.adaptive(
+                    value: _nsfw,
+                    activeThumbColor: AppColors.accent,
+                    onChanged: _onNsfwChanged,
+                  ),
                 ),
-              ),
               SettingsTile(
                 icon: Icons.no_adult_content_outlined,
                 title: context.l10n.adultCatalogue,
@@ -178,26 +183,28 @@ class _PrivacySettingsScreenState extends State<PrivacySettingsScreen> {
                   onChanged: (v) => _onAdultMetaChanged(v ?? false),
                 ),
               ),
-              SettingsTile(
-                icon: Icons.extension_outlined,
-                title: context.l10n.showNSFWSources,
-                subtitle: context.l10n.adultAniyomiExtensions,
-                onTap: () => _onNsfwAniChanged(!_nsfwAni),
-                trailing: Switch.adaptive(
-                  value: _nsfwAni,
-                  activeThumbColor: AppColors.accent,
-                  onChanged: _onNsfwAniChanged,
+              if (!_isTv)
+                SettingsTile(
+                  icon: Icons.extension_outlined,
+                  title: context.l10n.showNSFWSources,
+                  subtitle: context.l10n.adultAniyomiExtensions,
+                  onTap: () => _onNsfwAniChanged(!_nsfwAni),
+                  trailing: Switch.adaptive(
+                    value: _nsfwAni,
+                    activeThumbColor: AppColors.accent,
+                    onChanged: _onNsfwAniChanged,
+                  ),
                 ),
-              ),
             ],
           ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(24, 8, 24, 0),
-            child: Text(
-              context.l10n.sourcesMarked18Hidden,
-              style: AppText.caption,
+          if (!_isTv)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 8, 24, 0),
+              child: Text(
+                context.l10n.sourcesMarked18Hidden,
+                style: AppText.caption,
+              ),
             ),
-          ),
         ],
       ),
     );

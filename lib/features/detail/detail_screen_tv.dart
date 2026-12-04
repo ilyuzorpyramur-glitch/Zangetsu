@@ -38,7 +38,6 @@ class _DetailScreenTvState extends State<DetailScreenTv> {
       l.episodes,
       type == ProviderType.movie ? l.actors : l.cast,
       l.relations,
-      l.details,
     ];
   }
 
@@ -911,28 +910,6 @@ class _DetailScreenTvState extends State<DetailScreenTv> {
                                   ),
                                 ),
                               ),
-                              // Z Mode: matched source + "Wrong title?" — lets
-                              // the user override the resolved source, same as
-                              // the phone view.
-                              if (ZmodeIds.isZ(widget.item.url)) ...[
-                                const SizedBox(height: 10),
-                                MatchLine(
-                                  canonical: ZmodeIds.parseShow(
-                                    widget.item.url,
-                                  )!,
-                                  title: detail.title,
-                                  altTitle: detail.englishTitle,
-                                  malId: detail.malId,
-                                  metadataAliases: [
-                                    if (detail.englishTitle != null)
-                                      detail.englishTitle!,
-                                    if (detail.nativeTitle != null)
-                                      detail.nativeTitle!,
-                                    ...detail.synonyms,
-                                  ],
-                                ),
-                                const SizedBox(height: 10),
-                              ],
                               const SizedBox(height: 10),
                               // Episode search — under Play/Download (tester
                               // request). Opens the type-dialog; the active
@@ -1219,32 +1196,6 @@ class _DetailScreenTvState extends State<DetailScreenTv> {
                               seasons: state.seasons,
                               onOpen: _openRelation,
                               tvFocus: true,
-                            ),
-                            // ── Details ────────────────────────────────────
-                            SingleChildScrollView(
-                              padding: const EdgeInsets.fromLTRB(
-                                48,
-                                12,
-                                48,
-                                40,
-                              ),
-                              child: DetailsCard(
-                                statusStr: statusStr,
-                                genres: detail.genres,
-                                studios: detail.studios,
-                                studioCredits: detail.studioCredits,
-                                authorPeople: detail.authorPeople,
-                                episodeCount: eps.length,
-                                year: detail.year,
-                                detail: detail,
-                                onOpenPerson: (ref) =>
-                                    Navigator.of(context).push(
-                                      PersonPage.route(
-                                        ref,
-                                        sourceId: item.sourceId,
-                                      ),
-                                    ),
-                              ),
                             ),
                           ],
                         ),

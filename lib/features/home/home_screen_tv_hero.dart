@@ -17,7 +17,6 @@ class _TvHero extends StatefulWidget {
     required this.onInfo,
     required this.onToggleList,
     required this.wrapButton,
-    required this.onBrowseSources,
   });
 
   /// Featured titles the hero rotates through (Apple-TV style).
@@ -31,7 +30,6 @@ class _TvHero extends StatefulWidget {
   final void Function(MediaItem) onPlay;
   final void Function(MediaItem) onInfo;
   final void Function(MediaItem) onToggleList;
-  final VoidCallback onBrowseSources;
   final Widget Function(
     Widget child,
     VoidCallback onTap, {
@@ -210,26 +208,36 @@ class _TvHeroState extends State<_TvHero> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    ConstrainedBox(
-                      constraints: BoxConstraints(
-                        maxWidth: mq.size.width * 0.5,
-                        maxHeight: 112,
-                      ),
-                      child: _logoUrl != null
-                          ? Align(
-                              alignment: AlignmentDirectional.centerStart,
-                              child: CachedNetworkImage(
+                    // Anchored to the LEFT from the first frame: the logo is
+                    // aligned here rather than inside its own box, so a
+                    // late-loading image can never paint in the middle and
+                    // then snap left when it arrives.
+                    Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(
+                          maxWidth: mq.size.width * 0.5,
+                          maxHeight: 112,
+                        ),
+                        child: _logoUrl != null
+                            ? CachedNetworkImage(
                                 imageUrl: _logoUrl!,
                                 cacheManager: AppImageCache.manager,
+                                width: mq.size.width * 0.5,
+                                height: 112,
                                 fit: BoxFit.contain,
                                 alignment: AlignmentDirectional.centerStart
                                     .resolve(Directionality.of(context)),
                                 memCacheWidth: memW,
                                 fadeInDuration: Duration.zero,
+                                // Reserve the block while bytes arrive so the
+                                // copy below never shifts up and down.
+                                placeholder: (_, _) =>
+                                    const SizedBox(width: double.infinity),
                                 errorWidget: (_, _, _) => _titleText(),
-                              ),
-                            )
-                          : _titleText(),
+                              )
+                            : _titleText(),
+                      ),
                     ),
                     const SizedBox(height: 16),
                     _metaLine(item),
@@ -261,15 +269,6 @@ class _TvHeroState extends State<_TvHero> {
                           ),
                           () => widget.onInfo(item),
                           semanticLabel: context.l10n.tvDetails,
-                        ),
-                        const SizedBox(width: 14),
-                        widget.wrapButton(
-                          _glassBtn(
-                            Icons.extension_outlined,
-                            context.l10n.sources,
-                          ),
-                          widget.onBrowseSources,
-                          semanticLabel: context.l10n.sources,
                         ),
                       ],
                     ),

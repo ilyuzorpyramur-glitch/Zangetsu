@@ -339,7 +339,7 @@ class AniListApi {
           : null;
       if (name == null || name.isEmpty) continue;
       final img = (node is Map && node['image'] is Map)
-          ? node['image']['medium'] as String?
+          ? (node['image']['large'] ?? node['image']['medium']) as String?
           : null;
       final id = (node is Map) ? (node['id'] as num?)?.toInt() : null;
       out.add(
@@ -569,7 +569,7 @@ class AniListApi {
             : null;
         if (name == null || name.isEmpty) continue;
         final img = (node is Map && node['image'] is Map)
-            ? node['image']['medium'] as String?
+            ? (node['image']['large'] ?? node['image']['medium']) as String?
             : null;
         final vas = e['voiceActors'];
         final vaMap = (vas is List && vas.isNotEmpty && vas.first is Map)
