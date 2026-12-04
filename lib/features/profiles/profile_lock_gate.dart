@@ -770,7 +770,7 @@ class _PinSetupSheetState extends State<_PinSetupSheet> {
       if (_legacyCurrent
           ? value.isEmpty
           : !ProfileLockStore.isValidNewPin(value)) {
-        setState(() => _error = 'Enter your current PIN.');
+        setState(() => _error = 'Введите текущий пин-код.');
         return;
       }
       setState(() {
@@ -785,7 +785,7 @@ class _PinSetupSheetState extends State<_PinSetupSheet> {
         _error = null;
       });
     } else {
-      setState(() => _error = 'Enter all $_pinLength digits.');
+      setState(() => _error = 'Введите все $_pinLength цифры.');
     }
   }
 
@@ -795,7 +795,7 @@ class _PinSetupSheetState extends State<_PinSetupSheet> {
     }
     final pin = _pin.text.trim();
     if (!ProfileLockStore.isValidNewPin(pin)) {
-      setState(() => _error = 'Choose a 4 or 6 digit PIN.');
+      setState(() => _error = 'Выберите пин-код из 4 или 6 цифр.');
       return;
     }
     if (pin != _confirm.text.trim()) {
@@ -816,7 +816,7 @@ class _PinSetupSheetState extends State<_PinSetupSheet> {
       if (!ok) {
         setState(() {
           _busy = false;
-          _error = 'Choose a 4 or 6 digit PIN.';
+          _error = 'Выберите пин-код из 4 или 6 цифр.';
         });
         return;
       }
@@ -1210,7 +1210,7 @@ class _PinRecoverySheetState extends State<_PinRecoverySheet> {
   Future<void> _recover() async {
     if (_busy) return;
     if (!ProfileLockStore.isValidNewPin(_pin.text.trim())) {
-      setState(() => _error = 'Choose a 4 or 6 digit PIN.');
+      setState(() => _error = 'Выберите пин-код из 4 или 6 цифр.');
       return;
     }
     if (_pin.text.trim() != _confirm.text.trim()) {

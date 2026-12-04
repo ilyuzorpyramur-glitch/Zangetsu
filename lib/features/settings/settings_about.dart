@@ -73,6 +73,15 @@ class _AboutSettingsScreenState extends State<AboutSettingsScreen> {
 
 /// The app header: the clean logo mark, name and version floating on the page
 /// (no grey box), then the lead-developer card.
+String _buildLabel() {
+  final channel = kBuildChannel.isNotEmpty
+      ? kBuildChannel
+      : (sl.isRegistered<AppMode>() && sl<AppMode>().isTv ? 'tv' : 'phone');
+  final commit = kBuildCommit.isEmpty ? '' : ' · $kBuildCommit';
+  final build = kAppBuild.isEmpty ? '' : '+$kAppBuild';
+  return 'v$kAppVersion$build · $channel$commit';
+}
+
 class _ProfileCard extends StatelessWidget {
   const _ProfileCard();
 
@@ -86,7 +95,7 @@ class _ProfileCard extends StatelessWidget {
         Text(kAppName, style: AppText.largeTitle.copyWith(fontSize: 25)),
         const SizedBox(height: 3),
         Text(
-          'v$kAppVersion',
+          _buildLabel(),
           style: AppText.caption.copyWith(color: AppColors.textTertiary),
         ),
       ],

@@ -8,6 +8,15 @@ const String kAppName = 'Hataru';
 /// pre-boot fallback.
 String kAppVersion = '1.0.0';
 
+/// Which build this is — `phone` or `tv` — baked in by
+/// tools/build-hataru.sh. Empty in a plain `flutter run`, where the screen
+/// falls back to the runtime device type.
+const String kBuildChannel = String.fromEnvironment('HATARU_CHANNEL');
+
+/// Short commit the APK was built from, so a test build is identifiable on
+/// the device without opening the repo.
+const String kBuildCommit = String.fromEnvironment('HATARU_COMMIT');
+
 /// Build number behind [kAppVersion], e.g. `13108`. Kept separate because
 /// [kAppVersion] is user-facing (Settings shows `v2.0.0`) and goes out as the
 /// Simkl `app-version` header, and neither wants a build number. A log report

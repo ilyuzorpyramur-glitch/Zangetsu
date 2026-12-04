@@ -8,6 +8,12 @@
     <!-- Requested only when the user starts custom phone voice search. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO"/>
     <uses-feature android:name="android.hardware.microphone" android:required="false"/>
+    <!-- QR scanning in the local Wi-Fi sync (mobile_scanner brings no
+         permission of its own: without this the scan page shows nothing but
+         an error). required=false keeps the app installable on TVs. -->
+    <uses-permission android:name="android.permission.CAMERA"/>
+    <uses-feature android:name="android.hardware.camera" android:required="false"/>
+    <uses-feature android:name="android.hardware.camera.autofocus" android:required="false"/>
     <!-- Download progress notification (Android 13+). -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <!-- In-app update: install the downloaded APK via the system installer. -->

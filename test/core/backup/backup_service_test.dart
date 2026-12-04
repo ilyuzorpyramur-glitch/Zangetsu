@@ -44,10 +44,14 @@ class FakeSettingsBackup implements SettingsBackup {
   bool mergeCalled = false;
 
   @override
-  Map<String, dynamic> build() => {'fake': 'settings'};
+  Map<String, dynamic> build({Set<String> exclude = const {}}) =>
+      {'fake': 'settings'};
 
   @override
-  Future<void> merge(Map<String, dynamic> data) async {
+  Future<void> merge(
+    Map<String, dynamic> data, {
+    Set<String> exclude = const {},
+  }) async {
     mergeCalled = true;
   }
 

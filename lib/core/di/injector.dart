@@ -44,7 +44,7 @@ import '../privacy/incognito_mode.dart';
 import '../profiles/viewer_profile.dart';
 import '../profiles/profile_lock_store.dart';
 import '../profiles/profile_lock_remote.dart';
-import '../profiles/synced_profile_lock_store.dart';
+import '../profiles/local_profile_lock_store.dart';
 import '../profiles/profile_avatar_uploader.dart';
 import '../search/title_suggestion_service.dart';
 import '../ui/animation_prefs.dart';
@@ -326,21 +326,8 @@ Future<void> initDependencies({bool Function()? isOffline}) async {
       },
     ),
   );
-  sl.registerSingleton<ProfileLockStore>(
-    SyncedProfileLockStore(
-      remote: PostgrestProfileLockRemote(vpsClient, cloudAccessToken),
-      currentUserId: currentUserId,
-      isOffline: isOffline,
-      onGrantsChanged: (grants) {
-        if (grants.isEmpty) {
-          vpsClient.headers.remove('x-profile-grants');
-        } else {
-          vpsClient.headers['x-profile-grants'] = jsonEncode(grants);
-        }
-      },
-      isolateGuestData: () => sl<ViewerProfileStore>().isolateGuestData(),
-    ),
-  );
+  // No account, no server: the lock verifier lives on this device only.
+  sl.registerSingleton<ProfileLockStore>(LocalProfileLockStore());
   String currentProfileId() => sl<ViewerProfileStore>().dataProfileId;
 
   await ResumeStore.init();
@@ -877,8 +864,7 @@ Future<void> initDependencies({bool Function()? isOffline}) async {
       LibraryBackup(),
       SettingsBackup(),
       stremio: () => sl<StremioBackup>(),
-      authorize: () => (sl<ProfileLockStore>() as SyncedProfileLockStore)
-          .requireBackupAccess(),
+      authorize: () => sl<ProfileLockStore>().requireBackupAccess(),
     ),
   );
   sl.registerSingleton<SourcesSync>(

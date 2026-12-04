@@ -41,12 +41,20 @@ class ContentModeCubit extends Cubit<ContentMode> {
   /// The TV build carries video only: a stored reading mode (restored from a
   /// phone's settings sync) becomes Anime instead of opening a manga section
   /// the remote cannot navigate.
+  /// The TV build shows video only and, by default, no adult sections:
+  /// 18+ is a phone surface. Flip [kAdultVideoOnTv] when the owner decides
+  /// otherwise — nothing else depends on the value.
+  static const bool kAdultVideoOnTv = false;
+
+  static bool _isAdultVideo(ContentMode mode) =>
+      mode == ContentMode.hentaiVideo || mode == ContentMode.porn;
+
   static ContentMode _videoOnlyOnTv(ContentMode mode) {
-    if (sl.isRegistered<AppMode>() &&
-        sl<AppMode>().isTv &&
-        contentGroupOf(mode) != ContentGroup.moviesTv) {
+    if (!sl.isRegistered<AppMode>() || !sl<AppMode>().isTv) return mode;
+    if (contentGroupOf(mode) != ContentGroup.moviesTv) {
       return ContentMode.anime;
     }
+    if (!kAdultVideoOnTv && _isAdultVideo(mode)) return ContentMode.anime;
     return mode;
   }
 

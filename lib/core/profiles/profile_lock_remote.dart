@@ -8,23 +8,23 @@ class ProfileLockException implements Exception {
 
   String get message => switch (code) {
     'biometric_cancelled' =>
-      'Fingerprint was not enabled. Try again or cancel.',
-    'invalid_pin' => 'Choose a 4 or 6 digit PIN.',
-    'verification_failed' => 'Incorrect PIN or recovery code.',
-    'rate_limited' => 'Too many attempts. Please try again later.',
-    'sign_in_required' => 'Sign in to use a synced profile lock.',
+      'Отпечаток не включён. Попробуйте ещё раз или отмените.',
+    'invalid_pin' => 'Выберите пин-код из 4 или 6 цифр.',
+    'verification_failed' => 'Неверный пин-код или код восстановления.',
+    'rate_limited' => 'Слишком много попыток. Попробуйте позже.',
+    'sign_in_required' => 'Войдите, чтобы пользоваться синхронизированным замком профиля.',
     'online_required' =>
-      'Connect to the internet to check this profile’s lock.',
+      'Подключитесь к интернету, чтобы проверить замок профиля.',
     'offline_pin_unavailable' =>
-      'Connect once and unlock this profile with its PIN to enable offline access on this device.',
+      'Один раз подключитесь к интернету и откройте профиль пин-кодом, чтобы включить офлайн-доступ на этом устройстве.',
     'device_limit' =>
-      'Too many fingerprint devices. Change the PIN to reset them.',
-    'profile_not_found' => 'This profile is no longer available.',
+      'Слишком много устройств с отпечатком. Смените пин-код, чтобы сбросить их.',
+    'profile_not_found' => 'Этот профиль больше недоступен.',
     'profile_locked' =>
-      'Unlock every locked profile before accessing a full backup.',
+      'Откройте все закрытые профили, прежде чем делать полный бэкап.',
     'backup_other_account' =>
-      'This device has profile data from another account. A full backup cannot verify that account’s locks.',
-    _ => 'Could not check the profile lock. Please try again.',
+      'На этом устройстве есть данные профилей другого аккаунта. Полный бэкап не может проверить их замки.',
+    _ => 'Не удалось проверить замок профиля. Попробуйте ещё раз.',
   };
   @override
   String toString() => 'ProfileLockException($code)';

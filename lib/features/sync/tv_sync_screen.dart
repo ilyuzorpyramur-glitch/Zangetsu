@@ -9,6 +9,7 @@ import '../../core/lansync/lan_sync.dart';
 import '../../core/profiles/profile_lock_store.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text.dart';
+import '../../core/tv/tv_alert_dialog.dart';
 import '../../core/tv/tv_back_button.dart';
 
 /// TV half of the local sync. Shows a QR that a phone on the same Wi-Fi scans
@@ -69,6 +70,7 @@ class TvQrPanelState extends State<TvQrPanel> {
   String? _error;
   String _status = 'Ждём телефон…';
   bool _starting = true;
+  bool _confirming = false;
 
   @override
   void initState() {
@@ -112,15 +114,57 @@ class TvQrPanelState extends State<TvQrPanel> {
     setState(() => _status = message);
   }
 
-  Future<bool> _onUnlock(String profileId) async {
+  /// A phone that scanned the code asks to open the profile. Scanning proves
+  /// presence in the room, not that this is the owner's phone, so the TV asks
+  /// first and remembers the answer only for this QR session.
+  Future<bool> _onUnlock(String profileId, String? deviceName) async {
     if (widget.unlockProfileId == null || profileId != widget.unlockProfileId) {
       return false;
     }
+    if (_confirming) return false;
+    _confirming = true;
+    var confirmed = false;
+    try {
+      final name = (deviceName == null || deviceName.trim().isEmpty)
+          ? 'Телефон'
+          : deviceName.trim();
+      final profileName = widget.unlockProfileName ?? 'этот профиль';
+      confirmed =
+          await showDialog<bool>(
+            context: context,
+            barrierDismissible: false,
+            builder: (dialogContext) => TvAlertDialog(
+              title: 'Разблокировать профиль?',
+              body: Text(
+                '$name просит открыть «$profileName» на телевизоре. '
+                'Разрешить только своему телефону.',
+                textAlign: TextAlign.center,
+              ),
+              actions: [
+                TvAlertAction(
+                  label: 'Отклонить',
+                  onTap: () => Navigator.of(dialogContext).pop(false),
+                ),
+                TvAlertAction(
+                  label: 'Разрешить',
+                  primary: true,
+                  autofocus: true,
+                  onTap: () => Navigator.of(dialogContext).pop(true),
+                ),
+              ],
+            ),
+          ) ??
+          false;
+    } finally {
+      _confirming = false;
+    }
+    if (!confirmed || !mounted) return false;
     final locks = sl.isRegistered<ProfileLockStore>()
         ? sl<ProfileLockStore>()
         : null;
     locks?.markUnlocked(profileId);
     widget.onUnlocked?.call(profileId);
+    setState(() => _status = 'Профиль разблокирован с телефона');
     return true;
   }
 

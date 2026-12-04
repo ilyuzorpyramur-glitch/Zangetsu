@@ -117,11 +117,19 @@ class LanSyncPayload {
     'list_status',
   };
 
+  /// `viewer_profiles` is excluded from the settings half on purpose: the
+  /// snapshot carries one explicit profiles codec instead, so there is a
+  /// single writer and a predictable merge.
+  static const Set<String> _settingsExcluded = {'viewer_profiles'};
+
   static Map<String, dynamic> build() => {
     'app': app,
     'version': version,
     'createdAt': DateTime.now().toUtc().toIso8601String(),
-    'settings': SettingsBackup().build(),
+    'settings': SettingsBackup().build(exclude: _settingsExcluded),
+    'profiles': sl.isRegistered<ViewerProfileStore>()
+        ? sl<ViewerProfileStore>().exportLocalSnapshot()
+        : null,
     'library': LibraryBackup().build(),
   };
 
@@ -140,14 +148,21 @@ class LanSyncPayload {
     }
     final settings = data['settings'];
     if (settings is Map) {
-      await SettingsBackup().merge(Map<String, dynamic>.from(settings));
+      await SettingsBackup().merge(
+        Map<String, dynamic>.from(settings),
+        exclude: _settingsExcluded,
+      );
+    }
+    final profiles = data['profiles'];
+    if (profiles is Map && sl.isRegistered<ViewerProfileStore>()) {
+      await sl<ViewerProfileStore>().mergeLocalSnapshot(
+        Map<String, dynamic>.from(profiles),
+      );
     }
     final library = data['library'];
     if (library is Map) {
       await LibraryBackup().merge(Map<String, dynamic>.from(library));
     }
-    // The profile list lives in the settings bundle; make the running store
-    // pick the new list up without a restart.
     if (sl.isRegistered<ViewerProfileStore>()) {
       try {
         await sl<ViewerProfileStore>().loadForUser(attemptRemote: false);
@@ -166,9 +181,10 @@ class LanSyncServer {
 
   final String deviceName;
 
-  /// Called when the phone asks to unlock [profileId] on this device. Returns
-  /// true when the unlock was accepted.
-  final Future<bool> Function(String profileId)? onUnlock;
+  /// Called when a phone not yet trusted in this session asks to unlock
+  /// [profileId]. The TV must ask its viewer before returning true; only then
+  /// does the caller become trusted for the rest of the session.
+  final Future<bool> Function(String profileId, String? deviceName)? onUnlock;
 
   /// Human-readable progress for the receiving screen.
   final void Function(String message)? onEvent;
@@ -176,6 +192,11 @@ class LanSyncServer {
   HttpServer? _server;
   LanSyncEndpoint? _endpoint;
   Timer? _expiry;
+
+  /// Peer address -> the profile it was allowed to open, for this session.
+  /// Trust is per profile on purpose: approving "open my profile" must not
+  /// let the same phone open a different, still-locked profile.
+  final _trusted = <String, String>{};
 
   LanSyncEndpoint? get endpoint => _endpoint;
 
@@ -235,9 +256,14 @@ class LanSyncServer {
         case 'POST /unlock':
           final body = await _readJson(request);
           final id = body['profile'];
+          final device = body['device'] is String
+              ? body['device'] as String
+              : null;
+          final peer = request.connectionInfo?.remoteAddress.address ?? '';
           var ok = false;
           if (id is String && onUnlock != null) {
-            ok = await onUnlock!(id);
+            ok = _trusted[peer] == id ? true : await onUnlock!(id, device);
+            if (ok && peer.isNotEmpty) _trusted[peer] = id;
           }
           if (ok) onEvent?.call('Профиль разблокирован с телефона');
           await _writeJson(response, {'ok': ok});
@@ -291,14 +317,21 @@ class LanSyncServer {
     await response.close();
   }
 
+  static const int _maxBody = 64 * 1024 * 1024;
+
   static Future<Map<String, dynamic>> _readJson(HttpRequest request) async {
-    final raw = await request.fold<List<int>>(
-      <int>[],
-      (a, b) => a..addAll(b),
-    );
-    if (raw.length > 64 * 1024 * 1024) {
+    // Check the declared size BEFORE allocating, then cap the fold as well:
+    // a lying or chunked upload must not be able to exhaust the heap.
+    final declared = request.contentLength;
+    if (declared > _maxBody) {
       throw const LanSyncException('Слишком большой файл синхронизации');
     }
+    final raw = await request.fold<List<int>>(<int>[], (a, chunk) {
+      if (a.length + chunk.length > _maxBody) {
+        throw const LanSyncException('Слишком большой файл синхронизации');
+      }
+      return a..addAll(chunk);
+    });
     final decoded = jsonDecode(utf8.decode(raw));
     if (decoded is! Map) throw const LanSyncException('Пустые данные');
     return Map<String, dynamic>.from(decoded);
@@ -343,9 +376,12 @@ class LanSyncServer {
 
 /// Client half: runs on the phone that scanned the QR.
 class LanSyncClient {
-  LanSyncClient(this.endpoint);
+  LanSyncClient(this.endpoint, {this.deviceName = 'Телефон'});
 
   final LanSyncEndpoint endpoint;
+
+  /// Shown on the receiving TV in its "allow this phone?" prompt.
+  final String deviceName;
 
   Future<LanSyncHello> hello() async {
     final json = await _get('/hello');
@@ -362,7 +398,10 @@ class LanSyncClient {
   Future<Map<String, dynamic>> pull() => _get('/pull');
 
   Future<bool> unlock(String profileId) async {
-    final json = await _post('/unlock', {'profile': profileId});
+    final json = await _post(
+      '/unlock',
+      {'profile': profileId, 'device': deviceName},
+    );
     return json['ok'] == true;
   }
 

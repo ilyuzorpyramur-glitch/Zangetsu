@@ -75,7 +75,7 @@ void main() {
     final calls = <String>[];
     final server = LanSyncServer(
       deviceName: 'tv',
-      onUnlock: (id) async {
+      onUnlock: (id, device) async {
         calls.add(id);
         return id == 'me';
       },
@@ -86,6 +86,32 @@ void main() {
       expect(await client.unlock('me'), isTrue);
       expect(await client.unlock('someone-else'), isFalse);
       expect(calls, ['me', 'someone-else']);
+    } finally {
+      await server.stop();
+    }
+  }, timeout: const Timeout(Duration(seconds: 30)));
+
+  test('a rejected unlock is not remembered; an accepted one is', () async {
+    final asks = <String?>[];
+    var allow = false;
+    final server = LanSyncServer(
+      deviceName: 'tv',
+      onUnlock: (id, device) async {
+        asks.add(device);
+        return allow;
+      },
+    );
+    final endpoint = await server.start();
+    try {
+      final client = LanSyncClient(endpoint, deviceName: 'Pixel');
+      expect(await client.unlock('me'), isFalse);
+      expect(await client.unlock('me'), isFalse);
+      expect(asks, ['Pixel', 'Pixel']);
+      allow = true;
+      expect(await client.unlock('me'), isTrue);
+      // Trusted for this session: no second prompt on the TV.
+      expect(await client.unlock('me'), isTrue);
+      expect(asks, ['Pixel', 'Pixel', 'Pixel']);
     } finally {
       await server.stop();
     }

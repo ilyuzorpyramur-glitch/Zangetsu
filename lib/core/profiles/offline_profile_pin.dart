@@ -14,7 +14,7 @@ class OfflineProfilePin {
 
   final FlutterSecureStorage _storage;
   final _pending = <String, Future<void>>{};
-  static const _iterations = 100000;
+  static const _iterations = 600000;
 
   Future<void> save(String key, String pin, int version) async {
     // The server versions each PIN change. An existing verifier for the

@@ -312,7 +312,11 @@ class _QrScanPageState extends State<_QrScanPage> {
       body: Stack(
         fit: StackFit.expand,
         children: [
-          MobileScanner(controller: _controller, onDetect: _onDetect),
+          MobileScanner(
+            controller: _controller,
+            onDetect: _onDetect,
+            errorBuilder: (context, error) => _CameraError(error: error),
+          ),
           IgnorePointer(
             child: Center(
               child: Container(
@@ -338,6 +342,45 @@ class _QrScanPageState extends State<_QrScanPage> {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Shown instead of the viewfinder when the camera cannot be used — most
+/// often because the permission was denied. Without this the page is a black
+/// rectangle and the user has no way to tell what went wrong.
+class _CameraError extends StatelessWidget {
+  const _CameraError({required this.error});
+
+  final MobileScannerException error;
+
+  @override
+  Widget build(BuildContext context) {
+    final denied = error.errorCode == MobileScannerErrorCode.permissionDenied;
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(28),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              denied ? Icons.no_photography_outlined : Icons.videocam_off_outlined,
+              color: Colors.white70,
+              size: 48,
+            ),
+            const SizedBox(height: 16),
+            Text(
+              denied
+                  ? 'Нет доступа к камере. Разрешите камеру для Hataru в '
+                        'настройках Android и вернитесь сюда.'
+                  : 'Камера недоступна на этом устройстве. Откройте экран '
+                        'синхронизации на телевизоре и повторите попытку.',
+              textAlign: TextAlign.center,
+              style: AppText.body.copyWith(color: Colors.white),
+            ),
+          ],
+        ),
       ),
     );
   }

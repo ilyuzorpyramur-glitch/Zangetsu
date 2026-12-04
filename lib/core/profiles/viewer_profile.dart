@@ -710,6 +710,53 @@ class ViewerProfileStore {
         for (final profile in profiles ?? _profiles) profile.toJson(),
       ]);
 
+  /// Explicit profile codec for the LAN transfer. The settings bundle no
+  /// longer carries `viewer_profiles`: a snapshot must have exactly one
+  /// profiles writer, or a merge turns into a race between two sources of
+  /// truth.
+  Map<String, dynamic> exportLocalSnapshot() => {
+    'profiles': [for (final p in _readLocal('local')) p.toJson()],
+    'active': _box.get(_activeKey('local')),
+    'askOnLaunch': askOnLaunch,
+  };
+
+  /// Merges a snapshot from another device. The sender wins on a shared id
+  /// (it is the snapshot), everything local-only stays; the default profile
+  /// is kept first. Never touches locks — those are device-local.
+  Future<void> mergeLocalSnapshot(Map<String, dynamic> data) async {
+    final incoming = <String, ViewerProfile>{};
+    for (final raw in (data['profiles'] as List? ?? const [])) {
+      if (raw is! Map) continue;
+      try {
+        final profile = ViewerProfile.fromJson(
+          Map<String, dynamic>.from(raw),
+        );
+        incoming[profile.id] = profile;
+      } catch (_) {
+        // One malformed row must not sink the whole transfer.
+      }
+    }
+    if (incoming.isEmpty) return;
+    final merged = <String, ViewerProfile>{
+      for (final p in _readLocal('local')) p.id: p,
+      ...incoming,
+    };
+    final list = merged.values.toList();
+    final defaultIndex = list.indexWhere((p) => p.id == kDefaultProfileId);
+    if (defaultIndex > 0) list.insert(0, list.removeAt(defaultIndex));
+    await _box.put(_profilesKey('local'), [
+      for (final p in list) p.toJson(),
+    ]);
+    final active = data['active'];
+    if (active is String && merged.containsKey(active)) {
+      await _box.put(_activeKey('local'), active);
+    }
+    if (data['askOnLaunch'] is bool) {
+      await _box.put(askOnLaunchKey, data['askOnLaunch'] as bool);
+    }
+    await loadForUser(attemptRemote: false);
+  }
+
   Future<bool> _saveRemote(
     ViewerProfile profile, {
     _PendingProfileWrite operation = _PendingProfileWrite.update,

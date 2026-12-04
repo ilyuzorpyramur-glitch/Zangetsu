@@ -5,6 +5,8 @@ import 'package:crypto/crypto.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:local_auth/local_auth.dart';
 
+import 'profile_lock_remote.dart';
+
 /// Legacy device-only PIN storage and the shared profile-lock interface.
 /// Production uses SyncedProfileLockStore, which migrates a legacy PIN only
 /// after the original PIN is verified and the VPS accepts its replacement.
@@ -137,6 +139,19 @@ class ProfileLockStore {
   }
 
   Future<void> forgetDeletedProfile(String owner, String profileId) async {}
+
+  /// Full-backup guard: every profile with a PIN must have been opened in
+  /// this session, otherwise the export could carry a lock nobody can pass.
+  Future<void> requireBackupAccess() async {
+    final all = await _storage.readAll();
+    for (final key in all.keys) {
+      if (!key.startsWith('profile_lock_')) continue;
+      final id = key.substring('profile_lock_'.length);
+      if (!isUnlocked(id)) {
+        throw const ProfileLockException('profile_locked');
+      }
+    }
+  }
 
   String? takeRecoveryCode(String profileId) => null;
 

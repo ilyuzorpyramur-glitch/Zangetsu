@@ -25,15 +25,17 @@ fi
 VER="$(sed -n 's/^version: *//p' "$HERE/pubspec.yaml" | cut -d+ -f1)"
 cd "$HERE"
 
-DEFINES=""
+COMMIT="$(git -C "$HERE" rev-parse --short=7 HEAD 2>/dev/null || true)"
+DEFINES="--dart-define=HATARU_COMMIT=$COMMIT"
 if [ -n "${HATARU_TMDB_KEY:-}" ]; then
-  DEFINES="--dart-define=HATARU_TMDB_KEY=$HATARU_TMDB_KEY"
+  DEFINES="$DEFINES --dart-define=HATARU_TMDB_KEY=$HATARU_TMDB_KEY"
 fi
 
 build_phone() {
   # shellcheck disable=SC2086
   flutter build apk --release --target-platform android-arm64 -PnoDiscord \
-    --obfuscate --split-debug-info="build/symbols/$VER-phone" $DEFINES
+    --obfuscate --split-debug-info="build/symbols/$VER-phone" \
+    --dart-define=HATARU_CHANNEL=phone $DEFINES
   cp build/app/outputs/flutter-apk/app-release.apk "build/Hataru-$VER-phone.apk"
   echo "phone: build/Hataru-$VER-phone.apk"
 }
@@ -41,7 +43,8 @@ build_phone() {
 build_tv() {
   # shellcheck disable=SC2086
   flutter build apk --release --target-platform android-arm -PnoDiscord \
-    --obfuscate --split-debug-info="build/symbols/$VER-tv" $DEFINES
+    --obfuscate --split-debug-info="build/symbols/$VER-tv" \
+    --dart-define=HATARU_CHANNEL=tv $DEFINES
   cp build/app/outputs/flutter-apk/app-release.apk "build/Hataru-$VER-tv.apk"
   echo "tv: build/Hataru-$VER-tv.apk"
 }

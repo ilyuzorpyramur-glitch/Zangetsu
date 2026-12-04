@@ -52,9 +52,10 @@ class SettingsBackup {
 
   /// Returns a map of `{boxName: {key: value, ...}}` for every open box.
   /// Closed boxes are silently skipped.
-  Map<String, dynamic> build() {
+  Map<String, dynamic> build({Set<String> exclude = const {}}) {
     final out = <String, dynamic>{};
     for (final name in boxNames) {
+      if (exclude.contains(name)) continue;
       final box = _boxFor(name);
       if (box == null) continue;
       out[name] = Map<String, dynamic>.from(
@@ -67,8 +68,12 @@ class SettingsBackup {
   /// Overwrites each box with the entries from [data].
   /// Closed boxes and unknown box names are silently skipped.
   /// Never calls `clear()` — only `putAll`.
-  Future<void> merge(Map<String, dynamic> data) async {
+  Future<void> merge(
+    Map<String, dynamic> data, {
+    Set<String> exclude = const {},
+  }) async {
     for (final entry in data.entries) {
+      if (exclude.contains(entry.key)) continue;
       final kv = entry.value;
       if (kv is! Map) continue;
       final box = _boxFor(entry.key);
