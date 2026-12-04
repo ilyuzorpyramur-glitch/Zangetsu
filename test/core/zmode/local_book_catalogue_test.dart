@@ -143,11 +143,13 @@ void main() {
     expect(d.authors, isNot(contains('Чужой автор из комментариев')));
     expect(d.cover, 'https://flibusta.is/ib/80/62880/cover_57.jpg');
     expect(d.genres, ['Биографии и мемуары: прочее']);
-    expect(d.studios, ['100 человек, изменивших ход истории']);
+    // The series line stays on Flibusta: the card has no «Серия» row and
+    // «Создатели» would mislabel it, so it is not carried into the card.
+    expect(d.studios, isEmpty);
     expect(d.description, contains('шедевров детской литературы'));
     expect(d.description, contains('«Хоббит»'));
     expect(d.sourceId, 'flibusta');
-    expect(d.status, MediaStatus.completed);
+    expect(d.status, MediaStatus.unknown);
   });
 
   test('detail rejects a non-Flibusta id', () async {

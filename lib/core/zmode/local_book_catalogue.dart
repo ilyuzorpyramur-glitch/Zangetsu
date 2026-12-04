@@ -309,13 +309,6 @@ class LocalBookCatalogue {
       if (t.isNotEmpty && !genres.contains(t)) genres.add(t);
     }
 
-    String? series;
-    final seriesA = doc.querySelector('a[href^="/s/"]');
-    if (seriesA != null) {
-      final t = seriesA.text.replaceAll(RegExp(r'\s+'), ' ').trim();
-      if (t.isNotEmpty) series = t;
-    }
-
     final readable = body.contains('href="/b/$bookId/read"');
     final canonical = ZCanonical(ZKind.book, 'fl:$bookId');
     return MediaDetail(
@@ -325,12 +318,13 @@ class LocalBookCatalogue {
       url: ZmodeIds.showUrl(canonical),
       description: description,
       genres: genres,
-      status: readable ? MediaStatus.completed : MediaStatus.unknown,
+      // Flibusta does not say whether a series is finished; «завершён»
+      // here would be a guess about the book, not a fact from the page.
+      status: MediaStatus.unknown,
       type: ProviderType.novel,
       sourceId: 'flibusta',
       format: 'Книга',
       authors: authors,
-      studios: [if (series != null) series],
     );
   }
 
