@@ -20,7 +20,6 @@ class LocalCardsService {
 
   final Dio _dio;
 
-  static const String _shikiApi = 'https://shikimori.io/api';
   static const String _shikiImg = 'https://shikimori.io';
   static const String _ua = 'Hataru/1.0';
 
@@ -50,7 +49,9 @@ class LocalCardsService {
     // Interleave the three sources so a deck is never one wall of anime or
     // one wall of films.
     final mixed = <CatalogueCard>[];
-    final lists = [for (final p in parts) [...p]..shuffle()];
+    final lists = [
+      for (final p in parts) [...p]..shuffle(),
+    ];
     var index = 0;
     while (lists.any((l) => l.isNotEmpty)) {
       for (final l in lists) {
@@ -67,22 +68,43 @@ class LocalCardsService {
 
   /// Shikimori reaches anime with Russian names and synopses, and its ids are
   /// MAL ids — exactly what the catalogue's detail route already resolves.
+  ///
+  /// Both of its domains are tried with a hard timeout: one of them can sit
+  /// silent on a carrier that blocks it, and without a timeout that hung
+  /// request held the whole deck on a spinner forever (the deck waits for all
+  /// three pools before it shows anything).
   Future<List<CatalogueCard>> _anime() async {
-    final res = await _dio.get<dynamic>(
-      '$_shikiApi/animes',
-      queryParameters: {
-        'limit': 50,
-        'order': 'popularity',
-        'kind': 'tv,movie,ova,ona',
-        'censored': 'true',
-      },
-      options: Options(
-        headers: {'User-Agent': _ua, 'Accept': 'application/json'},
-        validateStatus: (s) => s != null && s < 500,
-      ),
-    );
-    final data = res.data;
-    final rows = data is List ? data : const [];
+    var rows = const <dynamic>[];
+    for (final host in const [
+      'https://shikimori.io',
+      'https://shikimori.one',
+    ]) {
+      try {
+        final res = await _dio.get<dynamic>(
+          '$host/api/animes',
+          queryParameters: {
+            'limit': 50,
+            'order': 'popularity',
+            'kind': 'tv,movie,ova,ona',
+            'censored': 'true',
+          },
+          options: Options(
+            headers: {'User-Agent': _ua, 'Accept': 'application/json'},
+            connectTimeout: const Duration(seconds: 8),
+            receiveTimeout: const Duration(seconds: 12),
+            sendTimeout: const Duration(seconds: 8),
+            validateStatus: (s) => s != null && s < 500,
+          ),
+        );
+        final data = res.data;
+        if (data is List && data.isNotEmpty) {
+          rows = data;
+          break;
+        }
+      } catch (_) {
+        // Try the other domain — a blocked host usually answers on the twin.
+      }
+    }
     final out = <CatalogueCard>[];
     for (final raw in rows) {
       if (raw is! Map) continue;
@@ -142,10 +164,7 @@ class LocalCardsService {
     final genres = await _genres(isTv: isTv);
     final out = <CatalogueCard>[];
     for (var page = 1; page <= 3; page++) {
-      final data = await _tmdbGet(path, {
-        'language': 'ru-RU',
-        'page': page,
-      });
+      final data = await _tmdbGet(path, {'language': 'ru-RU', 'page': page});
       final rows = (data?['results'] as List?) ?? const [];
       for (final raw in rows) {
         if (raw is! Map) continue;
@@ -230,7 +249,11 @@ class LocalCardsService {
         final res = await _dio.get<dynamic>(
           '$host$path',
           queryParameters: {...query, 'api_key': Tmdb.apiKey},
-          options: Options(receiveTimeout: const Duration(seconds: 15)),
+          options: Options(
+            connectTimeout: const Duration(seconds: 8),
+            receiveTimeout: const Duration(seconds: 15),
+            sendTimeout: const Duration(seconds: 8),
+          ),
         );
         final data = res.data;
         if (data is Map) return Map<String, dynamic>.from(data);

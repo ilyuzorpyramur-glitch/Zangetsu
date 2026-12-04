@@ -435,6 +435,14 @@ class _HomeViewState extends State<_HomeView> {
   /// for — and completes on the second branch exactly as it always did.
   Future<HeroMeta?> _heroMeta(MediaItem m) =>
       _metaCache.putIfAbsent('${m.sourceId}:${m.id}', () async {
+        // Books are the one kind whose detail opens the whole text: Flibusta
+        // has no chapter list without the book page, so a detail() downloads
+        // and splits a 0.5–2 MB novel. Warming that for every hero rotation
+        // burned the UI thread for nothing — the banner only wants genres,
+        // a count and a year, and the card already carries the genres.
+        if (ZmodeIds.parseShow(m.url)?.kind == ZKind.book) {
+          return HeroMeta(genres: m.genres, episodeCount: 0, year: null);
+        }
         final first = Completer<MediaDetail?>();
         void settle(MediaDetail? d) {
           if (!first.isCompleted) first.complete(d);
@@ -1331,17 +1339,16 @@ class _HomeViewState extends State<_HomeView> {
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (_) =>
-            HistoryScreen(
-              initialIndex: switch (sl<ContentModeCubit>().state) {
-                ContentMode.manga ||
-                ContentMode.hentai ||
-                ContentMode.comics ||
-                ContentMode.pornComics => 1,
-                ContentMode.novel || ContentMode.book => 2,
-                _ => 0,
-              },
-            ),
+        builder: (_) => HistoryScreen(
+          initialIndex: switch (sl<ContentModeCubit>().state) {
+            ContentMode.manga ||
+            ContentMode.hentai ||
+            ContentMode.comics ||
+            ContentMode.pornComics => 1,
+            ContentMode.novel || ContentMode.book => 2,
+            _ => 0,
+          },
+        ),
       ),
     ).then((_) {
       if (mounted) setState(() {});
@@ -1390,7 +1397,10 @@ class _HomeViewState extends State<_HomeView> {
                     filters: filters,
                     page: page,
                   );
-                  return MediaItemPage(items: items, hasMore: items.length >= 30);
+                  return MediaItemPage(
+                    items: items,
+                    hasMore: items.length >= 30,
+                  );
                 }
               : null,
           filterKind: section.more?.sourceId == ZmodeIds.sourceId
@@ -1441,7 +1451,9 @@ class _HomeViewState extends State<_HomeView> {
                     children: [
                       Text(context.l10n.reconnectToSync, style: AppText.body),
                       Text(
-                        context.l10n.yourSessionExpiredTapToSignInAndSyncYourLibrary,
+                        context
+                            .l10n
+                            .yourSessionExpiredTapToSignInAndSyncYourLibrary,
                         style: AppText.caption,
                       ),
                     ],
@@ -1617,7 +1629,6 @@ class _HomeViewState extends State<_HomeView> {
                       // ── Reconnect banner (session lapsed → sync is off) ───────
                       if (needsReconnect)
                         SliverToBoxAdapter(child: _reconnectBanner()),
-
 
                       // ── The arrangement ─────────────────────────────────────
                       // state.rows is the merged view of this load: the local
@@ -1797,9 +1808,9 @@ class HomeCalendarAction extends StatelessWidget {
       ),
       tooltip: context.l10n.schedule,
       style: edgeBanner ? _edgeHeaderButtonStyle() : null,
-      onPressed: () => Navigator.of(context).push(
-        MaterialPageRoute<void>(builder: (_) => const CalendarScreen()),
-      ),
+      onPressed: () => Navigator.of(
+        context,
+      ).push(MaterialPageRoute<void>(builder: (_) => const CalendarScreen())),
     );
   }
 }
