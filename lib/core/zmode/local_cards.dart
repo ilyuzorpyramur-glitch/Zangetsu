@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart' show debugPrint;
 
 import '../metadata/tmdb.dart';
 import '../models/media_item.dart';
@@ -29,7 +30,9 @@ class LocalCardsService {
   static DateTime _poolAt = DateTime.fromMillisecondsSinceEpoch(0);
 
   Future<List<CatalogueCard>> cards({int limit = 20, int? seed}) async {
+    debugPrint('[cards] cards start');
     final pool = await _loadPool();
+    debugPrint('[cards] pool ${pool.length}');
     if (pool.isEmpty) return const [];
     final rnd = Random(seed ?? DateTime.now().millisecondsSinceEpoch % 100000);
     final shuffled = [...pool]..shuffle(rnd);
@@ -41,11 +44,22 @@ class LocalCardsService {
     final hit = _pool;
     if (hit != null && now.difference(_poolAt).inMinutes < 10) return hit;
 
+    debugPrint('[cards] pool fetch');
     final parts = await Future.wait([
-      _anime().catchError((_) => const <CatalogueCard>[]),
-      _tmdbList(kind: ZKind.movie).catchError((_) => const <CatalogueCard>[]),
-      _tmdbList(kind: ZKind.tv).catchError((_) => const <CatalogueCard>[]),
+      _anime().catchError((e) {
+        debugPrint('[cards] anime failed: $e');
+        return const <CatalogueCard>[];
+      }),
+      _tmdbList(kind: ZKind.movie).catchError((e) {
+        debugPrint('[cards] movie failed: $e');
+        return const <CatalogueCard>[];
+      }),
+      _tmdbList(kind: ZKind.tv).catchError((e) {
+        debugPrint('[cards] tv failed: $e');
+        return const <CatalogueCard>[];
+      }),
     ]);
+    debugPrint('[cards] parts ${parts.map((p) => p.length).toList()}');
     // Interleave the three sources so a deck is never one wall of anime or
     // one wall of films.
     final mixed = <CatalogueCard>[];
