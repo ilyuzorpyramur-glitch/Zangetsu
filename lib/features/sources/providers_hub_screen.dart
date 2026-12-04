@@ -21,7 +21,6 @@ import '../../core/tv/tv_list_focusable.dart';
 import 'aniyomi_sources_screen.dart';
 import 'bloc/sources_state.dart';
 import 'cloudstream_sources_screen.dart';
-import 'stremio_sources_screen.dart';
 import 'mangayomi_sources_screen.dart';
 import 'zangetsu_sources_screen.dart';
 import '../../l10n/l10n.dart';
@@ -579,15 +578,6 @@ class _HubTvViewState extends State<_HubTvView> {
                       tint: AppColors.accent,
                       onTap: () => _open(const ZangetsuSourcesScreen()),
                     ),
-                    if (sl.isRegistered<StremioManager>())
-                      row(
-                        icon: Icons.movie_filter_outlined,
-                        title: 'Stremio',
-                        subtitle:
-                            '${sl<StremioManager>().installations.length} addons',
-                        tint: const Color(0xFFA78BFA),
-                        onTap: () => _open(const StremioSourcesScreen()),
-                      ),
                     if (showCs)
                       row(
                         icon: Icons.extension_outlined,

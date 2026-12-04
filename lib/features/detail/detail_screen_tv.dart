@@ -1341,66 +1341,75 @@ class _TvEpisodeListState extends State<_TvEpisodeList> {
         message: context.l10n.noEpisodesMatchYourSearch,
       );
     } else {
-      listView = ListView.builder(
-        padding: const EdgeInsets.only(bottom: 32),
-        itemCount: visible.length,
-        itemBuilder: (context, i) {
-          final ep = visible[i];
-          final fullIndex = eps.indexOf(ep);
-          final mark = store.get(widget.sourceId, widget.showUrl, ep.id);
-          final inProgress =
-              mark != null && !mark.finished && mark.duration > Duration.zero;
-          final watched =
-              (mark != null && mark.finished) ||
-              (widget.trackerProgress != null &&
-                  !widget.hasMultipleSeasons &&
-                  ep.number != null &&
-                  ep.number!.toInt() <= widget.trackerProgress!);
-          final resume =
-              widget.hasAnyMark && fullIndex == widget.resumeIndex(eps);
-          final fraction = inProgress
-              ? (mark.position.inMilliseconds / mark.duration.inMilliseconds)
-                    .clamp(0.0, 1.0)
-              : 0.0;
-          final epNum = ep.number?.toInt() ?? (fullIndex + 1);
-          final displayTitle = widget.hasMultipleSeasons
-              ? cleanTitle(ep.title)
-              : ep.title;
-          final heading = displayTitle.isNotEmpty
-              ? '$epNum. $displayTitle'
-              : 'Серия $epNum';
-          return TvListFocusable(
-            key: ValueKey('tv-ep-$fullIndex'),
-            onTap: () => widget.onOpen(fullIndex),
-            onLongPress: () => showTvEpisodeDescriptionDialog(
-              context,
-              ep: ep,
-              epNum: epNum,
-              displayTitle: displayTitle,
-            ),
-            semanticLabel: heading,
-            child: ExcludeSemantics(
-              child: RepaintBoundary(
-                child: _EpisodeRow(
-                  ep: ep,
-                  epNum: epNum,
-                  displayTitle: displayTitle,
-                  filler: widget.fillerEps.contains(epNum),
-                  coverUrl: widget.coverUrl,
-                  coverHeaders: widget.coverHeaders,
-                  isWatched: watched,
-                  isInProgress: inProgress,
-                  isResume: resume,
-                  fraction: fraction,
-                  onTap: () => widget.onOpen(fullIndex),
-                  onDownload: () => widget.onDownload(ep),
-                  sourceId: widget.sourceId,
-                  showId: widget.showId,
+      listView = ListenableBuilder(
+        listenable: MetaRu.instance,
+        builder: (context, _) => ListView.builder(
+          padding: const EdgeInsets.only(bottom: 32),
+          itemCount: visible.length,
+          itemBuilder: (context, i) {
+            final ep = visible[i];
+            final fullIndex = eps.indexOf(ep);
+            final mark = store.get(widget.sourceId, widget.showUrl, ep.id);
+            final inProgress =
+                mark != null && !mark.finished && mark.duration > Duration.zero;
+            final watched =
+                (mark != null && mark.finished) ||
+                (widget.trackerProgress != null &&
+                    !widget.hasMultipleSeasons &&
+                    ep.number != null &&
+                    ep.number!.toInt() <= widget.trackerProgress!);
+            final resume =
+                widget.hasAnyMark && fullIndex == widget.resumeIndex(eps);
+            final fraction = inProgress
+                ? (mark.position.inMilliseconds / mark.duration.inMilliseconds)
+                      .clamp(0.0, 1.0)
+                : 0.0;
+            final epNum = ep.number?.toInt() ?? (fullIndex + 1);
+            final displayTitle = widget.hasMultipleSeasons
+                ? cleanTitle(ep.title)
+                : ep.title;
+            // Episode names arrive in English from AniList/TMDB/AniZip: queue
+            // the machine translation so the row turns Russian when it lands.
+            if (displayTitle.isNotEmpty) MetaRu.instance.request(displayTitle);
+            final translated = displayTitle.isEmpty
+                ? ''
+                : MetaRu.instance.text(displayTitle);
+            final heading = translated.isNotEmpty
+                ? '$epNum. $translated'
+                : 'Серия $epNum';
+            return TvListFocusable(
+              key: ValueKey('tv-ep-$fullIndex'),
+              onTap: () => widget.onOpen(fullIndex),
+              onLongPress: () => showTvEpisodeDescriptionDialog(
+                context,
+                ep: ep,
+                epNum: epNum,
+                displayTitle: displayTitle,
+              ),
+              semanticLabel: heading,
+              child: ExcludeSemantics(
+                child: RepaintBoundary(
+                  child: _EpisodeRow(
+                    ep: ep,
+                    epNum: epNum,
+                    displayTitle: displayTitle,
+                    filler: widget.fillerEps.contains(epNum),
+                    coverUrl: widget.coverUrl,
+                    coverHeaders: widget.coverHeaders,
+                    isWatched: watched,
+                    isInProgress: inProgress,
+                    isResume: resume,
+                    fraction: fraction,
+                    onTap: () => widget.onOpen(fullIndex),
+                    onDownload: () => widget.onDownload(ep),
+                    sourceId: widget.sourceId,
+                    showId: widget.showId,
+                  ),
                 ),
               ),
-            ),
-          );
-        },
+            );
+          },
+        ),
       );
     }
 
@@ -1459,15 +1468,22 @@ Future<void> showTvEpisodeDescriptionDialog(
   final srcTitle = (displayTitle ?? ep.title).trim();
   final titleText =
       episodeDisplayTitle(ep, sourceTitle: srcTitle, number: epNum) ?? '';
+  if (titleText.isNotEmpty) MetaRu.instance.request(titleText);
+  final translatedTitle = titleText.isEmpty
+      ? ''
+      : MetaRu.instance.text(titleText);
   final genericLabel = l10n.episodeLabel(epNum);
   final heading =
-      titleText.isNotEmpty &&
-          titleText.toLowerCase() != genericLabel.toLowerCase()
-      ? '$epNum. $titleText'
+      translatedTitle.isNotEmpty &&
+          translatedTitle.toLowerCase() != genericLabel.toLowerCase()
+      ? '$epNum. $translatedTitle'
       : genericLabel;
   final desc = (ep.description != null && ep.description!.trim().isNotEmpty)
       ? ep.description!.trim()
       : l10n.noDescriptionAvailable;
+  // Episode synopses ship in English; the machine translation runs on top of
+  // them as well as on the names.
+  MetaRu.instance.request(desc);
 
   return showDialog<void>(
     context: context,
@@ -1506,70 +1522,73 @@ class _TvEpisodeDescriptionDialogState
     final l10n = context.l10n;
     final height = MediaQuery.sizeOf(context).height * 0.65;
 
-    return Dialog(
-      backgroundColor: AppColors.surface,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-      insetPadding: const EdgeInsets.symmetric(horizontal: 96, vertical: 64),
-      child: SizedBox(
-        width: 720,
-        height: height,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(40, 36, 40, 28),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                widget.title,
-                style: AppText.largeTitle.copyWith(fontSize: 26),
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-              ),
-              const SizedBox(height: 12),
-              Text(
-                l10n.synopsis,
-                style: AppText.caption.copyWith(
-                  color: AppColors.textTertiary,
-                  fontWeight: FontWeight.w600,
-                  letterSpacing: 0.4,
+    return ListenableBuilder(
+      listenable: MetaRu.instance,
+      builder: (context, _) => Dialog(
+        backgroundColor: AppColors.surface,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        insetPadding: const EdgeInsets.symmetric(horizontal: 96, vertical: 64),
+        child: SizedBox(
+          width: 720,
+          height: height,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(40, 36, 40, 28),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  widget.title,
+                  style: AppText.largeTitle.copyWith(fontSize: 26),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
                 ),
-              ),
-              const SizedBox(height: 10),
-              Expanded(
-                child: _TvSynopsisScroll(
-                  description: widget.description,
-                  onReachEnd: () => _closeFocus.requestFocus(),
+                const SizedBox(height: 12),
+                Text(
+                  l10n.synopsis,
+                  style: AppText.caption.copyWith(
+                    color: AppColors.textTertiary,
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: 0.4,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 20),
-              Align(
-                alignment: AlignmentDirectional.centerEnd,
-                child: TvFocusable(
-                  focusNode: _closeFocus,
-                  variant: TvFocusVariant.pill,
-                  onTap: () => Navigator.pop(context),
-                  semanticLabel: l10n.close,
-                  builder: (focused) => DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: focused ? Colors.white : AppColors.accent,
-                      borderRadius: BorderRadius.circular(24),
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 36,
-                        vertical: 14,
+                const SizedBox(height: 10),
+                Expanded(
+                  child: _TvSynopsisScroll(
+                    description: MetaRu.instance.text(widget.description),
+                    onReachEnd: () => _closeFocus.requestFocus(),
+                  ),
+                ),
+                const SizedBox(height: 20),
+                Align(
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: TvFocusable(
+                    focusNode: _closeFocus,
+                    variant: TvFocusVariant.pill,
+                    onTap: () => Navigator.pop(context),
+                    semanticLabel: l10n.close,
+                    builder: (focused) => DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: focused ? Colors.white : AppColors.accent,
+                        borderRadius: BorderRadius.circular(24),
                       ),
-                      child: Text(
-                        l10n.close,
-                        style: AppText.headline.copyWith(
-                          fontSize: 18,
-                          color: focused ? Colors.black : Colors.white,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 36,
+                          vertical: 14,
+                        ),
+                        child: Text(
+                          l10n.close,
+                          style: AppText.headline.copyWith(
+                            fontSize: 18,
+                            color: focused ? Colors.black : Colors.white,
+                          ),
                         ),
                       ),
                     ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
