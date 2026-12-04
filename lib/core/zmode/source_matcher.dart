@@ -419,8 +419,10 @@ class SourceMatcher {
     final candidates = _candidates(c.kind);
     // A per-title pin ("Wrong title?" or the picker) is a firm choice — it
     // wins over everything else, including an explicit kind default.
+    // Stremio is not a source any more: an old pin or remembered kind default
+    // must not keep resolving titles to it.
     final pinned = pinnedSource(c);
-    if (pinned != null) {
+    if (pinned != null && pinned != 'stremio') {
       debugPrint(
         '[source-matcher] _resolve · kind=${c.kind} title="$title" '
         'pinned=$pinned',
@@ -439,7 +441,9 @@ class SourceMatcher {
     // picker) is honoured as-is — a genuine miss there is reported, not
     // silently papered over by trying another source.
     final selId = _prefs.get(c.kind);
-    if (selId != null && candidates.any((s) => s.id == selId)) {
+    if (selId != null &&
+        selId != 'stremio' &&
+        candidates.any((s) => s.id == selId)) {
       debugPrint(
         '[source-matcher] _resolve · kind=${c.kind} title="$title" '
         'kind default=$selId',

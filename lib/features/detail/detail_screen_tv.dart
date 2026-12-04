@@ -46,7 +46,7 @@ class _DetailScreenTvState extends State<DetailScreenTv> {
   // D-pad arrows for cursor movement, so an inline field TRAPS focus — the
   // tester literally needed a mouse to escape it. A dialog auto-opens the
   // leanback keyboard, applies on Done/submit, and hands focus back cleanly.
-  String _epQuery = '';
+  final String _epQuery = '';
 
   // Filler episode numbers (from Jikan by MAL id), for the "FILLER" badge —
   // mirrors phone [_DetailViewState._fillerEps].
@@ -57,45 +57,6 @@ class _DetailScreenTvState extends State<DetailScreenTv> {
     _fillerForMal = malId;
     FillerService.instance.fillerEpisodes(malId).then((s) {
       if (mounted && s.isNotEmpty) setState(() => _fillerEps = s);
-    });
-  }
-
-  Future<void> _openEpisodeSearch() async {
-    final ctrl = TextEditingController(text: _epQuery);
-    final result = await showDialog<String>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: AppColors.surface,
-        title: Text(ctx.l10n.searchEpisodes),
-        content: TextField(
-          controller: ctrl,
-          autofocus: true,
-          style: AppText.body,
-          cursorColor: AppColors.accent,
-          decoration: InputDecoration(
-            hintText: ctx.l10n.titleOrEpisodeNumber,
-            hintStyle: AppText.body.copyWith(color: AppColors.textSecondary),
-          ),
-          onSubmitted: (q) => Navigator.pop(ctx, q),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, ''),
-            child: Text(ctx.l10n.clear),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, ctrl.text),
-            style: TextButton.styleFrom(foregroundColor: AppColors.accent),
-            child: Text(ctx.l10n.search),
-          ),
-        ],
-      ),
-    );
-    ctrl.dispose();
-    if (result == null || !mounted) return; // dismissed — keep current query
-    setState(() {
-      _epQuery = result.trim();
-      _tab = 0; // searching implies the Episodes tab
     });
   }
 
@@ -642,6 +603,30 @@ class _DetailScreenTvState extends State<DetailScreenTv> {
   }
 
   Future<void> _openRelation(MediaRelation r) async {
+    // Z Mode relations already carry the catalogue id: open the title's own
+    // card. Searching by name first could land on a same-named remake.
+    if (ZmodeIds.isZ(widget.item.url)) {
+      ZCanonical? c;
+      if (r.anilistId != null) {
+        c = ZCanonical(ZKind.anime, 'al:${r.anilistId}');
+      } else if (r.tmdbId != null) {
+        c = ZCanonical(r.tmdbIsTv ? ZKind.tv : ZKind.movie, 'tmdb:${r.tmdbId}');
+      } else if (r.malId != null) {
+        c = ZCanonical(ZKind.anime, 'mal:${r.malId}');
+      }
+      if (c != null) {
+        final item = MediaItem(
+          id: c.id,
+          title: r.title,
+          url: ZmodeIds.showUrl(c),
+          type: c.kind == ZKind.anime ? ProviderType.anime : ProviderType.movie,
+          sourceId: ZmodeIds.sourceId,
+          cover: r.cover,
+        );
+        Navigator.of(context).push(DetailScreen.route(item));
+        return;
+      }
+    }
     _snack(context.l10n.findingTitle(r.title));
     try {
       final results = await sl<CatalogueRepository>().search(
@@ -910,34 +895,18 @@ class _DetailScreenTvState extends State<DetailScreenTv> {
                                   ),
                                 ),
                               ),
-                              const SizedBox(height: 10),
-                              // Episode search — under Play/Download (tester
-                              // request). Opens the type-dialog; the active
-                              // query shows on the label so it's obvious a
-                              // filter is applied.
-                              TvFocusable(
-                                key: const ValueKey('tv-detail-ep-search'),
-                                variant: TvFocusVariant.pill,
-                                onTap: _openEpisodeSearch,
-                                semanticLabel: _epQuery.isEmpty
-                                    ? context.l10n.searchEpisodes
-                                    : context.l10n.searchColon(_epQuery),
-                                // _IconAction is shared with the phone view —
-                                // exclude its own label, same as Play above.
-                                child: ExcludeSemantics(
-                                  child: _IconAction(
-                                    icon: _epQuery.isEmpty
-                                        ? Icons.search_rounded
-                                        : Icons.filter_alt_rounded,
-                                    active: _epQuery.isNotEmpty,
-                                    label: _epQuery.isEmpty
-                                        ? context.l10n.searchEpisodes
-                                        : context.l10n.searchColon(_epQuery),
-                                    tooltip: context.l10n.searchEpisodes,
-                                    onTap: _openEpisodeSearch,
+                              if (detail.nextEpisode != null &&
+                                  detail.airingAt != null)
+                                Padding(
+                                  padding: const EdgeInsets.only(top: 10),
+                                  child: _TvNextAiring(
+                                    episode: detail.nextEpisode!,
+                                    at: detail.airingAt!,
+                                    runtime: Duration(
+                                      minutes: detail.durationMins ?? 24,
+                                    ),
                                   ),
                                 ),
-                              ),
                               const SizedBox(height: 10),
                               // My List button (same icon-over-label as phone)
                               TvFocusable(
@@ -1715,6 +1684,77 @@ class _TvSynopsisScrollState extends State<_TvSynopsisScroll> {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Countdown to the next announced episode on the detail pane.
+///
+/// Shown only while the date is known and the episode has not finished
+/// airing; a timer drops it at airing + runtime so it cannot stick the way a
+/// one-shot build did.
+class _TvNextAiring extends StatefulWidget {
+  const _TvNextAiring({
+    required this.episode,
+    required this.at,
+    required this.runtime,
+  });
+
+  final int episode;
+  final DateTime at;
+  final Duration runtime;
+
+  @override
+  State<_TvNextAiring> createState() => _TvNextAiringState();
+}
+
+class _TvNextAiringState extends State<_TvNextAiring> {
+  Timer? _timer;
+
+  DateTime? get _liveAt =>
+      DateTime.now().isBefore(widget.at.add(widget.runtime)) ? widget.at : null;
+
+  @override
+  void initState() {
+    super.initState();
+    _schedule();
+  }
+
+  void _schedule() {
+    _timer?.cancel();
+    final left = widget.at.add(widget.runtime).difference(DateTime.now());
+    if (left.isNegative) return;
+    _timer = Timer(left + const Duration(seconds: 1), () {
+      if (mounted) setState(() {});
+    });
+  }
+
+  @override
+  void didUpdateWidget(covariant _TvNextAiring old) {
+    super.didUpdateWidget(old);
+    if (old.at != widget.at || old.episode != widget.episode) _schedule();
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final at = _liveAt;
+    if (at == null) return const SizedBox.shrink();
+    return Text(
+      '${context.l10n.episodeLabel(widget.episode)} · '
+      '${context.l10n.airsIn} '
+      '${airsIn(at, long: true, language: Localizations.localeOf(context).languageCode)}',
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: AppText.caption.copyWith(
+        color: AppColors.textSecondary,
+        fontSize: 13,
       ),
     );
   }
