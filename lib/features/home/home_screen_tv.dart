@@ -95,6 +95,10 @@ class _HomeScreenTvState extends State<HomeScreenTv> {
   /// tvOS: defer the Hive listenable until after the shell's first frame lands.
   bool _historyLive = !isAppleTv;
 
+  /// Section changes (Anime → Doramy → Porn …) must rebuild the 10-foot home:
+  /// the header chips and the catalogue branch both read the content mode.
+  StreamSubscription<ContentMode>? _modeSub;
+
   @override
   void initState() {
     super.initState();
@@ -105,6 +109,11 @@ class _HomeScreenTvState extends State<HomeScreenTv> {
     _sourceCatalogueSelection = HomeCataloguePrefs.sourceSelection
       ..addListener(_onSourceCatalogueSelectionChanged);
     HomeCataloguePrefs.revision.addListener(_onCatalogueRevision);
+    if (sl.isRegistered<ContentModeCubit>()) {
+      _modeSub = sl<ContentModeCubit>().stream.listen((_) {
+        if (mounted) setState(() {});
+      });
+    }
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       if (isAppleTv) setState(() => _historyLive = true);
@@ -125,6 +134,7 @@ class _HomeScreenTvState extends State<HomeScreenTv> {
       _onSourceCatalogueSelectionChanged,
     );
     HomeCataloguePrefs.revision.removeListener(_onCatalogueRevision);
+    _modeSub?.cancel();
     super.dispose();
   }
 
@@ -162,8 +172,53 @@ class _HomeScreenTvState extends State<HomeScreenTv> {
     });
   }
 
-  Future<void> _selectCatalogueTab(StreamKind kind) async {
+  /// Switch the 10-foot catalogue to another video section. Anime and
+  /// Movie/TV share the `anime` mode and differ by [StreamKind]; doramas,
+  /// porn and hentai video are their own [ContentMode] catalogues. The rows
+  /// themselves come from the same local metadata repository the phone uses,
+  /// so this only has to persist the pick and reload Home for that mode.
+  Future<void> _selectCatalogueSection(
+    ContentMode mode,
+    StreamKind kind,
+  ) async {
+    final previousMode = sl<ContentModeCubit>().state;
+    final changed = previousMode != mode || ZModePrefs.streamKind != kind;
+    if (!changed) return;
+    final cubit = context.read<HomeCubit>();
     await ZModePrefs.setStreamKind(kind);
+    await sl<ContentModeCubit>().setMode(mode);
+    // Anime ↔ Movie/TV keeps both catalogues mounted and swaps them without a
+    // fetch. Entering or leaving any other section (dorama, porn, hentai) must
+    // reload, or Home keeps showing the previous section's rows.
+    if (mode != ContentMode.anime || previousMode != ContentMode.anime) {
+      await cubit.load(reset: true);
+    }
+  }
+
+  /// Continue Watching rows that belong to the open section. Z Mode URLs
+  /// carry their catalogue kind; other sources fall back to the provider type.
+  bool _historyFitsMode(HistoryEntry e, ContentMode mode) {
+    final show = ZmodeIds.parseShow(e.showUrl);
+    if (show != null) {
+      return switch (mode) {
+        ContentMode.anime =>
+          show.kind == ZKind.anime ||
+              show.kind == ZKind.movie ||
+              show.kind == ZKind.tv,
+        ContentMode.dorama => show.kind == ZKind.dorama,
+        ContentMode.hentaiVideo => show.kind == ZKind.hentaiVideo,
+        ContentMode.porn => show.kind == ZKind.porn,
+        _ => true,
+      };
+    }
+    if (!sl.isRegistered<ProviderRegistry>()) return true;
+    final type = sl<ProviderRegistry>().typeOf(e.sourceId);
+    return switch (mode) {
+      ContentMode.dorama ||
+      ContentMode.hentaiVideo ||
+      ContentMode.porn => type == 'movie',
+      _ => true,
+    };
   }
 
   void _selectHomeCatalogueSource(String sourceId) {
@@ -206,104 +261,171 @@ class _HomeScreenTvState extends State<HomeScreenTv> {
         _sourceCatalogueSelected &&
         sourceIsAvailable &&
         !HomeCataloguePrefs.stremioSelected;
-    Widget tab(String label, String key, bool selected, VoidCallback onTap) =>
-        TvFocusable(
-          key: ValueKey(key),
-          onTap: onTap,
-          waitForKeyUp: true,
-          variant: TvFocusVariant.float,
-          scale: 1.04,
-          borderRadius: 24,
-          semanticLabel: label,
-          builder: (focused) => Container(
-            key: selected ? const ValueKey('tv-home-selected-chip') : null,
-            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
-            decoration: BoxDecoration(
-              color: selected || focused ? Colors.white : Colors.transparent,
-              borderRadius: BorderRadius.circular(24),
-            ),
-            child: Text(
-              label,
-              style: TextStyle(
-                color: selected || focused
-                    ? Colors.black
-                    : AppColors.textSecondary,
-                fontSize: 17,
-                fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-              ),
-            ),
+
+    // Every video section the TV build carries, in the owner's order. The
+    // first two share ContentMode.anime and differ by stream kind; the rest
+    // are their own local catalogues.
+    final entries =
+        <
+          ({
+            String label,
+            ContentMode mode,
+            StreamKind kind,
+            bool nsfw,
+            String key,
+          })
+        >[
+          (
+            label: context.l10n.modeAnime,
+            mode: ContentMode.anime,
+            kind: StreamKind.anime,
+            nsfw: false,
+            key: 'tv-home-tab-anime',
           ),
-        );
-    return ValueListenableBuilder<int>(
-      valueListenable: ZModePrefs.revision,
-      builder: (context, _, _) => Padding(
-        padding: const EdgeInsets.only(left: 12, right: 36),
-        child: SizedBox(
-          key: const ValueKey('tv-home-header'),
-          height: 56,
-          child: Row(
-            children: [
-              Expanded(
-                child: Center(
-                  child: SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    padding: const EdgeInsets.all(4),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
+          (
+            label: context.l10n.tvMoviesAndSeries,
+            mode: ContentMode.anime,
+            kind: StreamKind.movie,
+            nsfw: false,
+            key: 'tv-home-tab-movie',
+          ),
+          (
+            label: context.l10n.modeDorama,
+            mode: ContentMode.dorama,
+            kind: StreamKind.anime,
+            nsfw: false,
+            key: 'tv-home-tab-dorama',
+          ),
+          (
+            label: context.l10n.modeHentaiVideo,
+            mode: ContentMode.hentaiVideo,
+            kind: StreamKind.anime,
+            nsfw: true,
+            key: 'tv-home-tab-hentai',
+          ),
+          (
+            label: context.l10n.modePorn,
+            mode: ContentMode.porn,
+            kind: StreamKind.anime,
+            nsfw: true,
+            key: 'tv-home-tab-porn',
+          ),
+        ];
+
+    Widget tab(
+      String label,
+      String key,
+      bool selected,
+      bool nsfw,
+      VoidCallback onTap,
+    ) => TvFocusable(
+      key: ValueKey(key),
+      onTap: onTap,
+      waitForKeyUp: true,
+      variant: TvFocusVariant.float,
+      scale: 1.04,
+      borderRadius: 24,
+      semanticLabel: label,
+      builder: (focused) => Container(
+        key: selected ? const ValueKey('tv-home-selected-chip') : null,
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+        decoration: BoxDecoration(
+          color: selected || focused ? Colors.white : Colors.transparent,
+          borderRadius: BorderRadius.circular(24),
+          border: nsfw && !(selected || focused)
+              ? Border.all(color: AppColors.nsfwPink.withValues(alpha: 0.55))
+              : null,
+        ),
+        child: Text(
+          label,
+          style: TextStyle(
+            color: selected || focused
+                ? Colors.black
+                : nsfw
+                ? AppColors.nsfwPink
+                : AppColors.textSecondary,
+            fontSize: 17,
+            fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+          ),
+        ),
+      ),
+    );
+
+    Widget header(ContentMode currentMode) => Padding(
+      padding: const EdgeInsets.only(left: 12, right: 36),
+      child: SizedBox(
+        key: const ValueKey('tv-home-header'),
+        height: 56,
+        child: Row(
+          children: [
+            Expanded(
+              child: Center(
+                child: SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.all(4),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      for (final e in entries)
                         tab(
-                          context.l10n.tvTabAnime,
-                          'tv-home-tab-anime',
+                          e.label,
+                          e.key,
                           !_sourceCatalogueSelected &&
-                              ZModePrefs.streamKind == StreamKind.anime,
+                              currentMode == e.mode &&
+                              (e.mode != ContentMode.anime ||
+                                  ZModePrefs.streamKind == e.kind),
+                          e.nsfw,
                           () => unawaited(
-                            _selectCatalogueTab(StreamKind.anime),
+                            _selectCatalogueSection(e.mode, e.kind),
                           ),
                         ),
-                        tab(
-                          context.l10n.tvMoviesAndSeries,
-                          'tv-home-tab-movie',
-                          !_sourceCatalogueSelected &&
-                              ZModePrefs.streamKind == StreamKind.movie,
-                          () => unawaited(
-                            _selectCatalogueTab(StreamKind.movie),
-                          ),
-                        ),
-                      ],
-                    ),
+                    ],
                   ),
                 ),
               ),
-              const SizedBox(width: 12),
-              if (showSource)
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Text(
-                      'Source · ',
-                      style: TextStyle(color: AppColors.textSecondary),
+            ),
+            const SizedBox(width: 12),
+            if (showSource)
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Text(
+                    'Source · ',
+                    style: TextStyle(color: AppColors.textSecondary),
+                  ),
+                  SourceSwitcher(
+                    currentId: sourceId,
+                    onChanged: _selectHomeCatalogueSource,
+                    trailingBuilder: (id) => SourcePickerRowActions(
+                      sourceId: id,
+                      onCloudflareSolved: (solvedId) async {
+                        if (!mounted || solvedId != _sourceCatalogueSourceId) {
+                          return;
+                        }
+                        await _sourceCatalogueController.refresh();
+                      },
                     ),
-                    SourceSwitcher(
-                      currentId: sourceId,
-                      onChanged: _selectHomeCatalogueSource,
-                      trailingBuilder: (id) => SourcePickerRowActions(
-                        sourceId: id,
-                        onCloudflareSolved: (solvedId) async {
-                          if (!mounted ||
-                              solvedId != _sourceCatalogueSourceId) {
-                            return;
-                          }
-                          await _sourceCatalogueController.refresh();
-                        },
-                      ),
-                    ),
-                  ],
-                )
-              else
-                const SizedBox(width: 42),
-            ],
-          ),
+                  ),
+                ],
+              )
+            else
+              const SizedBox(width: 42),
+          ],
         ),
+      ),
+    );
+
+    if (!sl.isRegistered<ContentModeCubit>()) {
+      return ValueListenableBuilder<int>(
+        valueListenable: ZModePrefs.revision,
+        builder: (context, _, _) => header(ContentMode.anime),
+      );
+    }
+    return BlocBuilder<ContentModeCubit, ContentMode>(
+      bloc: sl<ContentModeCubit>(),
+      builder: (context, currentMode) => ValueListenableBuilder<int>(
+        valueListenable: ZModePrefs.revision,
+        builder: (context, _, _) => header(currentMode),
       ),
     );
   }
@@ -783,6 +905,19 @@ class _HomeScreenTvState extends State<HomeScreenTv> {
     Widget historyBody(List<HistoryEntry> history) {
       if (_sourceCatalogueSelected) {
         return _sourceCatalogueScroll(history, mode ?? ContentMode.anime);
+      }
+      // Doramas, porn and hentai video are single catalogues, not the
+      // Anime ↔ Movie/TV pair: render the rows the cubit loaded for that mode.
+      final activeMode = mode ?? ContentMode.anime;
+      if (activeMode != ContentMode.anime && !_sourceCatalogueSelected) {
+        return _catalogScroll(
+          sections,
+          history.where((e) => _historyFitsMode(e, activeMode)).toList(),
+          loading: state.loading,
+          autofocus: true,
+          active: true,
+          kind: StreamKind.anime,
+        );
       }
       // Rebuild when rows arrive — NOT when Anime ↔ Movie/TV flips. The dual
       // host listens to [ZModePrefs.revision] itself and only toggles Offstage.

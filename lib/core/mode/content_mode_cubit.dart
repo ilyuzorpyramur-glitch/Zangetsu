@@ -41,10 +41,10 @@ class ContentModeCubit extends Cubit<ContentMode> {
   /// The TV build carries video only: a stored reading mode (restored from a
   /// phone's settings sync) becomes Anime instead of opening a manga section
   /// the remote cannot navigate.
-  /// The TV build shows video only and, by default, no adult sections:
-  /// 18+ is a phone surface. Flip [kAdultVideoOnTv] when the owner decides
-  /// otherwise — nothing else depends on the value.
-  static const bool kAdultVideoOnTv = false;
+  /// The TV build shows video only. Adult video sections («Порно», «Хентай»)
+  /// are part of the TV catalogue by the owner's request: they are ordinary
+  /// video sections, and the 18+ switch in Privacy still gates their rows.
+  static const bool kAdultVideoOnTv = true;
 
   static bool _isAdultVideo(ContentMode mode) =>
       mode == ContentMode.hentaiVideo || mode == ContentMode.porn;
@@ -132,7 +132,6 @@ class ContentModeCubit extends Cubit<ContentMode> {
       _fallBackToModeSource(m);
     }
 
-
     // Fire-and-forget; Hive serializes writes so ordering is preserved (same
     // rationale as ActiveSourceCubit.setSource). Each write catches its own
     // error so a failure can't surface as an unhandled zone error — the mode
@@ -145,7 +144,7 @@ class ContentModeCubit extends Cubit<ContentMode> {
             (e) => debugPrint(
               '[ContentModeCubit] failed to park $outgoingSource: $e',
             ),
-      ),
+          ),
     );
     unawaited(
       _box
@@ -154,7 +153,7 @@ class ContentModeCubit extends Cubit<ContentMode> {
             (e) => debugPrint(
               '[ContentModeCubit] failed to persist mode ${m.name}: $e',
             ),
-      ),
+          ),
     );
   }
 }

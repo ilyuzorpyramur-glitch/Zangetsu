@@ -831,10 +831,13 @@ class PlaybackPrefs {
         _ => PosterTitlePlacement.adaptive,
       };
 
+  /// Title artwork (the stylised logo) is the default: posters show the
+  /// title as art instead of a line of text. Only an explicit "text" choice
+  /// turns it off.
   PosterTitleStyle get posterTitleStyle =>
-      _box.get('posterTitleStyle') == PosterTitleStyle.artwork.name
-      ? PosterTitleStyle.artwork
-      : PosterTitleStyle.text;
+      _box.get('posterTitleStyle') == PosterTitleStyle.text.name
+      ? PosterTitleStyle.text
+      : PosterTitleStyle.artwork;
 
   Future<void> setPosterTitlePlacement(PosterTitlePlacement value) async {
     await _box.put('posterTitlePlacement', value.name);

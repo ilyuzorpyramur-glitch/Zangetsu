@@ -74,6 +74,8 @@ class TmdbCatalogue implements VideoCatalogue {
     ('Японские дорамы', '/discover/tv?country=JP&sort=popularity'),
     ('Китайские дорамы', '/discover/tv?country=CN&sort=popularity'),
     ('Турецкие сериалы', '/discover/tv?country=TR&sort=popularity'),
+    // Лакорны — тайские сериалы; отдельная полка, иначе их не найти.
+    ('Тайские лакорны', '/discover/tv?country=TH&sort=popularity'),
   ];
 
   Future<List<HomeSection>> home({ZKind? kind}) async {

@@ -31,7 +31,9 @@ class TitleLogoService {
   final Dio _dio;
   final Future<String?> Function(MediaItem)? addonLogoFor;
 
-  static const String _boxName = 'logo_cache';
+  // v2: logos are now requested in Russian as well as English and cached at
+  // w780; the old box only held en/null results, so re-resolve into a new one.
+  static const String _boxName = 'logo_cache_v2';
   // Bumped each time what gets cached here changes shape (v2: w780→original;
   // v3: prefer poster over backdrop) — otherwise an already-cached (now
   // stale) banner would be served forever instead of being re-resolved.
@@ -311,7 +313,7 @@ class TitleLogoService {
     final kind = isTv ? 'tv' : 'movie';
     final imgs = await _dio.get<dynamic>(
       '${Tmdb.base}/$kind/$id/images',
-      queryParameters: {'include_image_language': 'en,null'},
+      queryParameters: {'include_image_language': 'ru,en,null'},
       options: Options(validateStatus: (c) => c != null && c < 500),
     );
     final data = imgs.data is Map ? imgs.data as Map : const {};
@@ -319,18 +321,22 @@ class TitleLogoService {
     final logos = data['logos'];
     String? logo;
     if (logos is List) {
-      // Prefer an English logo; else the first available.
+      // Russian first (the app is Russian-only), English second, else any.
       Map<dynamic, dynamic>? best;
       for (final l in logos) {
         if (l is! Map) continue;
-        if (l['iso_639_1'] == 'en') {
+        if (l['iso_639_1'] == 'ru') {
           best = l;
           break;
+        }
+        if (l['iso_639_1'] == 'en') {
+          best ??= l;
+          continue;
         }
         best ??= l;
       }
       final path = best?['file_path'] as String?;
-      if (path != null && path.isNotEmpty) logo = '${Tmdb.img}/w500$path';
+      if (path != null && path.isNotEmpty) logo = '${Tmdb.img}/w780$path';
     }
 
     // A movie/tv hero already looks sharp because mobileHeroArt swaps ITS

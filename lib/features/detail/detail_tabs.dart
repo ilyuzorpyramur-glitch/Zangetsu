@@ -93,20 +93,28 @@ class _CastTab extends StatelessWidget {
     // odd subtitle. Everything else (anime, TMDB, source-supplied cast) has no
     // staff entries, so it falls through as a single unlabelled grid exactly
     // as before.
+    final seiyuu = [
+      for (final m in cast)
+        if (m.roleType == 'Сэйю') m,
+    ];
     final staff = [
       for (final m in cast)
-        if (m.person?.source == PersonSource.anilistStaff) m,
+        if (m.person?.source == PersonSource.anilistStaff &&
+            m.roleType != 'Сэйю')
+          m,
     ];
-    if (staff.isNotEmpty && staff.length != cast.length) {
+    if (seiyuu.isNotEmpty ||
+        (staff.isNotEmpty && staff.length != cast.length)) {
       final people = [
         for (final m in cast)
-          if (!staff.contains(m)) m,
+          if (!seiyuu.contains(m) && !staff.contains(m)) m,
       ];
       return ListView(
         padding: const EdgeInsets.only(bottom: 40),
         children: [
-          _castSection(context.l10n.characters, people),
-          _castSection(context.l10n.creators, staff),
+          if (people.isNotEmpty) _castSection(context.l10n.characters, people),
+          if (seiyuu.isNotEmpty) _castSection('Сэйю', seiyuu),
+          if (staff.isNotEmpty) _castSection(context.l10n.creators, staff),
         ],
       );
     }
@@ -171,8 +179,7 @@ class _CastTab extends StatelessWidget {
                         memCacheWidth: 200,
                         placeholder: (_, _) =>
                             Container(color: AppColors.surface2),
-                        errorWidget: (_, _, _) =>
-                            _AvatarFallback(name: m.name),
+                        errorWidget: (_, _, _) => _AvatarFallback(name: m.name),
                       )
                     : _AvatarFallback(name: m.name),
               ),
@@ -897,16 +904,16 @@ class _SpoilerTagsState extends State<_SpoilerTags> {
         ListenableBuilder(
           listenable: MetaRu.instance,
           builder: (context, _) => Wrap(
-          spacing: 6,
-          runSpacing: 6,
-          children: [
-            for (final t in shown)
-              _FilterChip(
-                text: _tagLabel(t),
-                accent: t.isSpoiler,
-                onTap: () => _browseBy(context, MetaFilters(tags: [t.name])),
-              ),
-          ],
+            spacing: 6,
+            runSpacing: 6,
+            children: [
+              for (final t in shown)
+                _FilterChip(
+                  text: _tagLabel(t),
+                  accent: t.isSpoiler,
+                  onTap: () => _browseBy(context, MetaFilters(tags: [t.name])),
+                ),
+            ],
           ),
         ),
         if (spoilers.isNotEmpty && !_showSpoilers)

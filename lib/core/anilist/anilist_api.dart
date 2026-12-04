@@ -58,7 +58,9 @@ String searchMediaQuery(MediaKind kind, {bool novelFormat = false}) {
 /// byte-identical to the pre-manga text apart from the totals/airing fields.
 String mediaListCollectionQuery(MediaKind kind) {
   final formatField = kind == MediaKind.manga ? ' format' : '';
-  final airingField = kind == MediaKind.manga ? '' : ' nextAiringEpisode{episode}';
+  final airingField = kind == MediaKind.manga
+      ? ''
+      : ' nextAiringEpisode{episode}';
   return 'query(\$u:String){ MediaListCollection(userName:\$u, type:${_anilistType(kind)}){ '
       'lists { status entries { status progress score(format:POINT_10) '
       'updatedAt private customLists(asArray:true) '
@@ -211,7 +213,7 @@ class AniListApi {
   Future<AniListViewer?> viewer() async {
     final d = await _gql(
       'query{ Viewer{ id name avatar{ medium large } '
-          'options{ titleLanguage } } }',
+      'options{ titleLanguage } } }',
       const {},
       auth: true,
     );
@@ -259,8 +261,9 @@ class AniListApi {
   /// title-search enrichment queries.
   static const String _extrasSelection =
       'characters(sort:[ROLE,RELEVANCE],perPage:24){ edges{ role '
-      'node{ id name{full} image{medium} } '
-      'voiceActors(language:JAPANESE,sort:[RELEVANCE]){ name{full} } } } '
+      'node{ id name{full} image{large} } '
+      'voiceActors(language:JAPANESE,sort:[RELEVANCE]){ '
+      'id name{full} image{large} } } } '
       'relations{ edges{ relationType '
       'node{ id idMal type format title{romaji english native} coverImage{large} } } } '
       'recommendations(sort:RATING_DESC,perPage:16){ edges{ node{ mediaRecommendation{ id idMal type format title{romaji english native} coverImage{large} } } } }';
@@ -272,9 +275,9 @@ class AniListApi {
   /// back the same shape.
   static const String _readingExtrasSelection =
       'characters(sort:[ROLE,RELEVANCE],perPage:24){ edges{ role '
-      'node{ id name{full} image{medium} } } } '
+      'node{ id name{full} image{large} } } } '
       'staff(sort:[RELEVANCE],perPage:6){ edges{ role '
-      'node{ id name{full} image{medium} } } } '
+      'node{ id name{full} image{large} } } } '
       'relations{ edges{ relationType '
       'node{ id idMal type format title{romaji english native} coverImage{large} } } } '
       'recommendations(sort:RATING_DESC,perPage:16){ edges{ node{ mediaRecommendation{ id idMal type format title{romaji english native} coverImage{large} } } } }';
@@ -368,10 +371,20 @@ class AniListApi {
   /// `relations` is only ever ONE level deep in AniList's schema, so reaching
   /// season 1 from season 3 means asking again per hop; keeping the selection
   /// this small is what makes that affordable.
-  Future<List<({String relation, int id, int? idMal, String? format,
-      String title, String? cover, int? episodes})>> seasonNeighbours(
-    int anilistId,
-  ) async {
+  Future<
+    List<
+      ({
+        String relation,
+        int id,
+        int? idMal,
+        String? format,
+        String title,
+        String? cover,
+        int? episodes,
+      })
+    >
+  >
+  seasonNeighbours(int anilistId) async {
     final d = await _gql(
       'query(\$id:Int){ Media(id:\$id,type:ANIME){ relations{ edges{ '
       'relationType node{ id idMal format episodes '
@@ -381,8 +394,18 @@ class AniListApi {
     final edges = (d?['Media'] is Map) ? d!['Media']['relations'] : null;
     final list = (edges is Map) ? edges['edges'] : null;
     if (list is! List) return const [];
-    final out = <({String relation, int id, int? idMal, String? format,
-        String title, String? cover, int? episodes})>[];
+    final out =
+        <
+          ({
+            String relation,
+            int id,
+            int? idMal,
+            String? format,
+            String title,
+            String? cover,
+            int? episodes,
+          })
+        >[];
     for (final e in list) {
       if (e is! Map) continue;
       final node = e['node'];
@@ -549,18 +572,21 @@ class AniListApi {
             ? node['image']['medium'] as String?
             : null;
         final vas = e['voiceActors'];
-        final va =
-            (vas is List &&
-                vas.isNotEmpty &&
-                vas.first is Map &&
-                (vas.first as Map)['name'] is Map)
-            ? (vas.first as Map)['name']['full'] as String?
+        final vaMap = (vas is List && vas.isNotEmpty && vas.first is Map)
+            ? vas.first as Map
+            : null;
+        final vaName = (vaMap?['name'] is Map)
+            ? (vaMap!['name'] as Map)['full'] as String?
+            : null;
+        final vaId = (vaMap?['id'] as num?)?.toInt();
+        final vaImg = (vaMap?['image'] is Map)
+            ? (vaMap!['image'] as Map)['large'] as String?
             : null;
         final charId = (node is Map) ? (node['id'] as num?)?.toInt() : null;
         cast.add(
           CastMember(
             name: name,
-            role: va,
+            role: vaName,
             photo: img,
             person: charId == null
                 ? null
@@ -572,6 +598,24 @@ class AniListApi {
                   ),
           ),
         );
+        // The voice actor gets their own card, linked to their staff page —
+        // the character card alone only carried their name as plain text.
+        if (vaName != null && vaName.isNotEmpty && vaId != null) {
+          cast.add(
+            CastMember(
+              name: vaName,
+              role: name,
+              photo: vaImg,
+              roleType: 'Сэйю',
+              person: PersonRef(
+                id: vaId,
+                source: PersonSource.anilistStaff,
+                name: vaName,
+                photo: vaImg,
+              ),
+            ),
+          );
+        }
       }
     }
 

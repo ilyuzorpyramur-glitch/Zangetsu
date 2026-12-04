@@ -290,6 +290,21 @@ class _DetailScreenTvState extends State<DetailScreenTv> {
     MediaDetail detail,
     String category,
   ) async {
+    // Adult video (Eporner) hands out no bare mp4: its CDN signs the file to
+    // the browser session, so the site's own embed player is the only reliable
+    // playback. Open it in the same in-app WebView the phone uses.
+    if (index >= 0 &&
+        index < episodes.length &&
+        episodes[index].url.startsWith('eporner://')) {
+      final id = episodes[index].url.split('/').last;
+      if (id.isNotEmpty && !id.startsWith('http')) {
+        await source_actions.openUrlInSourceWebView(
+          'https://www.eporner.com/embed/$id/',
+          title: detail.title,
+        );
+        return;
+      }
+    }
     // Same as the phone screen: a finished download plays from disk first.
     if (index >= 0 && index < episodes.length) {
       final ep = episodes[index];
