@@ -30,13 +30,33 @@ class LocalCardsService {
   static DateTime _poolAt = DateTime.fromMillisecondsSinceEpoch(0);
 
   Future<List<CatalogueCard>> cards({int limit = 20, int? seed}) async {
-    debugPrint('[cards] cards start');
     final pool = await _loadPool();
-    debugPrint('[cards] pool ${pool.length}');
     if (pool.isEmpty) return const [];
     final rnd = Random(seed ?? DateTime.now().millisecondsSinceEpoch % 100000);
     final shuffled = [...pool]..shuffle(rnd);
     return shuffled.take(limit).toList();
+  }
+
+  /// Round-robin merge of the per-source pools, so the deck is never one wall
+  /// of anime or one wall of films.
+  ///
+  /// The guard is the LONGEST list. The first version of this used
+  /// `while (lists.any((l) => l.isNotEmpty))`, which never ended: nothing
+  /// ever emptied a list and `index` was never a loop condition — the Cards
+  /// tab sat on a spinner and burned the UI thread until Android killed the
+  /// app (screenshots of the frozen frame, ANR 2026-12-04).
+  static List<T> interleave<T>(List<List<T>> lists) {
+    var longest = 0;
+    for (final l in lists) {
+      if (l.length > longest) longest = l.length;
+    }
+    final out = <T>[];
+    for (var index = 0; index < longest; index++) {
+      for (final l in lists) {
+        if (index < l.length) out.add(l[index]);
+      }
+    }
+    return out;
   }
 
   Future<List<CatalogueCard>> _loadPool() async {
@@ -44,7 +64,6 @@ class LocalCardsService {
     final hit = _pool;
     if (hit != null && now.difference(_poolAt).inMinutes < 10) return hit;
 
-    debugPrint('[cards] pool fetch');
     final parts = await Future.wait([
       _anime().catchError((e) {
         debugPrint('[cards] anime failed: $e');
@@ -59,20 +78,13 @@ class LocalCardsService {
         return const <CatalogueCard>[];
       }),
     ]);
-    debugPrint('[cards] parts ${parts.map((p) => p.length).toList()}');
     // Interleave the three sources so a deck is never one wall of anime or
     // one wall of films.
     final mixed = <CatalogueCard>[];
     final lists = [
       for (final p in parts) [...p]..shuffle(),
     ];
-    var index = 0;
-    while (lists.any((l) => l.isNotEmpty)) {
-      for (final l in lists) {
-        if (index < l.length) mixed.add(l[index]);
-      }
-      index += 1;
-    }
+    mixed.addAll(interleave(lists));
     if (mixed.isNotEmpty) {
       _pool = mixed;
       _poolAt = now;

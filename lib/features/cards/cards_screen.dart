@@ -50,7 +50,6 @@ class _CardsScreenState extends State<CardsScreen> {
   }
 
   Future<void> _load() async {
-    debugPrint('[cards] load start');
     setState(() {
       _loading = true;
       _error = null;
@@ -58,7 +57,6 @@ class _CardsScreenState extends State<CardsScreen> {
     try {
       _seed = DateTime.now().millisecondsSinceEpoch % 100000;
       final list = await _deck(limit: 16, seed: _seed);
-      debugPrint('[cards] deck ${list.length}');
       if (!mounted) return;
       setState(() {
         _cards
@@ -67,7 +65,6 @@ class _CardsScreenState extends State<CardsScreen> {
         _loading = false;
       });
     } catch (e) {
-      debugPrint('[cards] deck failed: $e');
       if (!mounted) return;
       setState(() {
         _loading = false;
