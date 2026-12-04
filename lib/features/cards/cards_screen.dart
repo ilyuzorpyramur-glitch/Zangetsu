@@ -10,6 +10,7 @@ import '../../core/playback/my_list.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text.dart';
 import '../../core/zmode/catalogue_card.dart';
+import '../../core/zmode/local_cards.dart';
 import '../../core/zmode/remote_catalogue.dart';
 import '../../l10n/l10n.dart';
 import '../detail/detail_screen.dart';
@@ -32,7 +33,12 @@ class CardsScreen extends StatefulWidget {
 }
 
 class _CardsScreenState extends State<CardsScreen> {
-  late final RemoteCatalogue _remote = widget.remote ?? RemoteCatalogue();
+  late final LocalCardsService _local = LocalCardsService();
+
+  /// A deck from the phone's own sources; tests may still inject a fixed one.
+  Future<List<CatalogueCard>> _deck({required int limit, int? seed}) =>
+      widget.remote?.cards(limit: limit, seed: seed) ??
+      _local.cards(limit: limit, seed: seed);
   final List<CatalogueCard> _cards = [];
   bool _loading = true;
   bool _appending = false;
@@ -52,7 +58,7 @@ class _CardsScreenState extends State<CardsScreen> {
     });
     try {
       _seed = DateTime.now().millisecondsSinceEpoch % 100000;
-      final list = await _remote.cards(limit: 16, seed: _seed);
+      final list = await _deck(limit: 16, seed: _seed);
       if (!mounted) return;
       setState(() {
         _cards
@@ -74,7 +80,7 @@ class _CardsScreenState extends State<CardsScreen> {
     if (_appending) return;
     _appending = true;
     try {
-      final list = await _remote.cards(
+      final list = await _deck(
         limit: 16,
         seed: _seed + 1 + _cards.length,
       );

@@ -286,7 +286,7 @@ class _StremioLinksSheetState extends State<_StremioLinksSheet> {
                       ),
                     ),
                     IconButton(
-                      tooltip: 'Close',
+                      tooltip: context.l10n.closeLabel,
                       icon: const Icon(Icons.close_rounded),
                       onPressed: () {
                         _dismissed = true;

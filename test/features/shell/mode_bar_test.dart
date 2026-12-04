@@ -5,7 +5,7 @@ import 'package:watch_app/core/zmode/zmode_prefs.dart';
 import 'package:watch_app/features/shell/mode_bar.dart';
 
 void main() {
-  testWidgets('shows exactly four content modes and reports the pick', (t) async {
+  testWidgets('leads with three groups and shows the open group\'s sections', (t) async {
     ContentMode? mode;
     StreamKind? kind;
     await t.pumpWidget(MaterialApp(home: Scaffold(
@@ -15,16 +15,21 @@ void main() {
         onPicked: (m, k) { mode = m; kind = k; },
       ),
     )));
+    // Groups, not a strip of ten sections.
+    expect(find.text('Movies/TV'), findsOneWidget);
+    expect(find.text('Manga/Comics'), findsOneWidget);
+    expect(find.text('Novels/Books'), findsOneWidget);
+    // The open group's own sections sit under them.
     expect(find.text('Anime'), findsOneWidget);
-    expect(find.text('Movie/TV'), findsOneWidget);
-    expect(find.text('Manga'), findsOneWidget);
-    expect(find.text('Novel'), findsOneWidget);
+    expect(find.text('Manga'), findsNothing);
+    expect(find.text('Novel'), findsNothing);
     expect(find.text('Sources'), findsNothing);
-    expect(find.text('Streaming'), findsNothing);
     await t.tap(find.text('Movie/TV'));
     expect(mode, ContentMode.anime);
     expect(kind, StreamKind.movie);
-    await t.tap(find.text('Manga'));
+    // Picking a group opens its first section; the host rebuilds the bar with
+    // the new mode, which is where its own sub-row comes from.
+    await t.tap(find.text('Manga/Comics'));
     expect(mode, ContentMode.manga);
   });
 
@@ -37,7 +42,7 @@ void main() {
         onPicked: (_, _) => picked++,
       ),
     )));
-    await t.tap(find.text('Manga'), warnIfMissed: false);
+    await t.tap(find.text('Anime'), warnIfMissed: false);
     expect(picked, 0);
   });
 }

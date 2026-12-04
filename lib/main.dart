@@ -20,6 +20,7 @@ import 'core/app_config.dart';
 import 'core/app_mode.dart';
 import 'core/backup/sources_sync.dart';
 import 'core/boot_network.dart';
+import 'core/account/progress_sync.dart';
 import 'core/di/injector.dart';
 import 'core/ui/splash_style.dart';
 import 'core/hive/safe_box.dart';
@@ -439,6 +440,14 @@ class _WatchAppState extends State<WatchApp> with WidgetsBindingObserver {
   final ThemeRepaintObserver _themeRepaint = ThemeRepaintObserver();
 
   final ValueNotifier<bool> _tvShellGate = ValueNotifier<bool>(false);
+
+  /// True once this session has actually been signed in. A guest launch also
+  /// ends on [AuthStatus.unauthenticated] (restore() validates a session that
+  /// isn't there), and the listener used to treat that as a sign-out and wipe
+  /// the local library — every restart erased the watch history of a user who
+  /// never had an account, which is the "progress is lost" complaint.
+  bool _wasSignedIn = false;
+
   bool _bootFailed = false;
   Object? _bootError;
   StackTrace? _bootStack;
@@ -665,6 +674,9 @@ class _WatchAppState extends State<WatchApp> with WidgetsBindingObserver {
       // Opening the in-app player (native surface / immersive) fires paused
       // even though the user is still watching. Do not drop Rich Presence.
       discord?.onPaused();
+      // Leaving the app is the natural moment to hand the account the progress
+      // this device has accumulated; playback never waits for this.
+      unawaited(ProgressSync.syncNow());
     } else if (state == AppLifecycleState.detached) {
       discord?.onDetached();
     }
@@ -840,6 +852,7 @@ class _WatchAppState extends State<WatchApp> with WidgetsBindingObserver {
   /// local cache on logout. Boot-time restore uses [_run] and [_syncBootCloud].
   Future<void> _onAuthChange(BuildContext context, AuthState state) async {
     if (state.status == AuthStatus.authenticated) {
+      _wasSignedIn = true;
       await sl<ViewerProfileStore>().loadForUser(
         displayName: state.displayName,
       );
@@ -848,6 +861,9 @@ class _WatchAppState extends State<WatchApp> with WidgetsBindingObserver {
         await sl<WatchHistory>().seedCloudIfNeeded();
         await sl<ReadHistory>().seedCloudIfNeeded();
         await sl<SourcesSync>().seedCloudIfNeeded();
+        // The account's own progress: a fresh device gets its resume points
+        // back, and whatever was watched as a guest is uploaded here.
+        unawaited(ProgressSync.syncNow());
         await sl<MyListStore>().pullFromCloud();
         await sl<WatchHistory>().pullFromCloud();
         await sl<ReadHistory>().pullFromCloud();
@@ -879,6 +895,15 @@ class _WatchAppState extends State<WatchApp> with WidgetsBindingObserver {
       }
     } else if (state.status == AuthStatus.unauthenticated) {
       await sl<ViewerProfileStore>().loadForUser();
+      // Only a real sign-out may drop the local copy. A guest who never signed
+      // in also lands here (restore() reports "unauthenticated" at startup), and
+      // wiping on that erased the continue-watching feed on every launch while
+      // the per-episode resume marks survived — the two halves disagreed, so the
+      // card showed "Продолжить", but the History tab and the "Продолжить
+      // смотреть" row stayed empty for ever. The local rows are what an account
+      // gets synced up on the next login, so they must stay too.
+      if (!_wasSignedIn) return;
+      _wasSignedIn = false;
       await sl<MyListStore>().clearLocal();
       await sl<WatchHistory>().clearLocal();
       await sl<ReadHistory>().clearLocal();

@@ -5,6 +5,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
+import '../../core/account/progress_sync.dart';
 import '../../core/aniyomi/aniyomi_image_provider.dart';
 import '../../core/di/injector.dart';
 import '../../core/models/episode.dart';
@@ -80,6 +81,16 @@ class _HistoryScreenState extends State<HistoryScreen>
 
   List<ReadEntry> _readOf(ProviderType t) =>
       _read.all().where((e) => e.type == t).toList();
+
+  @override
+  void initState() {
+    super.initState();
+    // Opening the history is the moment a signed-in reader expects to see the
+    // other device's progress too, so pull it (and push what this one has).
+    unawaited(ProgressSync.syncNow().then((_) {
+      if (mounted) _reloadAnime();
+    }));
+  }
 
   void _reloadAnime() => setState(() => _anime = _watch.all());
   void _reloadReading() => setState(() {

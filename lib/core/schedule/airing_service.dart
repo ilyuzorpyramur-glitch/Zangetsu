@@ -3,7 +3,6 @@ import 'package:dio/dio.dart';
 import '../anilist/anilist_graphql.dart';
 import '../models/media_item.dart' show normalizeTitle;
 import '../error/network_failure.dart';
-import '../zmode/remote_catalogue.dart';
 import 'schedule_models.dart';
 
 const String _kAniListEndpoint = AniListGraphql.endpoint;
@@ -48,6 +47,7 @@ List<AiringEntry> parseAiringSchedules(Map<String, dynamic> data) {
     out.add(AiringEntry(
       altTitle: alt,
       malId: media['idMal'] as int?,
+      anilistId: (media['id'] as num?)?.toInt(),
       title: title,
       coverUrl: cover,
       episode: (raw['episode'] as int?) ?? 0,
@@ -139,6 +139,7 @@ query ($start: Int, $end: Int, $page: Int) {
       episode
       airingAt
       media {
+        id
         idMal
         title { romaji english }
         coverImage { large }
@@ -162,46 +163,92 @@ query ($start: Int, $end: Int, $page: Int) {
   bool lastFailureOffline = false;
 
   Future<List<AiringEntry>> weekAiring({DateTime? now}) async {
-    // The calendar is built by our catalogue server from AniList's airing
-    // schedule, with Russian titles for everything the catalogue holds.
+    // Straight from AniList's public airing schedule: the app no longer asks
+    // our catalogue server. Russian names still come from Shikimori, which is
+    // free and needs no key.
     try {
       lastFailureOffline = false;
-      final items = await RemoteCatalogue().schedule(days: 7);
-      final out = <AiringEntry>[];
-      for (final j in items) {
-        final title = (j['title'] ?? '') as String;
-        if (title.isEmpty) continue;
-        final at = DateTime.tryParse((j['airing_at'] as String?) ?? '');
-        if (at == null) continue;
-        final romaji = j['title_romaji'] as String?;
-        out.add(AiringEntry(
-          altTitle: (romaji != null && romaji.isNotEmpty && romaji != title)
-              ? romaji
-              : null,
-          malId: (j['mal_id'] as num?)?.toInt(),
-          anilistId: (j['anilist_id'] as num?)?.toInt(),
-          title: title,
-          coverUrl: j['cover'] as String?,
-          episode: (j['episode'] as num?)?.toInt() ?? 0,
-          airsAtLocal: at.toLocal(),
-          format: (j['format'] as String?) ?? '',
-          bannerUrl: j['banner'] as String?,
-          synopsis: j['synopsis'] as String?,
-          timeLabel: j['time_label'] as String?,
-          channel: j['channel'] as String?,
-          aired: j['aired'] as bool?,
-          episodeTitle: j['episode_title'] as String?,
-          // The server also puts manga release dates in the same week: a
-          // manga row has no airtime, just the day its title comes out.
-          kind: (j['kind'] as String?) ?? 'anime',
-          releaseLabel: j['episode_label'] as String?,
-        ));
-      }
-      return out;
+      final at = now ?? DateTime.now();
+      final window = weekWindowUtc(at);
+      final entries = await _fetchRange(
+        window.startSec,
+        window.endSec,
+        maxPages: 4,
+      );
+      return await _withRussianTitles(entries, at);
     } catch (e) {
       lastFailureOffline = await isOfflineErrorConfirmed(e);
       return const [];
     }
+  }
+
+  static const String _shikiApi = 'https://shikimori.io/api';
+  static const String _shikiUa = 'Hataru/1.0';
+  static const Duration _msk = Duration(hours: 3);
+
+  /// Batch-resolves Russian titles by MAL id (one call per 50) and stamps the
+  /// Moscow clock label the schedule screen prints.
+  Future<List<AiringEntry>> _withRussianTitles(
+    List<AiringEntry> entries,
+    DateTime now,
+  ) async {
+    final ids = <int>{
+      for (final e in entries)
+        if (e.malId != null) e.malId!,
+    }.toList();
+    final ru = <int, String>{};
+    for (var i = 0; i < ids.length; i += 50) {
+      final chunk = ids.sublist(i, i + 50 > ids.length ? ids.length : i + 50);
+      try {
+        final res = await _dio.get<dynamic>(
+          '$_shikiApi/animes',
+          queryParameters: {'ids': chunk.join(','), 'limit': 50},
+          options: Options(
+            headers: {'User-Agent': _shikiUa, 'Accept': 'application/json'},
+            validateStatus: (s) => s != null && s < 500,
+          ),
+        );
+        final data = res.data;
+        if (data is! List) continue;
+        for (final raw in data) {
+          if (raw is! Map) continue;
+          final id = raw['id'];
+          final mal = id is int ? id : int.tryParse('$id');
+          final name = (raw['russian'] as String?)?.trim();
+          if (mal != null && name != null && name.isNotEmpty) ru[mal] = name;
+        }
+      } catch (_) {
+        // Without a Russian name the row still airs; keep the AniList one.
+      }
+    }
+    final out = <AiringEntry>[];
+    for (final e in entries) {
+      final msk = e.airsAtLocal.toUtc().add(_msk);
+      final hh = msk.hour.toString().padLeft(2, '0');
+      final mm = msk.minute.toString().padLeft(2, '0');
+      final name = e.malId == null ? null : ru[e.malId!];
+      out.add(
+        AiringEntry(
+          malId: e.malId,
+          anilistId: e.anilistId,
+          title: name ?? e.title,
+          altTitle: name == null ? e.altTitle : e.title,
+          coverUrl: e.coverUrl,
+          episode: e.episode,
+          airsAtLocal: e.airsAtLocal,
+          format: e.format,
+          bannerUrl: e.bannerUrl,
+          synopsis: e.synopsis,
+          timeLabel: '$hh:$mm',
+          channel: e.channel,
+          aired: e.airsAtLocal.isBefore(now),
+          episodeTitle: e.episodeTitle,
+          kind: e.kind,
+          releaseLabel: e.releaseLabel,
+        ),
+      );
+    }
+    return out;
   }
 
   /// Paginated AniList airingSchedules fetch for a UTC-epoch-seconds window.

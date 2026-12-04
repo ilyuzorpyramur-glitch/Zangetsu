@@ -85,7 +85,12 @@ class ListsHubScreen extends StatelessWidget {
   static IconData _iconFor(ContentMode k) => switch (k) {
     ContentMode.anime => Icons.play_circle_outline_rounded,
     ContentMode.dorama => Icons.theater_comedy_outlined,
-    ContentMode.manga || ContentMode.hentai => Icons.auto_stories_outlined,
+    ContentMode.manga ||
+    ContentMode.hentai ||
+    ContentMode.comics ||
+    ContentMode.pornComics => Icons.auto_stories_outlined,
+    ContentMode.hentaiVideo => Icons.animation_outlined,
+    ContentMode.porn => Icons.explicit_outlined,
     ContentMode.novel => Icons.menu_book_outlined,
     ContentMode.book => Icons.library_books_outlined,
   };
@@ -100,7 +105,12 @@ class ListsHubScreen extends StatelessWidget {
   static String _kindLabel(BuildContext context, ContentMode k) => switch (k) {
     ContentMode.anime => context.l10n.anime,
     ContentMode.dorama => context.l10n.modeDorama,
-    ContentMode.manga || ContentMode.hentai => context.l10n.listKindManga,
+    ContentMode.hentaiVideo => context.l10n.modeHentaiVideo,
+    ContentMode.porn => context.l10n.modePorn,
+    ContentMode.manga ||
+    ContentMode.hentai ||
+    ContentMode.comics ||
+    ContentMode.pornComics => context.l10n.listKindManga,
     ContentMode.novel => context.l10n.listKindNovel,
     ContentMode.book => context.l10n.listKindBook,
   };
@@ -108,7 +118,12 @@ class ListsHubScreen extends StatelessWidget {
   static String _descFor(BuildContext context, ContentMode k) => switch (k) {
     ContentMode.anime => context.l10n.listKindAnimeDesc,
     ContentMode.dorama => context.l10n.listKindAnimeDesc,
-    ContentMode.manga || ContentMode.hentai => context.l10n.listKindMangaDesc,
+    ContentMode.hentaiVideo => context.l10n.listKindAnimeDesc,
+    ContentMode.porn => context.l10n.listKindAnimeDesc,
+    ContentMode.manga ||
+    ContentMode.hentai ||
+    ContentMode.comics ||
+    ContentMode.pornComics => context.l10n.listKindMangaDesc,
     ContentMode.novel => context.l10n.listKindNovelDesc,
     ContentMode.book => context.l10n.listKindBookDesc,
   };

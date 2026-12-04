@@ -52,6 +52,7 @@ class NewsItem {
     this.videoId,
     this.category,
     this.section,
+    this.source,
     this.author,
     this.publishedAt,
     this.translated = false,
@@ -75,9 +76,12 @@ class NewsItem {
   /// Russian label of the story's section: «Аниме», «Манга», «Игры»…
   final String? category;
 
-  /// Machine name of the section (`anime`, `manga`, `novel`, `dorama`…): the
-  /// feed is filtered by it.
+  /// Machine name of the section (`anime`, `manga`, `novel`, `dorama`, `movie`,
+  /// `tv`…): the feed is filtered by it.
   final String? section;
+
+  /// Where the story comes from: «Anime News Network» or «Variety».
+  final String? source;
   final String? author;
   final DateTime? publishedAt;
   final bool translated;
@@ -124,6 +128,7 @@ class NewsItem {
       videoId: (j['video'] as String?)?.trim(),
       category: (j['category'] as String?)?.trim(),
       section: (j['section'] as String?)?.trim(),
+      source: (j['source'] as String?)?.trim(),
       author: (j['author'] as String?)?.trim(),
       publishedAt: when,
       translated: j['translated'] == true,

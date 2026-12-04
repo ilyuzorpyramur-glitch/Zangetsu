@@ -34,7 +34,13 @@ import '../../l10n/ui_strings.dart';
 /// while the build runs without a cloud backend they are allowed without an
 /// account, so the app is fully usable until the owner's server is connected.
 bool requireLogin(BuildContext context, {String? action, bool local = false}) {
-  if (local && !Environment.cloudEnabled) return true;
+  // This build has no accounts: everything personal — My List, history,
+  // profiles — lives on the device, so a locally-served action never asks
+  // anyone to sign in. Cloud-only actions simply are not available.
+  if (!Environment.cloudEnabled) {
+    if (local) return true;
+    return false;
+  }
   if (context.read<AuthCubit>().state.isLoggedIn) return true;
   final act = action ?? context.l10n.signInToUseThis;
   ScaffoldMessenger.of(context)
@@ -138,31 +144,76 @@ class _LoginScreenState extends State<LoginScreen> {
     if (ok && context.mounted) Navigator.of(context).pop();
   }
 
-  /// context.l10n.forgotPassword — ask for the account email and send an Appwrite
-  /// recovery link (completed on the hosted reset page). Works while signed out.
+  /// Password recovery on our own server: ask for the address, then the code
+  /// from the e-mail plus a new password. No hosted reset page, no Supabase.
   Future<void> _forgotPassword(BuildContext context) async {
-    final controller = TextEditingController(text: _email.text.trim());
+    final emailCtl = TextEditingController(text: _email.text.trim());
     final email = await showDialog<String>(
+      context: context,
+      builder: (dctx) => AlertDialog(
+        title: Text(context.l10n.resetPassword),
+        content: TextField(
+          controller: emailCtl,
+          autofocus: true,
+          keyboardType: TextInputType.emailAddress,
+          decoration: InputDecoration(
+            labelText: context.l10n.email,
+            hintText: context.l10n.youExampleCom,
+          ),
+          onSubmitted: (v) => Navigator.of(dctx).pop(v.trim()),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dctx).pop(),
+            child: Text(context.l10n.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dctx).pop(emailCtl.text.trim()),
+            child: Text(context.l10n.sendLink),
+          ),
+        ],
+      ),
+    );
+    emailCtl.dispose();
+    if (email == null || email.isEmpty || !context.mounted) return;
+
+    final auth = context.read<AuthCubit>();
+    final asked = await auth.requestReset(email);
+    if (!context.mounted) return;
+    if (asked.error != null) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(asked.error!)));
+      return;
+    }
+
+    final codeCtl = TextEditingController();
+    final passCtl = TextEditingController();
+    final code = await showDialog<String>(
       context: context,
       builder: (dctx) => AlertDialog(
         title: Text(context.l10n.resetPassword),
         content: Column(
           mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Text(
-              "Enter your account email and we'll send a link to set a new "
-              'password.',
+            Text(
+              asked.mailed
+                  ? context.l10n.resetCodeSent
+                  : context.l10n.resetCodeNotMailed,
+              style: AppText.caption,
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 12),
             TextField(
-              controller: controller,
+              controller: codeCtl,
               autofocus: true,
-              keyboardType: TextInputType.emailAddress,
-              decoration: InputDecoration(
-                labelText: context.l10n.email,
-                hintText: context.l10n.youExampleCom,
-              ),
-              onSubmitted: (v) => Navigator.of(dctx).pop(v.trim()),
+              keyboardType: TextInputType.number,
+              decoration: InputDecoration(labelText: context.l10n.resetCode),
+            ),
+            const SizedBox(height: 8),
+            TextField(
+              controller: passCtl,
+              obscureText: true,
+              decoration: InputDecoration(labelText: context.l10n.newPassword),
             ),
           ],
         ),
@@ -172,19 +223,26 @@ class _LoginScreenState extends State<LoginScreen> {
             child: Text(context.l10n.cancel),
           ),
           FilledButton(
-            onPressed: () => Navigator.of(dctx).pop(controller.text.trim()),
+            onPressed: () => Navigator.of(dctx).pop(codeCtl.text.trim()),
             child: Text(context.l10n.sendLink),
           ),
         ],
       ),
     );
-    controller.dispose();
-    if (email == null || email.isEmpty || !context.mounted) return;
-    final err = await context.read<AuthCubit>().sendRecovery(email);
+    if (code == null || code.isEmpty || !context.mounted) {
+      codeCtl.dispose();
+      passCtl.dispose();
+      return;
+    }
+    final ok = await auth.confirmReset(email, code, passCtl.text);
+    codeCtl.dispose();
+    passCtl.dispose();
     if (!context.mounted) return;
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(err ?? context.l10n.resetLinkSent)));
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      content: Text(ok
+          ? context.l10n.resetDone
+          : (auth.state.error ?? context.l10n.resetWrongCode)),
+    ));
   }
 
   @override

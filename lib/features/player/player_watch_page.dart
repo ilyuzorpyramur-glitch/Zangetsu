@@ -80,7 +80,6 @@ class PlayerWatchPage extends StatefulWidget {
     this.onPlayMirror,
     this.downloadButton,
     this.isEpisodeWatched,
-    required this.onComments,
     required this.onAutoplayChanged,
     this.isMovie = false,
   });
@@ -177,7 +176,6 @@ class PlayerWatchPage extends StatefulWidget {
   final ValueChanged<int>? onPlayMirror;
   final Widget Function(WatchPageEpisode)? downloadButton;
   final bool Function(int)? isEpisodeWatched;
-  final VoidCallback onComments;
   final ValueChanged<bool> onAutoplayChanged;
 
   @override
@@ -1370,11 +1368,6 @@ class _PlayerWatchPageState extends State<PlayerWatchPage>
                           child: _descriptionCard(),
                         ),
                       ],
-                      const SizedBox(height: 12),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 16),
-                        child: _commentsRow(l10n),
-                      ),
                       const SizedBox(height: 16),
                     ],
                   ),
@@ -1509,50 +1502,6 @@ class _PlayerWatchPageState extends State<PlayerWatchPage>
                   ),
                 ),
               ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _commentsRow(AppLocalizations l10n) {
-    return GestureDetector(
-      onTap: widget.onComments,
-      child: FrostedSurface(
-        blur: false,
-        borderRadius: BorderRadius.circular(20),
-        child: Padding(
-          padding: const EdgeInsets.all(14),
-          child: Row(
-            children: [
-              Icon(
-                Icons.chat_bubble_outline_rounded,
-                color: AppColors.accent,
-                size: 22,
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      l10n.watchComments,
-                      style: AppText.body.copyWith(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    Text(
-                      l10n.watchComingSoon,
-                      style: AppText.caption.copyWith(
-                        color: AppColors.textSecondary,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Icon(Icons.chevron_right_rounded, color: AppColors.textSecondary),
             ],
           ),
         ),

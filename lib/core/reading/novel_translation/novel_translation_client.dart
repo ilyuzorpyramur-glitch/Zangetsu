@@ -4,9 +4,11 @@ import 'package:dio/dio.dart';
 
 /// Translation of a whole chapter, done on the Hataru server.
 ///
-/// The phone never holds an AI key: the chapter goes to the VPS, Gemini
-/// translates it block by block and the result is cached in Postgres, so the
-/// same chapter costs one request no matter how many people read it.
+/// The phone never holds a key: the chapter goes to the VPS, Google Translate
+/// turns it into Russian block by block and the result is cached in Postgres,
+/// so the same chapter costs one request no matter how many people read it.
+/// The answer is the finished chapter — the reader shows it at once instead of
+/// waiting for paragraphs to trickle in.
 class NovelTranslationResult {
   const NovelTranslationResult({
     required this.html,
@@ -86,7 +88,10 @@ class NovelTranslationClient {
         data: {
           'html': html,
           'target_lang': targetLang,
-          'source_lang': sourceLang == 'auto' ? 'en' : sourceLang,
+          // 'auto' lets the server read the chapter's own letters: sending
+          // English for a Japanese raw used to produce a translation of a
+          // translation.
+          'source_lang': sourceLang,
         },
       );
       final body = response.data ?? const <String, dynamic>{};

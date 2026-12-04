@@ -223,7 +223,7 @@ class _NavTabsScreenState extends State<NavTabsScreen> {
                 SettingsTile(
                   icon: Icons.blur_on_rounded,
                   title: 'Blur background',
-                  subtitle: 'Softens artwork behind the liquid navbar',
+                  subtitle: context.l10n.navbarArtworkBlurb,
                   onTap: () => _setGlassBlurEnabled(!_glassBlurEnabled),
                   trailing: Switch.adaptive(
                     key: const ValueKey('glass-blur-switch'),

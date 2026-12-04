@@ -185,6 +185,7 @@ List<String> _metaGenresFor(ZKind kind) => switch (kind) {
   // Galleries carry their own category tags; the catalogue's genre chips do
   // not apply, so the 18+ tab shows no genre filter.
   ZKind.hentai => const [],
+  ZKind.hentaiVideo || ZKind.porn => const [],
   ZKind.book => const [
     'Фэнтези',
     'Фантастика',
@@ -196,6 +197,19 @@ List<String> _metaGenresFor(ZKind kind) => switch (kind) {
     'Психология',
     'Приключения',
     'Ужасы',
+  ],
+  ZKind.comics || ZKind.pornComics => const [
+    'Action',
+    'Adventure',
+    'Comedy',
+    'Drama',
+    'Fantasy',
+    'Horror',
+    'Mystery',
+    'Romance',
+    'Sci-Fi',
+    'Superhero',
+    'Slice of Life',
   ],
   ZKind.anime || ZKind.manga || ZKind.novel => const [
     'Action',

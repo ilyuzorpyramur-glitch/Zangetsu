@@ -388,7 +388,11 @@ ProviderType sourceTypeOf(String id) {
       sl<ContentModeCubit>().state,
       ZModePrefs.streamKind,
     )) {
-      ZKind.manga || ZKind.hentai => ProviderType.manga,
+      ZKind.manga ||
+      ZKind.hentai ||
+      ZKind.comics ||
+      ZKind.pornComics => ProviderType.manga,
+      ZKind.hentaiVideo || ZKind.porn => ProviderType.movie,
       ZKind.novel || ZKind.book => ProviderType.novel,
       ZKind.anime || ZKind.movie || ZKind.tv || ZKind.dorama =>
         ProviderType.anime,
@@ -1337,7 +1341,7 @@ class _PickerSearchField extends StatelessWidget {
                   color: AppColors.textSecondary,
                   size: 18,
                 ),
-                tooltip: 'Clear',
+                tooltip: context.l10n.clear,
                 onPressed: () {
                   controller.clear();
                   onChanged('');

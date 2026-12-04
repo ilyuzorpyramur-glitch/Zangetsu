@@ -58,9 +58,26 @@ const List<BuiltinProvider> kBuiltinProviders = [
     title: 'Alloha',
     asset: 'providers/alloha.js',
   ),
+  // Russian manga sources. Both geoblock our catalogue server (DDoS-Guard
+  // answers "is not available" from Iceland, and Russian sites ban server
+  // IPs), so all searching and reading happens on the phone: MangaLib through
+  // its JSON API, MangaBuff by parsing its pages. The catalogue only keeps the
+  // match the phone reported.
+  BuiltinProvider(
+    name: 'mangalib',
+    title: 'MangaLib',
+    asset: 'providers/mangalib.js',
+  ),
+  BuiltinProvider(
+    name: 'mangabuff',
+    title: 'MangaBuff',
+    asset: 'providers/mangabuff.js',
+  ),
   // Chapters and pages for the manga catalogue. MangaDex's API is open, so
   // the catalogue server resolves the chapters and the image links; the
   // phone only relays what the server answers and never parses a site.
+  // Kept as the reserve: the Russian sources above have more Russian chapters
+  // but do not answer from every network.
   BuiltinProvider(
     name: 'mangadex',
     title: 'MangaDex',
@@ -73,6 +90,13 @@ const List<BuiltinProvider> kBuiltinProviders = [
     title: 'E-Hentai',
     asset: 'providers/ehentai.js',
     iconAsset: 'assets/icon/providers/ehentai.png',
+  ),
+  // Adult video: «Порно» and «Хентай». The card is ours; the stream is an
+  // mp4 the phone plays directly from Eporner's CDN.
+  BuiltinProvider(
+    name: 'eporner',
+    title: 'Eporner',
+    asset: 'providers/eporner.js',
   ),
   // Chapters and text for the ranobe catalogue: the server keeps the
   // RanobeLib chapter list and translates a chapter that is not Russian, so

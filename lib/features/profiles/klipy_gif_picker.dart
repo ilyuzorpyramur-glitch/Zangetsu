@@ -112,7 +112,7 @@ class _KlipyGifPickerState extends State<_KlipyGifPicker> {
                       ),
                     ),
                     IconButton(
-                      tooltip: 'Close',
+                      tooltip: context.l10n.closeLabel,
                       onPressed: () => Navigator.of(context).pop(),
                       icon: const Icon(Icons.close_rounded),
                     ),

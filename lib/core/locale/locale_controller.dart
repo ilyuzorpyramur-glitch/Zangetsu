@@ -123,13 +123,17 @@ class LocaleController {
 /// Map a device (or requested) locale onto a catalog we ship.
 ///
 /// Chinese: `Hans` / CN / SG → Simplified (`zh`); `Hant` / TW / HK / MO →
-/// Traditional (`zh_TW`). Anything else matches [languageCode] or English.
+/// Traditional (`zh_TW`). Anything else matches [languageCode], then Russian.
 Locale resolveAppLocale(Locale? locale, Iterable<Locale> supported) {
-  if (locale == null) return const Locale('en');
-
-  if (locale.languageCode == 'zh') {
-    final script = locale.scriptCode;
-    final country = locale.countryCode;
+  // [null] means "no explicit locale" — ask the device instead of pinning
+  // English. With `null → en` a Russian phone booted into the English UI: every
+  // stock Zangetsu screen spoke English while the strings hardcoded in our own
+  // catalogue screens stayed Russian, which is exactly the mixed language the
+  // owner kept seeing ("SERVER", "PROFILES", "COMMENTS coming soon").
+  final device = locale ?? WidgetsBinding.instance.platformDispatcher.locale;
+  if (device.languageCode == 'zh') {
+    final script = device.scriptCode;
+    final country = device.countryCode;
     final traditional = script == 'Hant' ||
         country == 'TW' ||
         country == 'HK' ||
@@ -141,15 +145,17 @@ Locale resolveAppLocale(Locale? locale, Iterable<Locale> supported) {
   }
 
   for (final s in supported) {
-    if (s.languageCode != locale.languageCode) continue;
+    if (s.languageCode != device.languageCode) continue;
     if (s.countryCode == null ||
-        s.countryCode == locale.countryCode ||
-        locale.countryCode == null) {
+        s.countryCode == device.countryCode ||
+        device.countryCode == null) {
       return s;
     }
   }
   for (final s in supported) {
-    if (s.languageCode == locale.languageCode) return s;
+    if (s.languageCode == device.languageCode) return s;
   }
-  return const Locale('en');
+  // Hataru is a Russian app: a device language we don't ship lands on Russian,
+  // not on the English source strings.
+  return const Locale('ru');
 }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../l10n/l10n.dart';
 import '../app_mode.dart';
 import '../di/injector.dart';
 import '../models/episode.dart';
@@ -139,7 +140,7 @@ Future<bool> showPlaybackDeadEnd(BuildContext context, String message) async {
             const SizedBox(height: 10),
             _DeadEndButton(
               icon: Icons.arrow_back_rounded,
-              label: 'Go back',
+              label: ctx.l10n.goBackLabel,
               filled: false,
               onTap: () => Navigator.pop(ctx, false),
             ),

@@ -764,7 +764,7 @@ abstract class AppLocalizations {
   /// No description provided for @logsShareSubject.
   ///
   /// In en, this message translates to:
-  /// **'Anime logs'**
+  /// **'Hataru logs'**
   String get logsShareSubject;
 
   /// No description provided for @signInSubtitle.
@@ -914,7 +914,7 @@ abstract class AppLocalizations {
   /// No description provided for @presenceButtonLabelHint.
   ///
   /// In en, this message translates to:
-  /// **'Open in Anime'**
+  /// **'Open in Hataru'**
   String get presenceButtonLabelHint;
 
   /// No description provided for @presenceShowWhenPaused.
@@ -1565,6 +1565,12 @@ abstract class AppLocalizations {
   /// **'My List'**
   String get myList;
 
+  /// No description provided for @chooseList.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose list'**
+  String get chooseList;
+
   /// No description provided for @schedule.
   ///
   /// In en, this message translates to:
@@ -2021,6 +2027,24 @@ abstract class AppLocalizations {
   /// **'New Episodes'**
   String get homeRowNewEpisodes;
 
+  /// No description provided for @groupMoviesTv.
+  ///
+  /// In en, this message translates to:
+  /// **'Movies/TV'**
+  String get groupMoviesTv;
+
+  /// No description provided for @groupMangaComics.
+  ///
+  /// In en, this message translates to:
+  /// **'Manga/Comics'**
+  String get groupMangaComics;
+
+  /// No description provided for @groupNovelsBooks.
+  ///
+  /// In en, this message translates to:
+  /// **'Novels/Books'**
+  String get groupNovelsBooks;
+
   /// No description provided for @modeStreaming.
   ///
   /// In en, this message translates to:
@@ -2030,8 +2054,32 @@ abstract class AppLocalizations {
   /// No description provided for @modeHentai.
   ///
   /// In en, this message translates to:
-  /// **'Hentai'**
+  /// **'Hentai manga'**
   String get modeHentai;
+
+  /// No description provided for @modeHentaiVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'Hentai'**
+  String get modeHentaiVideo;
+
+  /// No description provided for @modePorn.
+  ///
+  /// In en, this message translates to:
+  /// **'Porn'**
+  String get modePorn;
+
+  /// No description provided for @modeComics.
+  ///
+  /// In en, this message translates to:
+  /// **'Comics'**
+  String get modeComics;
+
+  /// No description provided for @modePornComics.
+  ///
+  /// In en, this message translates to:
+  /// **'Porn comics'**
+  String get modePornComics;
 
   /// No description provided for @modeManga.
   ///
@@ -2042,7 +2090,7 @@ abstract class AppLocalizations {
   /// No description provided for @modeNovel.
   ///
   /// In en, this message translates to:
-  /// **'Novel'**
+  /// **'Ranobe/Novel'**
   String get modeNovel;
 
   /// No description provided for @relativeToday.
@@ -2084,7 +2132,7 @@ abstract class AppLocalizations {
   /// No description provided for @bootErrorTitle.
   ///
   /// In en, this message translates to:
-  /// **'Anime didn\'t finish starting'**
+  /// **'Hataru didn\'t finish starting'**
   String get bootErrorTitle;
 
   /// No description provided for @bootErrorBody.
@@ -2108,13 +2156,13 @@ abstract class AppLocalizations {
   /// No description provided for @resetAppDataBody.
   ///
   /// In en, this message translates to:
-  /// **'This clears what Anime has saved on this device so it can start fresh.\n\nYour account and anything synced to the cloud are not touched — sign in again and your library comes back.'**
+  /// **'This clears what Hataru has saved on this device so it can start fresh.\n\nYour account and anything synced to the cloud are not touched — sign in again and your library comes back.'**
   String get resetAppDataBody;
 
   /// No description provided for @resetAppDataDone.
   ///
   /// In en, this message translates to:
-  /// **'Close Anime completely and open it again.'**
+  /// **'Close Hataru completely and open it again.'**
   String get resetAppDataDone;
 
   /// No description provided for @detailsCopied.
@@ -2924,7 +2972,7 @@ abstract class AppLocalizations {
   /// No description provided for @inAppMiniPlayerSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Keep watching while browsing Anime. Pinch to resize.'**
+  /// **'Keep watching while browsing Hataru. Pinch to resize.'**
   String get inAppMiniPlayerSubtitle;
 
   /// No description provided for @autoPictureInPicture.
@@ -3311,6 +3359,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'New episode badges'**
   String get newEpisodeBadges;
+
+  /// No description provided for @switchTracker.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch tracker'**
+  String get switchTracker;
+
+  /// No description provided for @listSortTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'By title'**
+  String get listSortTitle;
+
+  /// No description provided for @listSortAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'By date added'**
+  String get listSortAdded;
+
+  /// No description provided for @listSortScore.
+  ///
+  /// In en, this message translates to:
+  /// **'By score'**
+  String get listSortScore;
+
+  /// No description provided for @listSortUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'By last update'**
+  String get listSortUpdated;
+
+  /// No description provided for @listSortAz.
+  ///
+  /// In en, this message translates to:
+  /// **'A → Z'**
+  String get listSortAz;
+
+  /// No description provided for @listSortZa.
+  ///
+  /// In en, this message translates to:
+  /// **'Z → A'**
+  String get listSortZa;
+
+  /// No description provided for @listSortNewestFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Newest first'**
+  String get listSortNewestFirst;
+
+  /// No description provided for @listSortOldestFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Oldest first'**
+  String get listSortOldestFirst;
+
+  /// No description provided for @listSortHighFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'High → Low'**
+  String get listSortHighFirst;
+
+  /// No description provided for @listSortLowFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Low → High'**
+  String get listSortLowFirst;
+
+  /// No description provided for @listSortRecentFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent first'**
+  String get listSortRecentFirst;
 
   /// No description provided for @comingSoonShort.
   ///
@@ -4503,7 +4623,7 @@ abstract class AppLocalizations {
   /// No description provided for @openZangetsuOnYourNphoneAndScan.
   ///
   /// In en, this message translates to:
-  /// **'Open Anime on your\nphone and scan'**
+  /// **'Open Hataru on your\nphone and scan'**
   String get openZangetsuOnYourNphoneAndScan;
 
   /// No description provided for @noApp.
@@ -4617,7 +4737,7 @@ abstract class AppLocalizations {
   /// No description provided for @onTheZangetsuAppOnYourPhoneOpenNPairATVAndEnterThisCodeOrScanTheQR.
   ///
   /// In en, this message translates to:
-  /// **'On the Anime app on your phone, open\n\"Pair a TV\" and enter this code — or scan the QR.'**
+  /// **'On the Hataru app on your phone, open\n\"Pair a TV\" and enter this code — or scan the QR.'**
   String get onTheZangetsuAppOnYourPhoneOpenNPairATVAndEnterThisCodeOrScanTheQR;
 
   /// No description provided for @signingIn.
@@ -4665,7 +4785,7 @@ abstract class AppLocalizations {
   /// No description provided for @openZangetsuOnYourTVAndSignInWithYourPhoneToSeeIt.
   ///
   /// In en, this message translates to:
-  /// **'Open Anime on your TV and sign in with your phone to see it.'**
+  /// **'Open Hataru on your TV and sign in with your phone to see it.'**
   String get openZangetsuOnYourTVAndSignInWithYourPhoneToSeeIt;
 
   /// No description provided for @abcd2345.
@@ -4743,7 +4863,7 @@ abstract class AppLocalizations {
   /// No description provided for @reopenZangetsuToSeeRestoredLibrarySources.
   ///
   /// In en, this message translates to:
-  /// **'Reopen Anime to see restored library & sources.'**
+  /// **'Reopen Hataru to see restored library & sources.'**
   String get reopenZangetsuToSeeRestoredLibrarySources;
 
   /// No description provided for @saveToAFile.
@@ -4911,7 +5031,7 @@ abstract class AppLocalizations {
   /// No description provided for @novels.
   ///
   /// In en, this message translates to:
-  /// **'Novels'**
+  /// **'Ranobe & Novels'**
   String get novels;
 
   /// No description provided for @noDownloadsMatchYourSearch.
@@ -5355,7 +5475,7 @@ abstract class AppLocalizations {
   /// No description provided for @addZangetsuRepo.
   ///
   /// In en, this message translates to:
-  /// **'Add Anime repo'**
+  /// **'Add Hataru repo'**
   String get addZangetsuRepo;
 
   /// No description provided for @theProviderWillBeRemovedFromYourInstalledSources.
@@ -6879,7 +6999,7 @@ abstract class AppLocalizations {
   /// No description provided for @contentHentai.
   ///
   /// In en, this message translates to:
-  /// **'hentai'**
+  /// **'hentai manga'**
   String get contentHentai;
 
   /// No description provided for @contentManga.
@@ -7233,7 +7353,7 @@ abstract class AppLocalizations {
   /// No description provided for @connectionsBlurb.
   ///
   /// In en, this message translates to:
-  /// **'Sync watch progress and list status to your accounts. Anime syncs to all three; movies and series sync to Simkl.'**
+  /// **'Sync watch progress and list status to your accounts. Hataru syncs to all three; movies and series sync to Simkl.'**
   String get connectionsBlurb;
 
   /// No description provided for @connectDiscord.
@@ -7281,7 +7401,7 @@ abstract class AppLocalizations {
   /// No description provided for @appIconBlurb.
   ///
   /// In en, this message translates to:
-  /// **'The icon on your home screen. Anime closes when you change it — Android has to swap the launcher entry.'**
+  /// **'The icon on your home screen. Hataru closes when you change it — Android has to swap the launcher entry.'**
   String get appIconBlurb;
 
   /// No description provided for @useTheIcon.
@@ -7293,7 +7413,7 @@ abstract class AppLocalizations {
   /// No description provided for @useTheIconBody.
   ///
   /// In en, this message translates to:
-  /// **'Anime will close so Android can apply the new icon. Open it again from your home screen afterwards.\n\nIf you have Hataru in a folder or dock, you may need to add it again.'**
+  /// **'Hataru will close so Android can apply the new icon. Open it again from your home screen afterwards.\n\nIf you have Hataru in a folder or dock, you may need to add it again.'**
   String get useTheIconBody;
 
   /// No description provided for @animRise.
@@ -7443,7 +7563,7 @@ abstract class AppLocalizations {
   /// No description provided for @backupScreenBlurb.
   ///
   /// In en, this message translates to:
-  /// **'Save your sources, list and settings — to a file on your device or to your Anime account. Restoring only adds things back; it never deletes what you already have.'**
+  /// **'Save your sources, list and settings — to a file on your device or to your Hataru account. Restoring only adds things back; it never deletes what you already have.'**
   String get backupScreenBlurb;
 
   /// No description provided for @includeInTheBackup.
@@ -7545,7 +7665,7 @@ abstract class AppLocalizations {
   /// No description provided for @couldnTOpenInstaller.
   ///
   /// In en, this message translates to:
-  /// **'Couldn\'t open the installer. Enable \"Install unknown apps\" for Anime in system settings, then try again.'**
+  /// **'Couldn\'t open the installer. Enable \"Install unknown apps\" for Hataru in system settings, then try again.'**
   String get couldnTOpenInstaller;
 
   /// No description provided for @downloadFailedCheckConnection.
@@ -7803,7 +7923,7 @@ abstract class AppLocalizations {
   /// No description provided for @zangetsu.
   ///
   /// In en, this message translates to:
-  /// **'Anime'**
+  /// **'Hataru'**
   String get zangetsu;
 
   /// No description provided for @cloudStream.
@@ -9501,7 +9621,7 @@ abstract class AppLocalizations {
   /// No description provided for @listKindNovel.
   ///
   /// In en, this message translates to:
-  /// **'Novel'**
+  /// **'Ranobe/Novel'**
   String get listKindNovel;
 
   /// No description provided for @listKindAnimeDesc.
@@ -9741,7 +9861,7 @@ abstract class AppLocalizations {
   /// No description provided for @keepDownloadsPrivateSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'New video downloads stay inside Anime instead of the Downloads folder. They are deleted when you uninstall Hataru. Chapters and exports are unaffected.'**
+  /// **'New video downloads stay inside Hataru instead of the Downloads folder. They are deleted when you uninstall Hataru. Chapters and exports are unaffected.'**
   String get keepDownloadsPrivateSubtitle;
 
   /// No description provided for @mangaPageTranslationTitle.
@@ -9999,7 +10119,7 @@ abstract class AppLocalizations {
   /// No description provided for @mangaTranslationRestartRequiredMessage.
   ///
   /// In en, this message translates to:
-  /// **'Close and reopen Anime to finish setting up on-device OCR, then try again.'**
+  /// **'Close and reopen Hataru to finish setting up on-device OCR, then try again.'**
   String get mangaTranslationRestartRequiredMessage;
 
   /// No description provided for @mangaTranslationSearchLanguages.
@@ -11103,7 +11223,7 @@ abstract class AppLocalizations {
   /// No description provided for @communityJoinTitle.
   ///
   /// In en, this message translates to:
-  /// **'Join the Anime community'**
+  /// **'Join the Hataru community'**
   String get communityJoinTitle;
 
   /// No description provided for @communityJoinBody.
@@ -11699,6 +11819,324 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Search dramas'**
   String get searchDoramas;
+
+  /// No description provided for @profilesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Profiles'**
+  String get profilesTitle;
+
+  /// No description provided for @profileDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Default profile'**
+  String get profileDefault;
+
+  /// No description provided for @profileRemoveAvatar.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove avatar'**
+  String get profileRemoveAvatar;
+
+  /// No description provided for @profileRemoveLock.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove profile lock'**
+  String get profileRemoveLock;
+
+  /// No description provided for @profileLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Locked profile'**
+  String get profileLocked;
+
+  /// No description provided for @profileAskOnLaunch.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask who is watching on launch'**
+  String get profileAskOnLaunch;
+
+  /// No description provided for @episodeWhereToWatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Where to watch'**
+  String get episodeWhereToWatch;
+
+  /// No description provided for @noSourcesAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'No sources available'**
+  String get noSourcesAvailable;
+
+  /// No description provided for @noTitlesToShow.
+  ///
+  /// In en, this message translates to:
+  /// **'No titles to show'**
+  String get noTitlesToShow;
+
+  /// No description provided for @tryMoreSources.
+  ///
+  /// In en, this message translates to:
+  /// **'Try more sources'**
+  String get tryMoreSources;
+
+  /// No description provided for @titleArtwork.
+  ///
+  /// In en, this message translates to:
+  /// **'Title artwork'**
+  String get titleArtwork;
+
+  /// No description provided for @reverseEpisodeListAlways.
+  ///
+  /// In en, this message translates to:
+  /// **'Reverse episode list always on'**
+  String get reverseEpisodeListAlways;
+
+  /// No description provided for @navbarArtworkBlurb.
+  ///
+  /// In en, this message translates to:
+  /// **'Softens artwork behind the liquid navbar'**
+  String get navbarArtworkBlurb;
+
+  /// No description provided for @rowPopularThisMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Popular This Month'**
+  String get rowPopularThisMonth;
+
+  /// No description provided for @rowAllTimeFavorites.
+  ///
+  /// In en, this message translates to:
+  /// **'All-Time Favorites'**
+  String get rowAllTimeFavorites;
+
+  /// No description provided for @readerCustomColorFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom color filter'**
+  String get readerCustomColorFilter;
+
+  /// No description provided for @readerColorFilterBlend.
+  ///
+  /// In en, this message translates to:
+  /// **'Color filter blend mode'**
+  String get readerColorFilterBlend;
+
+  /// No description provided for @sourceDeepTest.
+  ///
+  /// In en, this message translates to:
+  /// **'Deep test (opens a title from each source)'**
+  String get sourceDeepTest;
+
+  /// No description provided for @closeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get closeLabel;
+
+  /// No description provided for @goBackLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Go back'**
+  String get goBackLabel;
+
+  /// No description provided for @profileLockedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Locked profile'**
+  String get profileLockedTitle;
+
+  /// No description provided for @profileAskOnLaunchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Off opens straight into the active profile, even if it has a PIN.'**
+  String get profileAskOnLaunchHint;
+
+  /// No description provided for @profileAddProfileHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Create another profile on this account'**
+  String get profileAddProfileHint;
+
+  /// No description provided for @profilesMaxReached.
+  ///
+  /// In en, this message translates to:
+  /// **'Maximum {n} profiles reached'**
+  String profilesMaxReached(int n);
+
+  /// No description provided for @profilePickUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick up where you left off.'**
+  String get profilePickUp;
+
+  /// No description provided for @profileReadyForNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready for the next watch, {name}?'**
+  String profileReadyForNext(String name);
+
+  /// No description provided for @profileAddShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get profileAddShort;
+
+  /// No description provided for @profilePlain.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile'**
+  String get profilePlain;
+
+  /// No description provided for @profileEditTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit {name}'**
+  String profileEditTooltip(String name);
+
+  /// No description provided for @resetCodeSent.
+  ///
+  /// In en, this message translates to:
+  /// **'A code was sent to your e-mail. Enter it below with a new password.'**
+  String get resetCodeSent;
+
+  /// No description provided for @resetCodeNotMailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The server has no mail sender configured yet — ask the owner for the code.'**
+  String get resetCodeNotMailed;
+
+  /// No description provided for @resetCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Code from the e-mail'**
+  String get resetCode;
+
+  /// No description provided for @newPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'New password'**
+  String get newPassword;
+
+  /// No description provided for @resetDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Password changed. You can sign in now.'**
+  String get resetDone;
+
+  /// No description provided for @resetWrongCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong or expired code'**
+  String get resetWrongCode;
+
+  /// No description provided for @commentsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No comments yet. Be the first.'**
+  String get commentsEmpty;
+
+  /// No description provided for @commentHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Write a comment…'**
+  String get commentHint;
+
+  /// No description provided for @commentSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get commentSend;
+
+  /// No description provided for @commentReply.
+  ///
+  /// In en, this message translates to:
+  /// **'Reply'**
+  String get commentReply;
+
+  /// No description provided for @commentReplyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Reply to {name}'**
+  String commentReplyHint(String name);
+
+  /// No description provided for @commentDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Comment deleted'**
+  String get commentDeleted;
+
+  /// No description provided for @commentDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get commentDelete;
+
+  /// No description provided for @commentReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Report'**
+  String get commentReport;
+
+  /// No description provided for @commentReported.
+  ///
+  /// In en, this message translates to:
+  /// **'Reported — it will be hidden after a few reports'**
+  String get commentReported;
+
+  /// No description provided for @commentSignInPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to comment'**
+  String get commentSignInPrompt;
+
+  /// No description provided for @commentGuestRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Comments are open to everyone; writing needs an account.'**
+  String get commentGuestRead;
+
+  /// No description provided for @commentFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not send the comment'**
+  String get commentFailed;
+
+  /// No description provided for @contentHentaiVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'hentai videos'**
+  String get contentHentaiVideo;
+
+  /// No description provided for @contentPorn.
+  ///
+  /// In en, this message translates to:
+  /// **'videos'**
+  String get contentPorn;
+
+  /// No description provided for @contentComics.
+  ///
+  /// In en, this message translates to:
+  /// **'comics'**
+  String get contentComics;
+
+  /// No description provided for @contentPornComics.
+  ///
+  /// In en, this message translates to:
+  /// **'porn comics'**
+  String get contentPornComics;
+
+  /// No description provided for @nsfwBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'+18'**
+  String get nsfwBadge;
+
+  /// No description provided for @nsfwOnlyAdults.
+  ///
+  /// In en, this message translates to:
+  /// **'Adults only'**
+  String get nsfwOnlyAdults;
 }
 
 class _AppLocalizationsDelegate

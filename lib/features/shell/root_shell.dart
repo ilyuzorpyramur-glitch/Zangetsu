@@ -606,6 +606,7 @@ class _RootShellState extends State<RootShell>
                                       bloc: sl<ContentModeCubit>(),
                                       builder: (_, mode) => ModeFab(
                                         open: _modeBarOpen,
+                                        nsfw: mode.isNsfw,
                                         icon: iconForMode(
                                           mode,
                                           ZModePrefs.streamKind,
@@ -791,20 +792,35 @@ class _LiquidNavDock extends StatelessWidget {
                           GlassMenuItem(
                             title: choice.label(context),
                             icon: Icon(choice.icon),
-                            trailing:
-                                choice.mode == sl<ContentModeCubit>().state &&
+                            trailing: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                if (choice.mode.isNsfw)
+                                  const Padding(
+                                    padding: EdgeInsetsDirectional.only(
+                                        end: 6),
+                                    child: NsfwBadge(compact: true),
+                                  ),
+                                if (choice.mode ==
+                                        sl<ContentModeCubit>().state &&
                                     (choice.mode != ContentMode.anime ||
-                                        choice.kind == ZModePrefs.streamKind)
-                                ? Icon(
+                                        choice.kind ==
+                                            ZModePrefs.streamKind))
+                                  Icon(
                                     Icons.check_rounded,
-                                    color: AppColors.accent,
-                                  )
-                                : null,
+                                    color: choice.mode.isNsfw
+                                        ? AppColors.nsfwPink
+                                        : AppColors.accent,
+                                  ),
+                              ],
+                            ),
                             isSelected:
                                 choice.mode == sl<ContentModeCubit>().state &&
                                 (choice.mode != ContentMode.anime ||
                                     choice.kind == ZModePrefs.streamKind),
-                            iconColor: AppColors.textPrimary,
+                            iconColor: choice.mode.isNsfw
+                                ? AppColors.nsfwPink
+                                : AppColors.textPrimary,
                             titleStyle: const TextStyle(
                               fontSize: 15,
                               fontWeight: FontWeight.w500,

@@ -298,7 +298,7 @@ class _MyListScreenTvState extends State<MyListScreenTv> {
           customLists: isMyList ? const [] : customLists,
           categories: categories,
           selectedId: _selectedFilterId,
-          sortLabel: _sortChipLabel(isMyList: isMyList),
+          sortLabel: _sortChipLabel(context, isMyList: isMyList),
           autofocusAll: _connectedTrackers().isEmpty,
           onSelect: _selectFilter,
           onCycleSort: () => _cycleSort(isMyList: isMyList),
@@ -328,9 +328,10 @@ class _MyListScreenTvState extends State<MyListScreenTv> {
     );
   }
 
-  String _sortChipLabel({required bool isMyList}) {
+  String _sortChipLabel(BuildContext context, {required bool isMyList}) {
     final by = _sortFor(isMyList: isMyList);
-    return '${listSortLabel(by)} · ${listSortDirectionLabel(by, _sortDesc)}';
+    return '${listSortLabel(context.l10n, by)} · '
+        '${listSortDirectionLabel(context.l10n, by, _sortDesc)}';
   }
 
   Widget _posterGrid({

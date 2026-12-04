@@ -37,6 +37,7 @@ NewsItem _item({
   required String title,
   String? image,
   String category = 'Аниме',
+  String? source,
   String? summary,
   bool hasBody = false,
   List<NewsBlock> body = const [],
@@ -46,6 +47,7 @@ NewsItem _item({
   url: 'https://www.animenewsnetwork.com/news/1',
   image: image,
   category: category,
+  source: source,
   summary: summary,
   publishedAt: DateTime.now().subtract(const Duration(hours: 5)),
   hasBody: hasBody,
@@ -176,6 +178,87 @@ void main() {
     await expectLater(
       find.byType(NewsArticleScreen),
       matchesGoldenFile('goldens/news_article.png'),
+    );
+  });
+
+  testWidgets('film news: Variety feed and a story with its pictures',
+      (tester) async {
+    tester.view.physicalSize = const Size(411, 891);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    final items = [
+      _item(
+        id: 1000001,
+        title: 'В антиутопии «Азул» мальчик и его собака-робот ищут отца '
+            'в окровавленной картелем Мексике',
+        image: 'https://example.invalid/azul.jpg',
+        category: 'Материалы',
+        source: 'Variety',
+      ),
+      _item(
+        id: 1000004,
+        title: 'Райан Джонсон говорит, что кинотеатры — его «приоритет»',
+        image: 'https://example.invalid/rian.jpg',
+        category: 'Новости',
+        source: 'Variety',
+      ),
+      _item(
+        id: 1000003,
+        title: 'Японский фильм ужасов «В коробке» выиграл конкурс '
+            'ATF x EST N8 в Сингапуре',
+        category: 'Рынок',
+        source: 'Variety',
+      ),
+    ];
+
+    await tester.pumpWidget(_app(NewsScreen(remote: _FakeRemote(items))));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+
+    expect(find.textContaining('В антиутопии'), findsOneWidget);
+    await expectLater(
+      find.byType(NewsScreen),
+      matchesGoldenFile('goldens/film_news_feed.png'),
+    );
+  });
+
+  testWidgets('film news: the article names Variety as its source',
+      (tester) async {
+    tester.view.physicalSize = const Size(411, 891);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    final article = _item(
+      id: 1000001,
+      title: 'В антиутопии «Азул» мальчик и его собака-робот ищут отца '
+          'в окровавленной картелем Мексике',
+      image: 'https://example.invalid/azul.jpg',
+      category: 'Материалы',
+      source: 'Variety',
+      hasBody: true,
+      body: const [
+        NewsBlock.paragraph(
+            'У Алгоритмо Мальвадо было видение: он не сможет сбежать.',
+            lead: true),
+        NewsBlock.image('https://example.invalid/azul1.jpg',
+            caption: '«Азул»'),
+        NewsBlock.paragraph(
+            'Результатом стал «Азул» («Синий»), короткометражный фильм, '
+            'получивший в октябре премию Ариэль.'),
+      ],
+    );
+
+    await tester.pumpWidget(
+      _app(NewsArticleScreen(item: article, remote: _FakeRemote([article]))),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+
+    expect(find.textContaining('Variety'), findsOneWidget);
+    await expectLater(
+      find.byType(NewsArticleScreen),
+      matchesGoldenFile('goldens/film_news_article.png'),
     );
   });
 }

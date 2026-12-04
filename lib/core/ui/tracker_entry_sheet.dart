@@ -591,7 +591,7 @@ class _TrackerEntrySheetState extends State<_TrackerEntrySheet> {
               variant: TvFocusVariant.box,
               scale: 1.03,
               borderRadius: 14,
-              semanticLabel: 'Apply changes',
+              semanticLabel: context.l10n.applyChanges,
               onTap: _busy ? () {} : _apply,
               child: face,
             )

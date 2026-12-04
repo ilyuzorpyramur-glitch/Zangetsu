@@ -1185,8 +1185,17 @@ class JsProvider implements BaseProvider, ReadingProvider {
     // Chapter text/HTML can run long for novels, so route big payloads
     // through _decodeBig like the other listing calls rather than always
     // decoding inline on the UI thread.
-    final decoded = await _decodeBig(raw);
-    if (decoded is Map) return ChapterText.fromJson(decoded);
+    dynamic decoded;
+    try {
+      decoded = await _decodeBig(raw);
+    } on FormatException {
+      // Plenty of novel sources (RanobeLib, Flibusta) return the chapter
+      // HTML itself from getHtmlContent. _runCall already unwrapped that
+      // JSON string, so what arrives here is raw markup, not JSON — every
+      // such chapter died on jsonDecode with "Unexpected character".
+      decoded = raw;
+    }
+    if (decoded is Map) return ChapterText.fromJson(decoded.cast<String, dynamic>());
     return ChapterText(html: decoded?.toString() ?? '');
   }
 

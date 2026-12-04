@@ -12,8 +12,6 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../core/anilist/anilist_service.dart';
 import '../../core/app_config.dart';
 import '../../core/app_mode.dart';
-import '../../core/metadata/streaming_providers.dart';
-import '../../core/ui/streaming_prefs.dart';
 import '../../core/zmode/metadata_provider_prefs.dart';
 import '../../core/cache/media_cache.dart';
 import '../../core/logging/app_logger.dart';
@@ -76,9 +74,7 @@ import '../profiles/viewer_profiles_screen.dart';
 import '../onboarding/how_it_works.dart';
 import '../notify/subscriptions_screen.dart';
 import 'tracker_settings_screen.dart';
-import '../sources/source_health_screen.dart';
 import '../sources/sources_screen.dart';
-import 'source_priority_screen.dart';
 import 'player_controls_screen.dart';
 import 'native_player_cache_screen.dart';
 import 'connections_screen_tv.dart';
@@ -361,7 +357,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       return;
     }
     await SharePlus.instance.share(
-      ShareParams(files: [XFile(file.path)], subject: 'Zangetsu logs'),
+      ShareParams(files: [XFile(file.path)], subject: context.l10n.logsShareSubject),
     );
   }
 
@@ -626,43 +622,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
     if (mounted) setState(() {});
   }
 
-  /// Which country's streaming catalogue to browse.
-  ///
-  /// A service's shelf differs per country, so the wrong region silently shows
-  /// titles the user cannot get — which is why this is a visible setting and
-  /// not only a locale guess.
-  Future<void> _pickStreamingRegion() async {
-    final current = StreamingPrefs.region;
-    final picked = await showModalBottomSheet<String>(
-      context: context,
-      backgroundColor: AppColors.surface,
-      isScrollControlled: true,
-      builder: (ctx) => SafeArea(
-        child: ListView(
-          shrinkWrap: true,
-          children: [
-            for (final code in kStreamingRegions)
-              ListTile(
-                title: Text(code, style: AppText.body),
-                trailing: code == current
-                    ? Icon(Icons.check_rounded, color: AppColors.accent)
-                    : null,
-                onTap: () => Navigator.pop(ctx, code),
-              ),
-          ],
-        ),
-      ),
-    );
-    if (picked == null || picked == current) return;
-    await StreamingPrefs.setRegion(picked);
-    // The cached provider list is per region; leaving it would show the old
-    // country's services under the new country's name.
-    if (sl.isRegistered<StreamingProvidersService>()) {
-      sl<StreamingProvidersService>().clearCache();
-    }
-    if (mounted) setState(() {});
-  }
-
   /// One Settings entry for both the active viewer profile and the account.
   Widget _accountCard(BuildContext context) {
     final profiles = sl<ViewerProfileStore>();
@@ -671,9 +630,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
         valueListenable: profiles.active,
         builder: (context, active, _) {
           final profile = active ?? profiles.activeProfile;
-          final accountStatus = auth.isLoggedIn
-              ? (auth.user?.email ?? auth.displayName)
-              : context.l10n.notSignedIn;
           return Padding(
             padding: const EdgeInsets.only(bottom: 10),
             child: SettingsCard(
@@ -696,10 +652,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     ),
                   ),
                   title: context.l10n.settingsProfilesAndAccount,
-                  subtitle: context.l10n.settingsWatchingAs(
-                    profile.name,
-                    accountStatus,
-                  ),
+                  subtitle: profile.name,
                   trailing: const Icon(
                     Icons.chevron_right_rounded,
                     color: AppColors.textTertiary,
@@ -857,33 +810,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
     ),
     // Sources are bundled with the app now: there is nothing to add or
     // manage in Settings, so no entry is listed here.
-    _SettingsEntry(
-      section: SettingsSection.sources,
-      icon: Icons.low_priority_rounded,
-      title: l10n.settingsSourcePriority,
-      subtitle: l10n.settingsSourcePrioritySubtitle,
-      keywords: 'source priority order auto resolve sweep anime movies tv',
-      onTap: () => _push(const SourcePriorityScreen()),
-    ),
-    _SettingsEntry(
-      section: SettingsSection.sources,
-      icon: Icons.public_rounded,
-      title: l10n.streamingRegion,
-      subtitle: '${l10n.streamingRegionSubtitle} · ${StreamingPrefs.region}',
-      keywords: 'streaming region country provider watch service catalogue',
-      onTap: _pickStreamingRegion,
-    ),
-    _SettingsEntry(
-      section: SettingsSection.sources,
-      icon: Icons.health_and_safety_outlined,
-      title: l10n.sourceHealth,
-      subtitle: l10n.sourceHealthSubtitle,
-      keywords: 'source health test working dead status check',
-      onTap: () => _push(const SourceHealthScreen()),
-    ),
     if (Platform.isAndroid) ...[
       _SettingsEntry(
-        section: SettingsSection.sources,
+        section: SettingsSection.advanced,
         icon: Icons.update_rounded,
         title: l10n.sourceUpdates,
         subtitle: l10n.sourceUpdatesSubtitle,
@@ -898,7 +827,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         ),
       ),
       _SettingsEntry(
-        section: SettingsSection.sources,
+        section: SettingsSection.advanced,
         icon: Icons.autorenew_rounded,
         title: l10n.autoUpdateExtensions,
         subtitle: l10n.autoUpdateExtensionsSubtitle,

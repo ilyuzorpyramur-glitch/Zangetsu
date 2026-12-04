@@ -31,22 +31,40 @@ class AppImageCache {
     );
   }
 
+  static CacheManager? _appManager;
+
+  /// The phone's own cache: bigger than flutter_cache_manager's default 200
+  /// objects, because a catalogue screen alone paints 30 posters and a browse
+  /// session easily passes that — the old limit re-downloaded art the user had
+  /// already seen. 600 objects / 30 days keeps a week of browsing on the
+  /// device; the OS can still reclaim the directory under storage pressure.
+  static CacheManager get _phone {
+    return _appManager ??= CacheManager(
+      Config(
+        'hataruImageCache',
+        stalePeriod: const Duration(days: 30),
+        maxNrOfCacheObjects: 600,
+      ),
+    );
+  }
+
   static CacheManager get manager {
-    if (!isAppleTv) return DefaultCacheManager();
-    final manager = _tvManager;
-    if (manager == null) {
-      throw StateError(
-        'AppImageCache.init() must complete before TV UI mounts',
-      );
+    if (isAppleTv) {
+      final manager = _tvManager;
+      if (manager == null) {
+        throw StateError(
+          'AppImageCache.init() must complete before TV UI mounts',
+        );
+      }
+      return manager;
     }
-    return manager;
+    return _phone;
   }
 
   /// Pass to [CachedNetworkImage.cacheManager] / [CachedNetworkImageProvider].
   /// On Apple TV the default sqflite-backed cache is read-only — callers that
   /// omit this get empty/error images on device.
-  static CacheManager? get cacheManagerOrDefault =>
-      isAppleTv ? manager : null;
+  static CacheManager? get cacheManagerOrDefault => manager;
 
   /// [ImageProvider] for network covers when not using [CachedNetworkImage].
   static CachedNetworkImageProvider imageProvider(

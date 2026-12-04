@@ -905,7 +905,7 @@ class _TrackerMatchPickerState extends State<_TrackerMatchPicker> {
       return TvFocusable(
         onTap: _search,
         variant: TvFocusVariant.box,
-        semanticLabel: 'Search',
+        semanticLabel: context.l10n.search,
         child: btn,
       );
     }

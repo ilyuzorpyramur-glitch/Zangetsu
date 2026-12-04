@@ -107,7 +107,10 @@ bool hasInstalledPlaybackSources(ContentMode mode) {
   );
 
   final result = switch (mode) {
-    ContentMode.manga || ContentMode.hentai => allIds.any(
+    ContentMode.manga ||
+    ContentMode.hentai ||
+    ContentMode.comics ||
+    ContentMode.pornComics => allIds.any(
       (id) => sourceIdMatchesContentMode(id, mode),
     ),
     ContentMode.novel => allIds.any(
@@ -116,7 +119,9 @@ bool hasInstalledPlaybackSources(ContentMode mode) {
     ContentMode.book => allIds.any(
       (id) => sourceIdMatchesContentMode(id, ContentMode.book),
     ),
-    ContentMode.anime => allIds.any(
+    ContentMode.anime ||
+    ContentMode.hentaiVideo ||
+    ContentMode.porn => allIds.any(
       (id) => sourceIdMatchesContentMode(id, ContentMode.anime),
     ),
     // Dramas play through the same video providers as anime mode (Kodik,

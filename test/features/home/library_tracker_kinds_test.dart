@@ -15,15 +15,19 @@ class _Tracker implements Tracker {
 class _MangaBaka extends _Tracker implements MangaBakaService {}
 
 void main() {
-  test('Zangetsu List keeps all categories', () {
-    expect(libraryKindsForTracker(null), ContentMode.values);
+  test('My List keeps all three groups', () {
+    expect(libraryGroupsForTracker(null), ContentGroup.values);
   });
-  test('MangaBaka hides streaming and defaults to manga', () {
+  test('MangaBaka hides streaming and opens on manga', () {
     final tracker = _MangaBaka();
-    expect(libraryKindsForTracker(tracker), [
-      ContentMode.manga,
-      ContentMode.novel,
+    expect(libraryGroupsForTracker(tracker), [
+      ContentGroup.mangaComics,
+      ContentGroup.novelsBooks,
     ]);
+    expect(
+      libraryGroupForTracker(tracker, ContentMode.anime),
+      ContentGroup.mangaComics,
+    );
     expect(
       libraryKindForTracker(tracker, ContentMode.anime),
       ContentMode.manga,
@@ -33,19 +37,26 @@ void main() {
       ContentMode.novel,
     );
   });
-  test('video-only trackers hide reading categories', () {
+  test('video-only trackers hide the reading groups', () {
     final tracker = _Tracker(supportsReading: false);
-    expect(libraryKindsForTracker(tracker), [ContentMode.anime]);
+    expect(libraryGroupsForTracker(tracker), [ContentGroup.moviesTv]);
+    expect(
+      libraryGroupForTracker(tracker, ContentMode.manga),
+      ContentGroup.moviesTv,
+    );
     expect(
       libraryKindForTracker(tracker, ContentMode.manga),
       ContentMode.anime,
     );
   });
-  test('mixed trackers preserve every category and the selected mode', () {
+  test('mixed trackers keep every group and the selected one', () {
     final tracker = _Tracker();
-    expect(libraryKindsForTracker(tracker), ContentMode.values);
+    expect(libraryGroupsForTracker(tracker), ContentGroup.values);
     for (final mode in ContentMode.values) {
-      expect(libraryKindForTracker(tracker, mode), mode);
+      expect(
+        libraryGroupForTracker(tracker, mode),
+        contentGroupOf(mode),
+      );
     }
   });
 }

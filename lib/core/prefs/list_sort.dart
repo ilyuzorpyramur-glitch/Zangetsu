@@ -1,6 +1,7 @@
 import 'package:hive/hive.dart';
 
 import '../../features/home/cubit/my_list_cubit.dart';
+import '../../l10n/app_localizations.dart';
 
 /// How a library list is ordered.
 ///
@@ -24,20 +25,25 @@ enum ListSort {
 }
 
 /// Labels, worded for the field rather than a generic ascending/descending —
-/// "Z → A" reads better than "descending" on a title.
-String listSortLabel(ListSort s) => switch (s) {
-  ListSort.title => 'Title',
-  ListSort.added => 'Recently added',
-  ListSort.score => 'Score',
-  ListSort.updated => 'Last updated',
+/// "Z → A" reads better than "descending" on a title. Localized so a Russian
+/// build never shows an English menu entry.
+String listSortLabel(AppLocalizations l10n, ListSort s) => switch (s) {
+  ListSort.title => l10n.listSortTitle,
+  ListSort.added => l10n.listSortAdded,
+  ListSort.score => l10n.listSortScore,
+  ListSort.updated => l10n.listSortUpdated,
 };
 
-String listSortDirectionLabel(ListSort s, bool desc) => switch (s) {
-  ListSort.title => desc ? 'Z → A' : 'A → Z',
-  ListSort.added => desc ? 'Newest first' : 'Oldest first',
-  ListSort.score => desc ? 'High → Low' : 'Low → High',
-  ListSort.updated => desc ? 'Recent first' : 'Oldest first',
-};
+String listSortDirectionLabel(AppLocalizations l10n, ListSort s, bool desc) =>
+    switch (s) {
+      ListSort.title => desc ? l10n.listSortZa : l10n.listSortAz,
+      ListSort.added =>
+        desc ? l10n.listSortNewestFirst : l10n.listSortOldestFirst,
+      ListSort.score =>
+        desc ? l10n.listSortHighFirst : l10n.listSortLowFirst,
+      ListSort.updated =>
+        desc ? l10n.listSortRecentFirst : l10n.listSortOldestFirst,
+    };
 
 /// What a given list can honestly sort by.
 List<ListSort> optionsFor({required bool isMyList}) => isMyList

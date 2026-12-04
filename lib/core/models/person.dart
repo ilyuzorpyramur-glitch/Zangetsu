@@ -1,7 +1,10 @@
 import 'package:equatable/equatable.dart';
 
 /// Where a person page's data comes from (and which query to run).
-enum PersonSource { anilistCharacter, anilistStaff, tmdb }
+/// Where a person's page comes from. `dorama` is an actor of the Asian-drama
+/// catalogue: MyDramaList has no AniList or TMDb id for them, so the server
+/// builds their page from the drama site itself (`/api/v1/people/mdl/<id>`).
+enum PersonSource { anilistCharacter, anilistStaff, tmdb, dorama }
 
 /// A tappable reference to a person page — an anime character or voice
 /// actor/staff (AniList), or a movie/TV person (TMDB). Carried on
@@ -193,6 +196,7 @@ class PersonWork extends Equatable {
     this.anilistId,
     this.tmdbId,
     this.tmdbIsTv = false,
+    this.catalogueTitleId,
     this.inCatalogue = true,
     this.isReading = false,
   });
@@ -222,6 +226,10 @@ class PersonWork extends Equatable {
   /// True when [tmdbId] names a series (TMDb numbers the two halves apart).
   final bool tmdbIsTv;
 
+  /// The row id of a drama in our catalogue. A drama has no TMDb or AniList
+  /// id, so this is its identity and what a tap opens.
+  final int? catalogueTitleId;
+
   /// Whether this work is a row of our own catalogue. Filming credits come
   /// from TMDB's full filmography, and most of it is not in the catalogue —
   /// those cards stay on the page as information instead of opening a page
@@ -242,6 +250,7 @@ class PersonWork extends Equatable {
     anilistId,
     tmdbId,
     tmdbIsTv,
+    catalogueTitleId,
     inCatalogue,
     isReading,
   ];

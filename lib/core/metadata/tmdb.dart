@@ -10,7 +10,14 @@ class Tmdb {
 
   static const String host = 'api.themoviedb.org';
   static const String base = 'https://$host/3';
-  static const String apiKey = 'fab792d6c5936a7332045ca4565c7353';
+  /// Build-time override: `--dart-define=HATARU_TMDB_KEY=...`. The default is
+  /// the public v3 key the app has always shipped with, so an ordinary build
+  /// keeps working; the owner's own key can be compiled in without ever
+  /// landing in the repository.
+  static const String apiKey = String.fromEnvironment(
+    'HATARU_TMDB_KEY',
+    defaultValue: 'fab792d6c5936a7332045ca4565c7353',
+  );
 
   /// TMDB's other API address, for networks that block [host].
   ///

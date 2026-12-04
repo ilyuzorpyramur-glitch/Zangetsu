@@ -2,6 +2,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:cue/cue.dart';
 import 'package:flutter/material.dart';
 
+import '../../core/app_config.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text.dart';
 import '../../core/tracker/tracker.dart';
@@ -84,7 +85,7 @@ class _TrackerSwitchDialog extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.fromLTRB(20, 18, 20, 14),
           child: Text(
-            'Choose list',
+            context.l10n.chooseList,
             style: AppText.body.copyWith(fontWeight: FontWeight.w700),
           ),
         ),
@@ -95,7 +96,7 @@ class _TrackerSwitchDialog extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                _row(context, null, 'Zangetsu List', 0),
+                _row(context, null, kAppName, 0),
                 for (var i = 0; i < trackers.length; i++)
                   _row(context, trackers[i], trackers[i].displayName, i + 1),
               ],

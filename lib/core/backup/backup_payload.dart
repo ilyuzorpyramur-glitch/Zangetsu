@@ -25,7 +25,7 @@ Map<BackupBundle, Map<String, dynamic>> unwrapPayload(Map<String, dynamic> raw) 
     throw const BackupFormatException("This isn't a Zangetsu backup.");
   }
   if ((raw['version'] as num? ?? 0) > _kVersion) {
-    throw const BackupFormatException('Made by a newer version of Zangetsu.');
+    throw const BackupFormatException('Made by a newer version of Hataru.');
   }
   final bundles = (raw['bundles'] as Map?) ?? const {};
   final out = <BackupBundle, Map<String, dynamic>>{};

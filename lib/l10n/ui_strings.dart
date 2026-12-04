@@ -44,8 +44,21 @@ String contentModeLabel(AppLocalizations l10n, ContentMode mode) =>
       ContentMode.dorama => l10n.modeDorama,
       ContentMode.manga => l10n.modeManga,
       ContentMode.hentai => l10n.modeHentai,
+      ContentMode.hentaiVideo => l10n.modeHentaiVideo,
+      ContentMode.porn => l10n.modePorn,
+      ContentMode.comics => l10n.modeComics,
+      ContentMode.pornComics => l10n.modePornComics,
       ContentMode.novel => l10n.modeNovel,
       ContentMode.book => l10n.modeBooks,
+    };
+
+/// Name of one of the three top-level sections (Movies/TV, Manga/Comics,
+/// Novels/Books) shown above the individual section chips.
+String contentGroupLabel(AppLocalizations l10n, ContentGroup group) =>
+    switch (group) {
+      ContentGroup.moviesTv => l10n.groupMoviesTv,
+      ContentGroup.mangaComics => l10n.groupMangaComics,
+      ContentGroup.novelsBooks => l10n.groupNovelsBooks,
     };
 
 String contentModeContentNoun(AppLocalizations l10n, ContentMode mode) =>
@@ -54,6 +67,10 @@ String contentModeContentNoun(AppLocalizations l10n, ContentMode mode) =>
       ContentMode.dorama => l10n.modeDorama,
       ContentMode.manga => l10n.contentManga,
       ContentMode.hentai => l10n.contentHentai,
+      ContentMode.hentaiVideo => l10n.contentHentaiVideo,
+      ContentMode.porn => l10n.contentPorn,
+      ContentMode.comics => l10n.contentComics,
+      ContentMode.pornComics => l10n.contentPornComics,
       ContentMode.novel => l10n.contentNovels,
       ContentMode.book => l10n.contentBooks,
     };

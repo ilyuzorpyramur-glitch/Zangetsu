@@ -16,7 +16,7 @@ publish_to: "none" # Remove this line if you wish to publish to pub.dev
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
 # In Windows, build-name is used as the major, minor, and patch parts
 # of the product and file versions while build-number is used as the build suffix.
-version: 1.3.45+37715
+version: 1.3.73+37743
 
 environment:
   sdk: ^3.11.5
@@ -116,6 +116,7 @@ dependencies:
 
   # Open a source's web page in the system browser (Globe action on Detail).
   url_launcher: ^6.3.1
+  webview_flutter: ^4.10.0
 
   # Fire the list-reveal animation when an item actually scrolls into view
   # (pure Dart, no native — negligible size). See core/ui/reveal_item.dart.
@@ -175,13 +176,10 @@ dependencies:
   dynamic_color: ^2.1.0
   local_auth: ^3.0.2
   http: ^1.6.0
+  xml: ^6.5.0
   shared_preferences: ^2.5.5
 dev_dependencies:
   video_player_platform_interface: ^6.9.0
-  # Test-only: gives the EPUB tests a REAL XML parse, which catches what a
-  # hand-rolled tag-balance check cannot (an unescaped '&', a bad attribute)
-  # — exactly what a strict e-reader rejects the whole file over.
-  xml: ^6.5.0
   flutter_test:
     sdk: flutter
   integration_test:
@@ -288,7 +286,10 @@ flutter:
     - providers/kodik.js
     - providers/alloha.js
     - providers/mangadex.js
+    - providers/mangalib.js
+    - providers/mangabuff.js
     - providers/ehentai.js
+    - providers/eporner.js
     - providers/ranobelib.js
     - providers/flibusta.js
     - providers/animevost.js

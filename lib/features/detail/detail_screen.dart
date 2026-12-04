@@ -547,10 +547,27 @@ class _DetailViewState extends State<_DetailView>
   late final ScrollController _scrollController = ScrollController()
     ..addListener(_onScroll);
 
-  late final TabController _tabController = TabController(
-    length: 3,
-    vsync: this,
-  );
+  /// Episodes / cast (or characters) / relations — but only the
+  /// tabs that have something to show. A drama carries no cast until the
+  /// catalogue fills it, and the owner's rule is that an empty tab is not
+  /// drawn at all; a film whose TMDb credits failed reads the same way.
+  TabController? _tabController;
+  int _tabCount = 0;
+
+  /// (Re)build the controller when the number of visible tabs changes. A
+  /// controller cannot be resized, and its TabBar/TabBarView still hold the
+  /// old one during this frame, so the previous controller is disposed after
+  /// the frame instead of under their feet.
+  void _ensureTabs(int count) {
+    final old = _tabController;
+    if (old != null && old.length == count) return;
+    final index = old == null ? 0 : old.index.clamp(0, count - 1);
+    _tabController = TabController(length: count, vsync: this, initialIndex: index);
+    _tabCount = count;
+    if (old != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => old.dispose());
+    }
+  }
 
   /// The synopsis opens in place: "Читать далее" un-clamps the text AND
   /// reveals the details underneath, so there is no separate «Подробности» tab.
@@ -755,7 +772,7 @@ class _DetailViewState extends State<_DetailView>
     _tint.removeListener(_onTintChanged);
     ThemeController.revision.removeListener(_onThemeRevision);
     _tint.dispose();
-    _tabController.dispose();
+    _tabController?.dispose();
     super.dispose();
   }
 
@@ -817,7 +834,7 @@ class _DetailViewState extends State<_DetailView>
   /// that's still below the fold (feels like nothing happened). Animates both
   /// for a smooth transition into the Cast / Details tab.
   void _revealTab(int index) {
-    _tabController.animateTo(index);
+    _tabController?.animateTo(index);
     if (_scrollController.hasClients) {
       final target = _scrollController.position.maxScrollExtent;
       if (_scrollController.offset < target - 1) {
@@ -991,6 +1008,7 @@ class _DetailViewState extends State<_DetailView>
     anilistId: r.anilistId,
     tmdbId: r.tmdbId,
     tmdbIsTv: r.tmdbIsTv,
+    doramaId: r.doramaId,
     sourceId: widget.item.sourceId,
     fromReadingPage:
         widget.item.type == ProviderType.manga ||
@@ -1469,6 +1487,22 @@ class _DetailViewState extends State<_DetailView>
         return;
       }
     }
+    // Adult video (Eporner) does not hand out a bare mp4: its CDN signs the
+    // file to the browser session, so a direct link in mpv is refused with
+    // 403. The site's own embed player does play, and the app already carries
+    // a native WebView for source pages — open that instead of a doomed
+    // player attempt. The card, its metadata and the catalogue stay ours.
+    if (index >= 0 && index < episodes.length &&
+        (episodes[index].url.startsWith('eporner://'))) {
+      final id = episodes[index].url.split('/').last;
+      if (id.isNotEmpty && !id.startsWith('http')) {
+        await source_actions.openUrlInSourceWebView(
+          'https://www.eporner.com/embed/$id/',
+          title: detail.title,
+        );
+        return;
+      }
+    }
     if (!mounted) return;
     if (usesStremioLinks(widget.item.sourceId, initialSource: initialSource)) {
       final picked = await _pickStremioSource(episodes, index, detail);
@@ -1586,8 +1620,7 @@ class _DetailViewState extends State<_DetailView>
         it == ProviderType.manga) {
       // Same auto-add as the video path below — reading titles route out
       // through this early return, so without this they never got it.
-      if (sl<AuthCubit>().state.isLoggedIn &&
-          sl<PlaybackPrefs>().autoAddToMyList &&
+      if (sl<PlaybackPrefs>().autoAddToMyList &&
           !IncognitoMode.on &&
           !_myList.contains(widget.item)) {
         _myList.add(widget.item);
@@ -1600,8 +1633,7 @@ class _DetailViewState extends State<_DetailView>
     // Auto-add this title to My List (as Watching) on play, if the user opted
     // in — mirrors the tracker auto-scrobble. Skipped in incognito and when it's
     // already listed; fire-and-forget so it never delays playback.
-    if (sl<AuthCubit>().state.isLoggedIn &&
-        sl<PlaybackPrefs>().autoAddToMyList &&
+    if (sl<PlaybackPrefs>().autoAddToMyList &&
         !IncognitoMode.on &&
         !_myList.contains(widget.item)) {
       _myList.add(widget.item);
@@ -2425,6 +2457,22 @@ class _DetailViewState extends State<_DetailView>
     // Play→Read relabel and hides the download affordances below.
     final isReading =
         detail.type == ProviderType.novel || detail.type == ProviderType.manga;
+    // Which optional tabs have something to show. The cast list is what the
+    // Cast tab will print (enriched first, the tapped row's names as the
+    // fallback), and relations come from the same place. An empty one is not
+    // drawn: a drama card without actors shows Episodes / Связи,
+    // not an empty «Актёры» tab.
+    final castForTab = state.cast.isNotEmpty
+        ? state.cast
+        : (detail.castMembers.isNotEmpty
+              ? detail.castMembers
+              : [for (final n in detail.cast) CastMember(name: n)]);
+    final showCast = castForTab.isNotEmpty || state.extrasLoading;
+    final showRelations =
+        state.relations.isNotEmpty || state.seasons.isNotEmpty;
+    final tabCount = 2 + (showCast ? 1 : 0) + (showRelations ? 1 : 0);
+    _ensureTabs(tabCount);
+
     // Kick the (cached, once-per-malId) filler lookup for the "Filler" badge.
     _ensureFiller(detail.malId ?? item.malId);
     // Kick the (once-per-detail) tracker-progress lookup for grey-out.
@@ -2555,7 +2603,15 @@ class _DetailViewState extends State<_DetailView>
     // duration each got a turn here and each cost more than it paid; they
     // live in the Details tab now, where there is room to read them.
     final metaParts = <String>[];
-    if ((detail.year ?? '').isNotEmpty) metaParts.add(detail.year!);
+    // A ranobe/manga card opens with its release date where an anime prints a
+    // bare year: the date is what «когда выходит?» asks, and the Details tab
+    // shows it too. Falls back to the year when the source has no date.
+    final readingDate = (detail.airedLabel ?? '').trim();
+    if (isReading && readingDate.isNotEmpty) {
+      metaParts.add(readingDate);
+    } else if ((detail.year ?? '').isNotEmpty) {
+      metaParts.add(detail.year!);
+    }
     // A film has no episode count to fill the middle slot, so its run time
     // takes it — there it IS the thing worth knowing before pressing play.
     if (!isReading &&
@@ -2572,8 +2628,14 @@ class _DetailViewState extends State<_DetailView>
             : context.l10n.episodeCount(eps.length),
       );
     }
+    // A film's exact release date — the year alone made «когда выходит?» a
+    // trip to the Details tab. The line has room for three items; the date
+    // takes the third slot a film leaves empty (it has no episode count).
+    if (detail.isFilm && (detail.airedLabel ?? '').trim().isNotEmpty) {
+      metaParts.add(detail.airedLabel!.trim());
+    }
     if (statusStr.isNotEmpty) metaParts.add(statusStr);
-    final metaLine = metaParts.join('  ·  ');
+    final metaLine = metaParts.take(3).join('  ·  ');
 
 
     // ── Starring / Creators (Genres fallback) muted lines ───────────────────
@@ -2663,6 +2725,7 @@ class _DetailViewState extends State<_DetailView>
                 hasCover: hasCover,
                 tint: ThemeController.adaptiveColour ? _tint : null,
                 trailer: _trailerFuture,
+                trailerIsEnglish: detail.trailerIsEnglish,
                 // Pause the trailer once the hero has scrolled past (reuses
                 // the same signal that fades in the app-bar title).
                 collapsed: _showAppBarTitle,
@@ -3053,16 +3116,17 @@ class _DetailViewState extends State<_DetailView>
                             ? context.l10n.movie
                             : context.l10n.episodes),
                 ),
-                Tab(
-                  // A film or a series has actors, not characters: the same
-                  // tab, named for what it holds in this mode.
-                  text: isReading
-                      ? context.l10n.characters
-                      : (detail.type == ProviderType.movie
-                            ? context.l10n.actors
-                            : context.l10n.cast),
-                ),
-                Tab(text: context.l10n.relations),
+                if (showCast)
+                  Tab(
+                    // A film, a series or a drama has actors, not characters:
+                    // the same tab, named for what it holds in this mode.
+                    text: isReading
+                        ? context.l10n.characters
+                        : (detail.type == ProviderType.movie
+                              ? context.l10n.actors
+                              : context.l10n.cast),
+                  ),
+                if (showRelations) Tab(text: context.l10n.relations),
               ],
             ),
             tint: ThemeController.adaptiveColour ? _tint : null,
@@ -3157,22 +3221,22 @@ class _DetailViewState extends State<_DetailView>
             hasScheduledVideos: detail.hasScheduledVideos,
           ),
           // ── Cast ────────────────────────────────────────────────────────────
-          _CastTab(
-            loading: state.extrasLoading,
-            cast: state.cast.isNotEmpty
-                ? state.cast
-                : [for (final n in detail.cast) CastMember(name: n)],
-            onOpenPerson: (ref) => Navigator.of(
-              context,
-            ).push(PersonPage.route(ref, sourceId: widget.item.sourceId)),
-          ),
+          if (showCast)
+            _CastTab(
+              loading: state.extrasLoading,
+              cast: castForTab,
+              onOpenPerson: (ref) => Navigator.of(
+                context,
+              ).push(PersonPage.route(ref, sourceId: widget.item.sourceId)),
+            ),
           // ── Relations ─────────────────────────────────────────────────────────
-          _RelationsTab(
-            loading: state.extrasLoading,
-            relations: state.relations,
-            seasons: state.seasons,
-            onOpen: _openRelation,
-          ),
+          if (showRelations)
+            _RelationsTab(
+              loading: state.extrasLoading,
+              relations: state.relations,
+              seasons: state.seasons,
+              onOpen: _openRelation,
+            ),
         ],
       ),
     );

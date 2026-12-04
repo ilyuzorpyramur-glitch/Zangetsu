@@ -219,6 +219,20 @@ class PhonePlayerActivity : Activity() {
             // A slow heartbeat keeps live tracking (Simkl) advancing during
             // continuous playback; events alone only report the first second.
             val now = android.os.SystemClock.elapsedRealtime()
+            // Mid-playback stall: ExoPlayer can sit in BUFFERING forever on a
+            // host that stopped answering, with no error event to fail over on.
+            // Re-request the current position once, then move to another mirror
+            // — the screen never looks frozen for minutes.
+            if (bufferingSince > 0L && !switching && player?.playWhenReady == true) {
+                val waited = now - bufferingSince
+                if (waited > 35_000L) {
+                    bufferingSince = 0L
+                    failover()
+                } else if (waited > 12_000L && !bufferRetryTried) {
+                    bufferRetryTried = true
+                    player?.let { it.seekTo(it.currentPosition) }
+                }
+            }
             if (now - lastPresenceAt >= 10_000L) {
                 lastPresenceAt = now
                 if (player?.isPlaying == true) sendDiscordPresence()
@@ -487,6 +501,12 @@ class PhonePlayerActivity : Activity() {
     private var subtitleTypeface: android.graphics.Typeface? = null
     private var subtitleStyleDialog: android.app.Dialog? = null
     private var subtitlePreferenceApplied = false
+    /** The audio language the viewer picked by hand; null = pick Russian. */
+    private var audioLanguage: String? = null
+    private var audioPreferenceApplied = false
+    /** When the current buffering started, and whether a re-request was tried. */
+    private var bufferingSince = 0L
+    private var bufferRetryTried = false
     private var pendingAddonSubtitleId: String? = null
     private var currentSourceFactory: DefaultMediaSourceFactory? = null
     private var playbackDiskCache: androidx.media3.datasource.cache.Cache? = null
@@ -739,7 +759,12 @@ class PhonePlayerActivity : Activity() {
                 scrubbing = false
                 seekPreview.hide()
                 val d = player?.duration ?: 0L
-                if (d > 0) player?.seekTo(d * sb.progress / 1000)
+                if (d > 0) {
+                    val target = (d * sb.progress / 1000).coerceIn(0L, d)
+                    player?.seekTo(target)
+                    sb.progress = (target * 1000 / d).toInt().coerceIn(0, 1000)
+                    timeText.text = timeLabel(target, d)
+                }
                 bumpControls()
             }
         })
@@ -851,6 +876,15 @@ class PhonePlayerActivity : Activity() {
                 // Natural end: report it so the episode counts as watched even
                 // when the stream never told us its length.
                 if (state == Player.STATE_ENDED) sendProgress()
+                if (state == Player.STATE_BUFFERING) {
+                    if (bufferingSince == 0L) {
+                        bufferingSince = android.os.SystemClock.elapsedRealtime()
+                        bufferRetryTried = false
+                    }
+                } else {
+                    bufferingSince = 0L
+                    if (state == Player.STATE_READY) bufferRetryTried = false
+                }
                 syncPlayIcon()
                 sendDiscordPresence()
                 updateKeepScreenOn()
@@ -880,6 +914,7 @@ class PhonePlayerActivity : Activity() {
             }
 
             override fun onTracksChanged(tracks: Tracks) {
+                applyAudioPreference(tracks)
                 val pending = pendingAddonSubtitleId
                 if (pending != null) {
                     for (group in tracks.groups.filter { it.type == C.TRACK_TYPE_TEXT }) {
@@ -1890,6 +1925,9 @@ class PhonePlayerActivity : Activity() {
         updateSegmentButton(null)
         playbackStarted = false
         subtitlePreferenceApplied = false
+        audioPreferenceApplied = false
+        bufferingSince = 0L
+        bufferRetryTried = false
         pendingAddonSubtitleId = null
         currentUrl = url
         seekPreview.setSource(url, headers)
@@ -2274,10 +2312,52 @@ class PhonePlayerActivity : Activity() {
 
     /** Built from the player's own tracks: by now it knows about embedded
      *  text tracks Dart never saw. */
+    /** Pick the Russian audio track when a stream carries several.
+     *
+     * ExoPlayer defaults to the first audio track, which on multi-language
+     * HLS is often the original (Japanese/English) while the viewer expects
+     * the Russian dub. A manual pick wins and is kept across episode switches;
+     * one-track streams are left alone.
+     */
+    private fun applyAudioPreference(tracks: Tracks) {
+        if (audioPreferenceApplied) return
+        val p = player ?: return
+        val groups = tracks.groups.filter { it.type == C.TRACK_TYPE_AUDIO }
+        var count = 0
+        for (g in groups) count += g.length
+        if (count <= 1) {
+            audioPreferenceApplied = true
+            return
+        }
+        val wanted = audioLanguage ?: "ru"
+        for (g in groups) {
+            for (i in 0 until g.length) {
+                if (languageMatches(g.getTrackFormat(i).language, wanted)) {
+                    p.trackSelectionParameters = p.trackSelectionParameters.buildUpon()
+                        .clearOverridesOfType(C.TRACK_TYPE_AUDIO)
+                        .setTrackTypeDisabled(C.TRACK_TYPE_AUDIO, false)
+                        .addOverride(TrackSelectionOverride(g.mediaTrackGroup, i))
+                        .build()
+                    audioPreferenceApplied = true
+                    return
+                }
+            }
+        }
+        // No Russian track: keep ExoPlayer's own choice rather than muting.
+        audioPreferenceApplied = true
+    }
+
     private fun applySubtitlePreference(tracks: Tracks) {
         if (subtitlePreferenceApplied) return
         val p = player ?: return
         if (subtitlePreference.isEmpty()) {
+            // A stream must not start with an arbitrary subtitle track on.
+            // Subtitles appear only after the viewer asks for them (or has a
+            // saved language preference).
+            p.trackSelectionParameters = p.trackSelectionParameters.buildUpon()
+                .clearOverridesOfType(C.TRACK_TYPE_TEXT)
+                .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true)
+                .build()
             subtitlePreferenceApplied = true
             return
         }
@@ -2305,9 +2385,25 @@ class PhonePlayerActivity : Activity() {
         }
     }
 
+    private fun iso2(code: String?): String? {
+        val base = code?.replace('_', '-')?.lowercase()?.substringBefore('-') ?: return null
+        if (base.length <= 2) return base
+        return when (base) {
+            "rus" -> "ru"; "ukr" -> "uk"; "eng" -> "en"; "jpn" -> "ja"
+            "kor" -> "ko"; "chi", "zho" -> "zh"; "deu", "ger" -> "de"
+            "fra", "fre" -> "fr"; "spa" -> "es"; "ita" -> "it"
+            "por" -> "pt"; "tur" -> "tr"; "pol" -> "pl"; "tha" -> "th"
+            "vie" -> "vi"; "hin" -> "hi"; "ara" -> "ar"; "heb" -> "he"
+            else -> base
+        }
+    }
+
     private fun languageMatches(language: String?, preference: String = subtitlePreference): Boolean {
-        val candidate = language?.replace('_', '-')?.lowercase() ?: return false
-        val wanted = preference.replace('_', '-').lowercase()
+        val candidate = iso2(language) ?: return false
+        val wanted = iso2(preference) ?: return false
+        val candFull = language?.replace('_', '-')?.lowercase() ?: ""
+        val wantFull = preference.replace('_', '-').lowercase()
+        if (candFull == wantFull || candFull.startsWith("$wantFull-")) return true
         if (candidate == wanted || candidate.startsWith("$wanted-")) return true
         val wantedName = Locale.forLanguageTag(wanted)
             .getDisplayLanguage(Locale.getDefault())
@@ -2364,6 +2460,13 @@ class PhonePlayerActivity : Activity() {
 
     private fun selectAudioTrack(pick: TrackSelectionOverride?) {
         val p = player ?: return
+        audioPreferenceApplied = true
+        pick?.let { chosen ->
+            val tracks = p.currentTracks
+            val group = tracks.groups.find { it.mediaTrackGroup == chosen.mediaTrackGroup }
+            val lang = chosen.trackIndices.firstOrNull()?.let { group?.getTrackFormat(it)?.language }
+            if (!lang.isNullOrBlank()) audioLanguage = iso2(lang)
+        }
         p.trackSelectionParameters = p.trackSelectionParameters.buildUpon()
             .clearOverridesOfType(C.TRACK_TYPE_AUDIO)
             .setTrackTypeDisabled(C.TRACK_TYPE_AUDIO, false)
@@ -2374,6 +2477,11 @@ class PhonePlayerActivity : Activity() {
 
     private fun selectTextTrack(pick: TrackSelectionOverride?) {
         val p = player ?: return
+        val tracks = p.currentTracks
+        val group = pick?.let { chosen -> tracks.groups.find { it.mediaTrackGroup == chosen.mediaTrackGroup } }
+        val lang = pick?.trackIndices?.firstOrNull()?.let { group?.getTrackFormat(it)?.language }
+        subtitlePreference = if (pick == null || lang.isNullOrBlank()) "off" else lang
+        subtitlePreferenceApplied = true
         p.trackSelectionParameters = p.trackSelectionParameters.buildUpon()
             .clearOverridesOfType(C.TRACK_TYPE_TEXT)
             .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, pick == null)
@@ -2998,7 +3106,13 @@ class PhonePlayerActivity : Activity() {
 
     private fun seekBy(deltaMs: Long) {
         val p = player ?: return
-        p.seekTo((p.currentPosition + deltaMs).coerceAtLeast(0L))
+        val duration = p.duration
+        val raw = p.currentPosition + deltaMs
+        val target = if (duration > 0L) raw.coerceIn(0L, duration) else raw.coerceAtLeast(0L)
+        p.seekTo(target)
+        // Move the bar with the finger immediately: waiting for the next ticker
+        // made a double-tap seek look like it did nothing for a moment.
+        if (duration > 0L) seek.progress = (target * 1000 / duration).toInt().coerceIn(0, 1000)
         bumpControls()
     }
 
@@ -4222,6 +4336,9 @@ class PhonePlayerActivity : Activity() {
     }
 
     override fun onDestroy() {
+        // The player may have locked landscape (⟳ button). Give the app behind
+        // it its own orientation back, or the screen stays sideways.
+        requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
         guideShift?.cancel()
         handler.removeCallbacks(speedTick)
         cancelDockHandoff()

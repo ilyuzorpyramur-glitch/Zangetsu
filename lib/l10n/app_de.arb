@@ -1680,7 +1680,7 @@
 			}
 		}
 	},
-	"useTheIconBody": "Anime wird geschlossen, damit Android das neue Symbol anwenden kann. Öffnen Sie es anschließend wieder von Ihrem Startbildschirm aus.\n\nFalls sich Zangetsu in einem Ordner oder im Dock befindet, müssen Sie es möglicherweise erneut hinzufügen.",
+	"useTheIconBody": "Hataru wird geschlossen, damit Android das neue Symbol anwenden kann. Öffnen Sie es anschließend wieder von Ihrem Startbildschirm aus.\n\nFalls sich Hataru in einem Ordner oder im Dock befindet, müssen Sie es möglicherweise erneut hinzufügen.",
 	"animRise": "Erheben",
 	"animRiseDesc": "Liftings und Fades in",
 	"animFade": "Verblassen",

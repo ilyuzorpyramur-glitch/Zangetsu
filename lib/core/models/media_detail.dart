@@ -163,6 +163,14 @@ class MediaDetail extends Equatable {
   /// plays it muted instead of a still; null when the title has none.
   final String? trailerUrl;
 
+  /// Language of the chosen trailer ('ru', 'en'), when the catalogue knows it.
+  final String? trailerLanguage;
+
+  /// The catalogue found no Russian trailer for this title and used the
+  /// English one; the hero prints «Трейлер на английском» so the viewer is not
+  /// surprised by the language.
+  final bool trailerIsEnglish;
+
   /// Alternate titles. Shown on the details tab, and useful when matching this
   /// title against a source that files it under another name.
   final List<String> synonyms;
@@ -219,6 +227,8 @@ class MediaDetail extends Equatable {
     this.airedLabel,
     this.nextEpisodeLabel,
     this.trailerUrl,
+    this.trailerLanguage,
+    this.trailerIsEnglish = false,
     this.synonyms = const [],
     this.isAdult = false,
     this.hasScheduledVideos = false,
@@ -272,6 +282,8 @@ class MediaDetail extends Equatable {
     String? airedLabel,
     String? nextEpisodeLabel,
     String? trailerUrl,
+    String? trailerLanguage,
+    bool? trailerIsEnglish,
     List<String>? synonyms,
     bool? isAdult,
     bool? hasScheduledVideos,
@@ -323,6 +335,8 @@ class MediaDetail extends Equatable {
     airedLabel: airedLabel ?? this.airedLabel,
     nextEpisodeLabel: nextEpisodeLabel ?? this.nextEpisodeLabel,
     trailerUrl: trailerUrl ?? this.trailerUrl,
+    trailerLanguage: trailerLanguage ?? this.trailerLanguage,
+    trailerIsEnglish: trailerIsEnglish ?? this.trailerIsEnglish,
     synonyms: synonyms ?? this.synonyms,
     isAdult: isAdult ?? this.isAdult,
     hasScheduledVideos: hasScheduledVideos ?? this.hasScheduledVideos,
@@ -373,6 +387,8 @@ class MediaDetail extends Equatable {
     airedLabel,
     nextEpisodeLabel,
     trailerUrl,
+    trailerLanguage,
+    trailerIsEnglish,
     synonyms,
     isAdult,
     hasScheduledVideos,

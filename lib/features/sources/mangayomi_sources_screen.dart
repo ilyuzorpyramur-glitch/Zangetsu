@@ -364,7 +364,7 @@ class _MangayomiSourcesScreenState extends State<MangayomiSourcesScreen>
             ),
           if (isTv)
             IconButton(
-              tooltip: 'Add repository',
+              tooltip: context.l10n.addRepository,
               onPressed: _addRepository,
               icon: const Icon(Icons.add_rounded),
             ),
@@ -575,7 +575,7 @@ class _MangayomiSourcesScreenState extends State<MangayomiSourcesScreen>
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               IconButton(
-                                tooltip: 'Source settings',
+                                tooltip: context.l10n.sourceSettings,
                                 icon: const Icon(Icons.tune_rounded, size: 20),
                                 color: AppColors.textSecondary,
                                 onPressed: () =>

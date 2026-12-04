@@ -6,7 +6,13 @@ import 'person.dart';
 /// from a metadata API (AniList for anime, TMDB for movie/TV) — never persisted,
 /// so it carries no JSON serialization.
 class CastMember extends Equatable {
-  const CastMember({required this.name, this.role, this.photo, this.person});
+  const CastMember({
+    required this.name,
+    this.role,
+    this.photo,
+    this.person,
+    this.roleType,
+  });
 
   /// The person (actor / voice actor) or, for anime, the character.
   final String name;
@@ -22,8 +28,12 @@ class CastMember extends Equatable {
   /// those cards stay non-tappable.
   final PersonRef? person;
 
+  /// «главная роль» / «второстепенная роль» for a film or series, from the
+  /// server's reading of TMDb's billing order. Null for anime characters.
+  final String? roleType;
+
   @override
-  List<Object?> get props => [name, role, photo, person];
+  List<Object?> get props => [name, role, photo, person, roleType];
 }
 
 /// A related title (sequel, prequel, side story, recommendation) shown in the
@@ -39,6 +49,8 @@ class MediaRelation extends Equatable {
     this.anilistId,
     this.tmdbId,
     this.tmdbIsTv = false,
+    this.doramaId,
+    this.year,
     this.isReading = false,
   });
 
@@ -72,6 +84,14 @@ class MediaRelation extends Equatable {
   final int? tmdbId;
   final bool tmdbIsTv;
 
+  /// The row id of a drama in our catalogue: a drama has no AniList or TMDb
+  /// id, so this is what the row opens. Null when the catalogue does not hold
+  /// that related title.
+  final int? doramaId;
+
+  /// The year of a related drama, when the source states it.
+  final int? year;
+
   @override
   List<Object?> get props => [
     title,
@@ -82,6 +102,8 @@ class MediaRelation extends Equatable {
     anilistId,
     tmdbId,
     tmdbIsTv,
+    doramaId,
+    year,
     isReading,
   ];
 }

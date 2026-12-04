@@ -149,7 +149,10 @@ class _CastTab extends StatelessWidget {
         crossAxisCount: 3,
         mainAxisSpacing: 16,
         crossAxisSpacing: 12,
-        childAspectRatio: 0.66,
+        // A film's card carries three lines under the portrait (name,
+        // character, «главная роль»), so the cell is a little taller than the
+        // anime one that only ever had two.
+        childAspectRatio: 0.58,
       ),
       itemCount: members.length,
       itemBuilder: (_, i) {
@@ -168,9 +171,10 @@ class _CastTab extends StatelessWidget {
                         memCacheWidth: 200,
                         placeholder: (_, _) =>
                             Container(color: AppColors.surface2),
-                        errorWidget: (_, _, _) => const _AvatarFallback(),
+                        errorWidget: (_, _, _) =>
+                            _AvatarFallback(name: m.name),
                       )
-                    : const _AvatarFallback(),
+                    : _AvatarFallback(name: m.name),
               ),
             ),
             const SizedBox(height: 6),
@@ -193,6 +197,17 @@ class _CastTab extends StatelessWidget {
                 style: AppText.caption.copyWith(
                   color: AppColors.textSecondary,
                   fontSize: 11,
+                ),
+              ),
+            if (m.roleType != null && m.roleType!.isNotEmpty)
+              Text(
+                m.roleType!,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
+                style: AppText.caption.copyWith(
+                  color: AppColors.accent,
+                  fontSize: 10,
                 ),
               ),
           ],
@@ -224,18 +239,49 @@ class _CastTab extends StatelessWidget {
   }
 }
 
+/// A portrait placeholder that at least says who it is: the person's initials.
+///
+/// TMDb has no photo for a lot of working actors, and seven identical grey
+/// silhouettes in a row told the reader nothing. Columbia/Commons portraits
+/// fill most of the gap on the server; the initials carry the rest.
 class _AvatarFallback extends StatelessWidget {
-  const _AvatarFallback();
+  const _AvatarFallback({this.name = ''});
+
+  final String name;
+
+  static String _initials(String name) {
+    final words = name
+        .trim()
+        .split(RegExp(r'\s+'))
+        .where((w) => w.isNotEmpty)
+        .take(2)
+        .toList();
+    if (words.isEmpty) return '';
+    return words.map((w) => w.substring(0, 1).toUpperCase()).join();
+  }
+
   @override
-  Widget build(BuildContext context) => Container(
-    color: AppColors.surface2,
-    alignment: Alignment.center,
-    child: const Icon(
-      Icons.person_rounded,
-      color: AppColors.textTertiary,
-      size: 30,
-    ),
-  );
+  Widget build(BuildContext context) {
+    final initials = _initials(name);
+    return Container(
+      color: AppColors.surface2,
+      alignment: Alignment.center,
+      child: initials.isEmpty
+          ? const Icon(
+              Icons.person_rounded,
+              color: AppColors.textTertiary,
+              size: 30,
+            )
+          : Text(
+              initials,
+              style: AppText.title.copyWith(
+                color: AppColors.textTertiary,
+                fontSize: 26,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+    );
+  }
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -440,7 +486,12 @@ class _RelationsTab extends StatelessWidget {
           const SizedBox(height: 6),
           if (r.relation != null && r.relation!.isNotEmpty)
             Text(
-              relationLabel(r.relation!).toUpperCase(),
+              // «АДАПТАЦИЯ (ЯПОНИЯ) · 2005» — a card can list five remakes of
+              // one drama, and the year is what tells them apart.
+              (r.year != null
+                      ? '${relationLabel(r.relation!)} · ${r.year}'
+                      : relationLabel(r.relation!))
+                  .toUpperCase(),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: AppText.caption.copyWith(

@@ -496,7 +496,7 @@ void main() {
 
     expect(find.text('Watching'), findsOneWidget);
     expect(find.text('Completed'), findsOneWidget);
-    expect(find.text('Score · High → Low'), findsOneWidget);
+    expect(find.text('By score · High → Low'), findsOneWidget);
 
     // Score desc: completed (9) before watching (4).
     final titles = tester

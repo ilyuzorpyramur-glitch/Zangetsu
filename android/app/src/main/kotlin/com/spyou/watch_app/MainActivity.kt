@@ -441,6 +441,59 @@ class MainActivity : AppCompatActivity(), FlutterEngineConfigurator {
     private var playerOrientationObserver: PhoneOrientationObserver? = null
     private var discordPresence: DiscordPresenceBridge? = null
 
+    /**
+     * Opens a deeplink (intent://, sberbank://, bank100000000111:// …) in the
+     * matching app. If that app is not installed, follows the intent's
+     * browser_fallback_url, then the Play Store listing, so the user is never
+     * left on a dead click.
+     */
+    private fun openExternalIntent(raw: String): Boolean {
+        val intent = try {
+            if (raw.startsWith("intent:", ignoreCase = true)) {
+                Intent.parseUri(raw, Intent.URI_INTENT_SCHEME)
+            } else {
+                Intent(Intent.ACTION_VIEW, Uri.parse(raw))
+            }
+        } catch (e: Exception) {
+            Log.w("HataruIntent", "cannot parse $raw: ${e.message}")
+            return false
+        }
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        try {
+            startActivity(intent)
+            return true
+        } catch (e: Exception) {
+            Log.w("HataruIntent", "no activity for $raw: ${e.message}")
+        }
+        val fallback = intent.getStringExtra("browser_fallback_url")
+        if (!fallback.isNullOrBlank()) {
+            try {
+                startActivity(
+                    Intent(Intent.ACTION_VIEW, Uri.parse(fallback))
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                )
+                return true
+            } catch (e: Exception) {
+                Log.w("HataruIntent", "fallback failed for $raw: ${e.message}")
+            }
+        }
+        val pkg = intent.`package`
+        if (!pkg.isNullOrBlank()) {
+            try {
+                startActivity(
+                    Intent(
+                        Intent.ACTION_VIEW,
+                        Uri.parse("market://details?id=$pkg"),
+                    ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                )
+                return true
+            } catch (e: Exception) {
+                Log.w("HataruIntent", "market failed for $pkg: ${e.message}")
+            }
+        }
+        return false
+    }
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         // FlutterActivity.configureFlutterEngine did this for us; FlutterFragment
         // only forwards to the host, and FlutterEngine registers nothing on its
@@ -461,6 +514,20 @@ class MainActivity : AppCompatActivity(), FlutterEngineConfigurator {
                 }
             })
         discordPresence = DiscordPresenceBridge(this, flutterEngine.dartExecutor.binaryMessenger)
+
+        // Payment / bank deep links (SBP and friends). The in-app WebView cannot
+        // follow custom schemes itself, so Dart hands them here and we pass them
+        // to the system: the bank app opens, or its browser/Play fallback does.
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "zangetsu/external_intent")
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "open" -> {
+                        val raw = call.argument<String>("url")
+                        result.success(if (raw.isNullOrBlank()) false else openExternalIntent(raw))
+                    }
+                    else -> result.notImplemented()
+                }
+            }
 
         // Bridge mega-repo plugins → our repo list: when a plugin's load() calls
         // RepositoryManager.addRepository(...), forward each URL to Dart so it

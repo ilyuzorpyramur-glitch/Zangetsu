@@ -235,7 +235,7 @@ class _EpisodeSourcesBodyState extends State<_EpisodeSourcesBody> {
                   // isn't guessing whether tapping outside will work.
                   _tvAware(
                     onTap: () => Navigator.pop(context),
-                    semanticLabel: 'Close',
+                    semanticLabel: context.l10n.closeLabel,
                     child: Padding(
                       padding: const EdgeInsets.all(4),
                       child: Icon(

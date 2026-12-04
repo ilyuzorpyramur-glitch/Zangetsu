@@ -195,8 +195,8 @@ Future<void> _selectSource(BuildContext context, String sourceId) async {
     if (!ok || sl<ProviderManager>().get(sourceId) == null) {
       Navigator.of(context).pop();
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Could not load that source on Apple TV'),
+        SnackBar(
+          content: Text(context.l10n.tvSourcePickerAppleTvFail),
         ),
       );
       return;

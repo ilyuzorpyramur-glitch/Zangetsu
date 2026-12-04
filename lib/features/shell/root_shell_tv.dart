@@ -605,23 +605,13 @@ class _RootShellTvState extends State<RootShellTv> with WidgetsBindingObserver {
       final profile = sl.isRegistered<ViewerProfileStore>()
           ? sl<ViewerProfileStore>().activeProfile
           : null;
-      final name = auth.isLoggedIn
-          ? (profile?.name ?? auth.displayName)
-          : context.l10n.signIn;
-      final avatar = profile?.photoUrl ?? auth.avatarUrl;
+      final name = profile?.name ?? context.l10n.profile;
+      final avatar = profile?.photoUrl;
       return TvFocusable(
         key: const ValueKey('tv-nav-avatar'),
         variant: TvFocusVariant.none,
         semanticLabel: name,
-        onTap: () {
-          if (auth.isLoggedIn) {
-            _confirmProfileSwitch();
-          } else {
-            Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (_) => const LoginScreenTv()),
-            );
-          }
-        },
+        onTap: _confirmProfileSwitch,
         builder: (focused) => SizedBox(
           height: 42,
           child: Row(

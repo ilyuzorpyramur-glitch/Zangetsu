@@ -16,7 +16,6 @@ import '../../core/profiles/profile_lock_store.dart';
 import 'profile_lock_gate.dart';
 import '../../core/profiles/profile_picker_artwork.dart';
 import '../../core/app_config.dart';
-import '../auth/auth_cubit.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text.dart';
 import '../../core/ui/image_fade.dart';
@@ -26,7 +25,6 @@ import '../../core/tv/tv_focusable.dart';
 import '../../core/tv/tv_list_focusable.dart';
 import '../../l10n/l10n.dart';
 import '../home/cubit/home_cubit.dart';
-import '../auth/auth_screens.dart' show ProfileAccountSection;
 import 'viewer_profile_editor_screen.dart';
 
 const Object kViewerProfileHeroTag = 'viewer-profile-selector';
@@ -118,10 +116,9 @@ class _ViewerProfilesScreenState extends State<ViewerProfilesScreen>
 
   ViewerProfileStore get _profiles => sl<ViewerProfileStore>();
 
-  /// The signed-in account's photo, for the default profile's face. Absent
-  /// in widget tests and when signed out — callers fall back to icons.
-  String? _accountPhoto() =>
-      sl.isRegistered<AuthCubit>() ? sl<AuthCubit>().state.avatarUrl : null;
+  /// There is no account in this build: the profile's own artwork is the
+  /// only face. Kept as a null so callers fall back to their icons.
+  String? _accountPhoto() => null;
 
   MediaItem? _pickerBackdropItem() {
     if (!sl.isRegistered<HomeCubit>()) return null;
@@ -635,7 +632,7 @@ class _ViewerProfilesScreenState extends State<ViewerProfilesScreen>
     return Scaffold(
       backgroundColor: AppColors.bg,
       appBar: settingsAppBar(
-        'Profiles',
+        context.l10n.profilesTitle,
         onBack: widget.selectionOnly ? _closeProfileManager : null,
       ),
       body: ValueListenableBuilder<int>(
@@ -643,20 +640,6 @@ class _ViewerProfilesScreenState extends State<ViewerProfilesScreen>
         builder: (context, _, _) => ListView(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 36),
           children: [
-            if (sl.isRegistered<AuthCubit>()) ...[
-              Padding(
-                padding: const EdgeInsets.fromLTRB(4, 4, 4, 0),
-                child: Text(
-                  context.l10n.profileAccount,
-                  style: AppText.headline,
-                ),
-              ),
-              BlocProvider.value(
-                value: sl<AuthCubit>(),
-                child: const ProfileAccountSection(),
-              ),
-              const Divider(height: 1),
-            ],
             Padding(
               padding: const EdgeInsets.fromLTRB(4, 4, 4, 12),
               child: Row(
@@ -686,9 +669,8 @@ class _ViewerProfilesScreenState extends State<ViewerProfilesScreen>
               children: [
                 SettingsTile(
                   icon: Icons.login_rounded,
-                  title: 'Ask who is watching on launch',
-                  subtitle:
-                      'Off opens straight into the active profile, even if it has a PIN.',
+                  title: context.l10n.profileAskOnLaunch,
+                  subtitle: context.l10n.profileAskOnLaunchHint,
                   trailing: Switch.adaptive(
                     value: _profiles.askOnLaunch,
                     onChanged: (_) => _toggleAskOnLaunch(),
@@ -702,12 +684,12 @@ class _ViewerProfilesScreenState extends State<ViewerProfilesScreen>
               children: [
                 SettingsTile(
                   icon: Icons.person_add_alt_1_rounded,
-                  title: 'Add profile',
+                  title: context.l10n.profileAddProfile,
                   subtitle:
                       _profiles.profiles.length >=
                           ViewerProfileStore.maxProfiles
-                      ? 'Maximum ${ViewerProfileStore.maxProfiles} profiles reached'
-                      : 'Create another profile on this account',
+                      ? context.l10n.profilesMaxReached(ViewerProfileStore.maxProfiles)
+                      : context.l10n.profileAddProfileHint,
                   onTap:
                       _profiles.profiles.length >=
                           ViewerProfileStore.maxProfiles
@@ -1110,8 +1092,8 @@ class _ViewerProfilesScreenState extends State<ViewerProfilesScreen>
                               const SizedBox(height: 8),
                               Text(
                                 lastName == null
-                                    ? 'Pick up where you left off.'
-                                    : 'Ready for the next watch, $lastName?',
+                                    ? context.l10n.profilePickUp
+                                    : context.l10n.profileReadyForNext(lastName),
                                 style: AppText.body.copyWith(
                                   color: AppColors.textSecondary,
                                   fontSize: 17,
@@ -1376,7 +1358,7 @@ class _ViewerProfilesScreenState extends State<ViewerProfilesScreen>
               key: const ValueKey('profile-entrance-add'),
               scale: _avatarScale(profiles.length, count, gapScale),
               child: _profilePickerAction(
-                title: 'Add',
+                title: context.l10n.profileAddShort,
                 semanticLabel: 'Add profile',
                 icon: Icons.add_rounded,
                 diameter: diameter,
@@ -1598,15 +1580,17 @@ class _ViewerProfilesScreenState extends State<ViewerProfilesScreen>
       ),
       title: profile.name,
       subtitle: profile.isKids
-          ? 'Kids profile'
-          : (profile.isDefault ? 'Default profile' : 'Profile'),
+          ? context.l10n.profileKidsProfile
+          : (profile.isDefault
+              ? context.l10n.profileDefault
+              : context.l10n.profilePlain),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           if (selected)
             Icon(Icons.check_circle_rounded, color: AppColors.accent),
           IconButton(
-            tooltip: 'Edit ${profile.name}',
+            tooltip: context.l10n.profileEditTooltip(profile.name),
             onPressed: () => _edit(profile),
             icon: const Icon(Icons.edit_outlined, size: 19),
           ),

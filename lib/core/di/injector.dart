@@ -92,6 +92,7 @@ import '../metadata/people_service.dart';
 import '../app_config.dart';
 import '../environment.dart';
 import '../metadata/tmdb.dart';
+import 'package:watch_app/core/metadata/tmdb_fallback.dart';
 import '../metadata/title_logo_service.dart';
 import '../mode/content_mode_cubit.dart';
 import '../trailer/trailer_service.dart';
@@ -564,6 +565,8 @@ Future<void> initDependencies({bool Function()? isOffline}) async {
       },
     ),
   );
+  // One retry on TMDB's other host when a network blocks the usual one.
+  dio.interceptors.add(TmdbFallbackInterceptor(dio));
   // AniList gets a longer read than the 8s above and honours 429 — see
   // AniListNetworkPolicy. Registered so the UI can ask how long the wait is.
   final aniListPolicy = AniListNetworkPolicy();
@@ -605,14 +608,19 @@ Future<void> initDependencies({bool Function()? isOffline}) async {
 
   // Person pages (characters + voice actors/staff from AniList, movie/TV people
   // from TMDB), opened from the Detail screen's Cast tab.
-  sl.registerSingleton<PeopleService>(PeopleService());
+  sl.registerSingleton<PeopleService>(PeopleService(dio));
 
   // TMDB title-logo lookup for the home hero (stylized title art; falls back to
   // text when absent). Cached per title (in-memory + a persisted Hive box, so
   // the logo doesn't re-resolve / pop-in on later launches).
   await TitleLogoService.init();
   sl.registerSingleton<TitleLogoService>(
-    TitleLogoService(dio),
+    TitleLogoService(
+      dio,
+      addonLogoFor: (item) => sl.isRegistered<StremioProvider>()
+          ? sl<StremioProvider>().titleLogoFor(item)
+          : Future.value(null),
+    ),
   );
 
   // Accurate OP/ED skip times for anime (AniList → MAL id → AniSkip).
@@ -669,7 +677,12 @@ Future<void> initDependencies({bool Function()? isOffline}) async {
   // boot; navigation is deferred until the root Navigator exists.
   sl.registerSingleton<OpenLinkService>(OpenLinkService());
 
-  // AuthCubit is global so widgets can gate on login.
+  // AuthCubit is global so widgets can gate on login. Its cache box holds the
+  // JWT and the last known account, so it must be open before a token can be
+  // written or restored (nothing else opens it any more).
+  if (!Hive.isBoxOpen(AuthCubit.cacheBoxName)) {
+    await openBoxSafely(AuthCubit.cacheBoxName);
+  }
   sl.registerSingleton<AuthCubit>(AuthCubit(sl<SupabaseService>()));
 
   final manager = ProviderManager(dio: dio);
@@ -1153,6 +1166,13 @@ Future<void> initDependencies({bool Function()? isOffline}) async {
         ...csManager.all.map((p) => p.sourceId),
         ...lnrManager.installedSources.map((s) => s.id),
         ...mangayomiManager.all.map((p) => p.sourceId),
+        // The catalogue itself. `zm` is not an extension, so it was missing
+        // from this set and every launch logged `saved="zm" → fallback=kodik`:
+        // the app booted on a video site and only came back to our catalogue a
+        // moment later via ContentModeCubit. In the book/18+ tabs (our
+        // catalogue only) that window is an empty screen, and a mode's own
+        // remembered pick could be lost for good.
+        if (ZModePrefs.enabled) ZmodeIds.sourceId,
       },
     ),
   );

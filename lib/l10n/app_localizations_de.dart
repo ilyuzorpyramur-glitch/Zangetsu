@@ -413,7 +413,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get presenceButtonLabel => 'Button label';
 
   @override
-  String get presenceButtonLabelHint => 'Open in Anime';
+  String get presenceButtonLabelHint => 'Open in Hataru';
 
   @override
   String get presenceShowWhenPaused => 'Show when paused';
@@ -765,6 +765,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get myList => 'Meine Liste';
 
   @override
+  String get chooseList => 'Choose list';
+
+  @override
   String get schedule => 'Zeitplan';
 
   @override
@@ -1012,10 +1015,31 @@ class AppLocalizationsDe extends AppLocalizations {
   String get homeRowNewEpisodes => 'Neue Folgen';
 
   @override
+  String get groupMoviesTv => 'Movies/TV';
+
+  @override
+  String get groupMangaComics => 'Manga/Comics';
+
+  @override
+  String get groupNovelsBooks => 'Novels/Books';
+
+  @override
   String get modeStreaming => 'Streaming';
 
   @override
-  String get modeHentai => 'Hentai';
+  String get modeHentai => 'Hentai manga';
+
+  @override
+  String get modeHentaiVideo => 'Hentai';
+
+  @override
+  String get modePorn => 'Porn';
+
+  @override
+  String get modeComics => 'Comics';
+
+  @override
+  String get modePornComics => 'Porn comics';
 
   @override
   String get modeManga => 'Manga';
@@ -1522,7 +1546,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get inAppMiniPlayerSubtitle =>
-      'Keep watching while browsing Anime. Pinch to resize.';
+      'Keep watching while browsing Hataru. Pinch to resize.';
 
   @override
   String get autoPictureInPicture => 'Auto-Bild-in-Bild';
@@ -1729,6 +1753,42 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get newEpisodeBadges => 'New episode badges';
+
+  @override
+  String get switchTracker => 'Switch tracker';
+
+  @override
+  String get listSortTitle => 'By title';
+
+  @override
+  String get listSortAdded => 'By date added';
+
+  @override
+  String get listSortScore => 'By score';
+
+  @override
+  String get listSortUpdated => 'By last update';
+
+  @override
+  String get listSortAz => 'A → Z';
+
+  @override
+  String get listSortZa => 'Z → A';
+
+  @override
+  String get listSortNewestFirst => 'Newest first';
+
+  @override
+  String get listSortOldestFirst => 'Oldest first';
+
+  @override
+  String get listSortHighFirst => 'High → Low';
+
+  @override
+  String get listSortLowFirst => 'Low → High';
+
+  @override
+  String get listSortRecentFirst => 'Recent first';
 
   @override
   String get comingSoonShort => 'Soon';
@@ -3797,7 +3857,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get contentShows => 'Sendungen';
 
   @override
-  String get contentHentai => 'hentai';
+  String get contentHentai => 'hentai manga';
 
   @override
   String get contentManga => 'Manga';
@@ -4040,7 +4100,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get useTheIconBody =>
-      'Anime wird geschlossen, damit Android das neue Symbol anwenden kann. Öffnen Sie es anschließend wieder von Ihrem Startbildschirm aus.\n\nFalls sich Zangetsu in einem Ordner oder im Dock befindet, müssen Sie es möglicherweise erneut hinzufügen.';
+      'Hataru wird geschlossen, damit Android das neue Symbol anwenden kann. Öffnen Sie es anschließend wieder von Ihrem Startbildschirm aus.\n\nFalls sich Hataru in einem Ordner oder im Dock befindet, müssen Sie es möglicherweise erneut hinzufügen.';
 
   @override
   String get animRise => 'Erheben';
@@ -5514,7 +5574,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get listKindManga => 'Manga';
 
   @override
-  String get listKindNovel => 'Novel';
+  String get listKindNovel => 'Ranobe/Novel';
 
   @override
   String get listKindAnimeDesc => 'Watching, completed, planning';
@@ -5647,7 +5707,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get keepDownloadsPrivateSubtitle =>
-      'New video downloads stay inside Anime instead of the Downloads folder. They are deleted when you uninstall Hataru. Chapters and exports are unaffected.';
+      'New video downloads stay inside Hataru instead of the Downloads folder. They are deleted when you uninstall Hataru. Chapters and exports are unaffected.';
 
   @override
   String get mangaPageTranslationTitle => 'Translate page';
@@ -5788,7 +5848,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get mangaTranslationRestartRequiredMessage =>
-      'Close and reopen Anime to finish setting up on-device OCR, then try again.';
+      'Close and reopen Hataru to finish setting up on-device OCR, then try again.';
 
   @override
   String get mangaTranslationSearchLanguages => 'Search languages';
@@ -6450,7 +6510,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get detailBestMatch => 'BEST MATCH';
 
   @override
-  String get communityJoinTitle => 'Join the Anime community';
+  String get communityJoinTitle => 'Join the Hataru community';
 
   @override
   String get communityJoinBody => 'Updates, requests, and help — come say hi.';
@@ -6818,4 +6878,176 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get searchDoramas => 'Search dramas';
+
+  @override
+  String get profilesTitle => 'Profiles';
+
+  @override
+  String get profileDefault => 'Default profile';
+
+  @override
+  String get profileRemoveAvatar => 'Remove avatar';
+
+  @override
+  String get profileRemoveLock => 'Remove profile lock';
+
+  @override
+  String get profileLocked => 'Locked profile';
+
+  @override
+  String get profileAskOnLaunch => 'Ask who is watching on launch';
+
+  @override
+  String get episodeWhereToWatch => 'Where to watch';
+
+  @override
+  String get noSourcesAvailable => 'No sources available';
+
+  @override
+  String get noTitlesToShow => 'No titles to show';
+
+  @override
+  String get tryMoreSources => 'Try more sources';
+
+  @override
+  String get titleArtwork => 'Title artwork';
+
+  @override
+  String get reverseEpisodeListAlways => 'Reverse episode list always on';
+
+  @override
+  String get navbarArtworkBlurb => 'Softens artwork behind the liquid navbar';
+
+  @override
+  String get rowPopularThisMonth => 'Popular This Month';
+
+  @override
+  String get rowAllTimeFavorites => 'All-Time Favorites';
+
+  @override
+  String get readerCustomColorFilter => 'Custom color filter';
+
+  @override
+  String get readerColorFilterBlend => 'Color filter blend mode';
+
+  @override
+  String get sourceDeepTest => 'Deep test (opens a title from each source)';
+
+  @override
+  String get closeLabel => 'Close';
+
+  @override
+  String get goBackLabel => 'Go back';
+
+  @override
+  String get profileLockedTitle => 'Locked profile';
+
+  @override
+  String get profileAskOnLaunchHint =>
+      'Off opens straight into the active profile, even if it has a PIN.';
+
+  @override
+  String get profileAddProfileHint => 'Create another profile on this account';
+
+  @override
+  String profilesMaxReached(int n) {
+    return 'Maximum $n profiles reached';
+  }
+
+  @override
+  String get profilePickUp => 'Pick up where you left off.';
+
+  @override
+  String profileReadyForNext(String name) {
+    return 'Ready for the next watch, $name?';
+  }
+
+  @override
+  String get profileAddShort => 'Add';
+
+  @override
+  String get profilePlain => 'Profile';
+
+  @override
+  String profileEditTooltip(String name) {
+    return 'Edit $name';
+  }
+
+  @override
+  String get resetCodeSent =>
+      'A code was sent to your e-mail. Enter it below with a new password.';
+
+  @override
+  String get resetCodeNotMailed =>
+      'The server has no mail sender configured yet — ask the owner for the code.';
+
+  @override
+  String get resetCode => 'Code from the e-mail';
+
+  @override
+  String get newPassword => 'New password';
+
+  @override
+  String get resetDone => 'Password changed. You can sign in now.';
+
+  @override
+  String get resetWrongCode => 'Wrong or expired code';
+
+  @override
+  String get commentsEmpty => 'No comments yet. Be the first.';
+
+  @override
+  String get commentHint => 'Write a comment…';
+
+  @override
+  String get commentSend => 'Send';
+
+  @override
+  String get commentReply => 'Reply';
+
+  @override
+  String commentReplyHint(String name) {
+    return 'Reply to $name';
+  }
+
+  @override
+  String get commentDeleted => 'Comment deleted';
+
+  @override
+  String get commentDelete => 'Delete';
+
+  @override
+  String get commentReport => 'Report';
+
+  @override
+  String get commentReported =>
+      'Reported — it will be hidden after a few reports';
+
+  @override
+  String get commentSignInPrompt => 'Sign in to comment';
+
+  @override
+  String get commentGuestRead =>
+      'Comments are open to everyone; writing needs an account.';
+
+  @override
+  String get commentFailed => 'Could not send the comment';
+
+  @override
+  String get contentHentaiVideo => 'hentai videos';
+
+  @override
+  String get contentPorn => 'videos';
+
+  @override
+  String get contentComics => 'comics';
+
+  @override
+  String get contentPornComics => 'porn comics';
+
+  @override
+  String get nsfwBadge => '+18';
+
+  @override
+  String get nsfwOnlyAdults => 'Adults only';
 }

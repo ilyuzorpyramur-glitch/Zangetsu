@@ -1753,7 +1753,7 @@
 			}
 		}
 	},
-	"useTheIconBody": "O Anime vai fechar para que o Android possa aplicar o novo ícone. Abra de novo pela tela inicial depois.\n\nSe você tiver o Zangetsu em uma pasta ou dock, pode precisar adicioná-lo de novo.",
+	"useTheIconBody": "O Hataru vai fechar para que o Android possa aplicar o novo ícone. Abra de novo pela tela inicial depois.\n\nSe você tiver o Hataru em uma pasta ou dock, pode precisar adicioná-lo de novo.",
 	"animRise": "Subir",
 	"animRiseDesc": "Sobe e aparece suavemente",
 	"animFade": "Esmaecer",
@@ -3015,5 +3015,5 @@
 	"epubExportFailed": "Não foi possível salvar o EPUB",
 	"export": "Exportar",
 	"keepDownloadsPrivate": "Manter os downloads privados",
-	"keepDownloadsPrivateSubtitle": "Os novos downloads de vídeo ficam dentro do Anime em vez da pasta Downloads. Eles são apagados quando você desinstala o Zangetsu. Capítulos e exportações não são afetados."
+	"keepDownloadsPrivateSubtitle": "Os novos downloads de vídeo ficam dentro do Hataru em vez da pasta Downloads. Eles são apagados quando você desinstala o Hataru. Capítulos e exportações não são afetados."
 }

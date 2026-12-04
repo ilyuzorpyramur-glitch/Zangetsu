@@ -33,6 +33,11 @@ abstract class AppColors {
   /// before. NOT `const` — the 24 former const call-sites were de-const'd.
   static Color accent = defaultAccent;
 
+  /// The 18+ mark: every NSFW section (hentai manga, hentai video, porn,
+  /// porn comics) is outlined in this pink and carries a «+18» badge, while
+  /// ordinary sections keep the app accent.
+  static const Color nsfwPink = Color(0xFFFF3D8B);
+
   /// A ~15% tint of [accent] for chips/highlights. Derived so it always tracks
   /// the chosen accent (was the const `0x26FF4D57`).
   static Color get accentSoft => accent.withValues(alpha: 0.15);

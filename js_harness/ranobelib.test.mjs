@@ -22,7 +22,8 @@ live('getDetail returns the chapter list from our server', async () => {
   assert.equal(d.type, 'novel');
   assert.ok(d.episodes.length > 100, 'expected chapters');
   const first = d.episodes[0];
-  assert.match(first.url, /^ranobelib:\/\/chapter\/[^/]+\/[^/]+\/[^:]+:\d+$/);
+  // Single-branch titles carry no branch id at all — the url must still parse.
+  assert.match(first.url, /^ranobelib:\/\/chapter\/[^/]+\/[^/]+\/[^:]+(?::\d+)?$/);
   assert.ok(first.title.includes('Глава'), first.title);
 });
 
@@ -32,4 +33,14 @@ live('getHtmlContent returns chapter HTML', async () => {
   const html = await callProvider('ranobelib', 'getHtmlContent', [ch.title, ch.url]);
   assert.ok(html.length > 500, 'chapter text expected');
   assert.ok(html.includes('<p>'), 'paragraphs expected');
+});
+
+live('a single-branch title (no branch id) opens its chapter', async () => {
+  const d = JSON.parse(await callProvider('ranobelib', 'getDetail',
+    ['ranobelib://title/marriage-and-sword']));
+  assert.ok(d.episodes.length > 0, 'expected chapters');
+  assert.ok(!d.episodes[0].url.includes(':null'), d.episodes[0].url);
+  const html = await callProvider('ranobelib', 'getHtmlContent',
+    [d.episodes[0].title, d.episodes[0].url]);
+  assert.ok(html.length > 500, 'chapter text expected');
 });

@@ -17,6 +17,8 @@ import '../../core/repository/source_repository.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text.dart';
 import '../../core/tracker/tracker.dart';
+import '../../core/reading/novel_translation/chapter_translation_cache.dart';
+import '../../core/reading/novel_translation/paragraph_translator.dart';
 import '../../core/tracker/tracker_hub.dart';
 import 'novel_paginator.dart';
 import 'reader_chrome.dart';
@@ -204,7 +206,8 @@ class _NovelReaderScreenState extends State<NovelReaderScreen>
       });
       _restoreScrollPosition();
       unawaited(_autoTranslateIfNeeded());
-    } catch (_) {
+    } catch (error, stack) {
+      debugPrint('[novel] chapter load failed ${_chapter.url}: $error\n$stack');
       if (!mounted) return;
       setState(() {
         _error = "Couldn't load this chapter.";
@@ -213,11 +216,17 @@ class _NovelReaderScreenState extends State<NovelReaderScreen>
     }
   }
 
-  /// Translates the open chapter on the VPS and shows the result.
+  /// Translates the open chapter and shows the finished text.
   ///
-  /// The phone holds no AI key: the chapter HTML goes to our API, Gemini does
-  /// the work there and caches it, and what comes back is rendered like any
-  /// other chapter. The original stays in memory for the toggle.
+  /// The owner's rule: translation happens when the reader asks for it, goes
+  /// through Google, and arrives in the app ready to read — not paragraph by
+  /// paragraph while you wait. The flow is:
+  ///   1. the chapter's own cache on the phone (a second open, or a flight
+  ///      with no network, shows the same translation instantly);
+  ///   2. one request to our API, which translates the whole chapter through
+  ///      Google and keeps its own copy, so the answer comes back complete;
+  ///   3. only if our API cannot be reached, the phone translates paragraph by
+  ///      paragraph itself through Google and fills the text in place.
   Future<void> _translateChapter({bool silent = false}) async {
     final source = _text;
     if (source == null || _translating) return;
@@ -231,24 +240,13 @@ class _NovelReaderScreenState extends State<NovelReaderScreen>
       }
       return;
     }
-    setState(() => _translating = true);
-    try {
-      final result = await NovelTranslationClient().translate(
-        html: source.html,
-        targetLang: target,
-        sourceLang: prefs.novelTranslationSource == 'auto'
-            ? NovelTranslationClient.detect(source.html)
-            : prefs.novelTranslationSource,
-      );
+
+    void show(ChapterText text) {
       if (!mounted) return;
       setState(() {
         _originalText = source;
-        _translatedText = ChapterText(
-          html: result.html,
-          title: source.title,
-          folder: source.folder,
-        );
-        _text = _translatedText;
+        _translatedText = text;
+        _text = text;
         _showingTranslation = true;
         _translating = false;
         // Paged mode fingerprints its input on [_text]; a fresh chapter means
@@ -257,12 +255,101 @@ class _NovelReaderScreenState extends State<NovelReaderScreen>
         _paginationKey = null;
         _pageIndex = 0;
       });
-      if (!silent) {
+    }
+
+    setState(() => _translating = true);
+
+    final cached = await ChapterTranslationCache.read(
+      sourceId: widget.sourceId,
+      chapterKey: _chapter.url,
+      target: target,
+      title: source.title,
+      folder: source.folder,
+    );
+    if (cached != null) {
+      show(cached);
+      if (!silent && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Перевод из кэша — без сети')),
+        );
+      }
+      return;
+    }
+
+    // One request, whole chapter, Google on the server side.
+    try {
+      final result = await NovelTranslationClient().translate(
+        html: source.html,
+        targetLang: target,
+        sourceLang: prefs.novelTranslationSource,
+      );
+      final text = ChapterText(
+        html: result.html,
+        title: source.title,
+        folder: source.folder,
+      );
+      await ChapterTranslationCache.write(
+        sourceId: widget.sourceId,
+        chapterKey: _chapter.url,
+        target: target,
+        html: result.html,
+      );
+      show(text);
+      if (!silent && mounted) {
+        final model = result.model.toLowerCase().contains('google')
+            ? 'Google'
+            : 'сервер';
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Перевод готов · $model')),
+        );
+      }
+      return;
+    } on Object catch (error) {
+      debugPrint('[novel] server translation failed: $error');
+    }
+
+    // Our API is unreachable: do it on the phone, paragraph by paragraph.
+    final translator = ParagraphTranslator();
+    var done = 0;
+    var total = 0;
+    try {
+      final text = await translator.translate(
+        html: source.html,
+        sourceId: widget.sourceId,
+        chapterKey: _chapter.url,
+        target: target,
+        sourceLang: prefs.novelTranslationSource,
+        title: source.title,
+        folder: source.folder,
+        onProgress: (partial, d, t) {
+          done = d;
+          total = t;
+          // Paged mode recomputes its page split from the whole text; showing
+          // a half-translated chapter there would jump the reader around, so
+          // it waits for the finished text. The scroll reader fills in place.
+          if (!mounted || prefs.novelPaginated) return;
+          setState(() {
+            _originalText = source;
+            _translatedText = partial;
+            _text = partial;
+            _showingTranslation = true;
+          });
+        },
+      );
+      await ChapterTranslationCache.write(
+        sourceId: widget.sourceId,
+        chapterKey: _chapter.url,
+        target: target,
+        html: text.html,
+      );
+      show(text);
+      if (!silent && mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              'Перевод готов · ${result.blocks} абзацев · '
-              '${result.seconds.toStringAsFixed(1)} с',
+              translator.usedServerFallback
+                  ? 'Google недоступен — перевёл через сервер'
+                  : 'Перевод готов · $done из $total абзацев (на телефоне)',
             ),
           ),
         );
@@ -272,6 +359,12 @@ class _NovelReaderScreenState extends State<NovelReaderScreen>
       setState(() => _translating = false);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Перевод не удался: ${error.message}')),
+      );
+    } on Object catch (error) {
+      if (!mounted) return;
+      setState(() => _translating = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Перевод не удался: $error')),
       );
     }
   }
@@ -1511,9 +1604,9 @@ class _NovelReaderScreenState extends State<NovelReaderScreen>
                           ),
                           readerSheetRow(
                             icon: Icons.cloud_outlined,
-                            label: 'Перевод на сервере',
+                            label: 'Перевод',
                             trailing: Text(
-                              _translating ? 'переводим…' : 'Gemini',
+                              _translating ? 'переводим…' : 'Google',
                               style: AppText.caption.copyWith(
                                 color: AppColors.textSecondary,
                               ),

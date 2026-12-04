@@ -1752,7 +1752,7 @@
 			}
 		}
 	},
-	"useTheIconBody": "Android yeni simgeyi uygulayabilsin diye Anime kapanacak. Sonra ana ekranından yeniden aç.\n\nZangetsu bir klasörde ya da uygulama çubuğundaysa yeniden eklemen gerekebilir.",
+	"useTheIconBody": "Android yeni simgeyi uygulayabilsin diye Hataru kapanacak. Sonra ana ekranından yeniden aç.\n\nHataru bir klasörde ya da uygulama çubuğundaysa yeniden eklemen gerekebilir.",
 	"animRise": "Yüksel",
 	"animRiseDesc": "Yukarı kalkar ve belirir",
 	"animFade": "Belir",
@@ -3014,5 +3014,5 @@
 	"epubExportFailed": "EPUB kaydedilemedi",
 	"export": "Dışa aktar",
 	"keepDownloadsPrivate": "İndirilenleri gizli tut",
-	"keepDownloadsPrivateSubtitle": "Yeni video indirmeleri İndirilenler klasörü yerine Anime içinde kalır. Zangetsu'yu kaldırdığında silinirler. Kitap bölümleri ve dışa aktarmalar etkilenmez."
+	"keepDownloadsPrivateSubtitle": "Yeni video indirmeleri İndirilenler klasörü yerine Hataru içinde kalır. Hataru'yu kaldırdığında silinirler. Kitap bölümleri ve dışa aktarmalar etkilenmez."
 }

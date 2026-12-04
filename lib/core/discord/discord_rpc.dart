@@ -486,7 +486,7 @@ class DiscordRpc {
             appText: DiscordConfig.appName,
           );
     var buttonLabel = presenceButtonLabel;
-    if (buttonLabel.isEmpty) buttonLabel = 'Open in Zangetsu';
+    if (buttonLabel.isEmpty) buttonLabel = 'Open in Hataru';
     _current = DiscordActivity(
       name: discordSourceLine(
         nameSrc,

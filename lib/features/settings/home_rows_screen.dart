@@ -226,6 +226,10 @@ class _HomeRowsScreenState extends State<HomeRowsScreen> {
     final kind = switch (l.kind) {
       ZKind.manga => context.l10n.modeManga,
       ZKind.hentai => context.l10n.modeHentai,
+      ZKind.hentaiVideo => context.l10n.modeHentaiVideo,
+      ZKind.porn => context.l10n.modePorn,
+      ZKind.comics => context.l10n.modeComics,
+      ZKind.pornComics => context.l10n.modePornComics,
       ZKind.novel => context.l10n.modeNovel,
       ZKind.book => context.l10n.modeBooks,
       ZKind.movie || ZKind.tv => context.l10n.moviesTV,

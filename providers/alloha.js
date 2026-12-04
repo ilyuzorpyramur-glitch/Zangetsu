@@ -26,14 +26,11 @@
 // (anime-dl-core). Like Kodik's, it is someone else's credential: it works
 // today and may be revoked later.
 
-// Our own TMDB showcase (same server the app's catalogue reads). Alloha has no
-// browse API, so rows and search come from here and every card resolves to an
-// Alloha title by its TMDb id.
-var CATALOG = 'https://82-22-53-78.sslip.io/api/v1';
-// Alloha's own API lives on a domain Russian DNS refuses (the whole
-// `alloha.tv` suffix is on ad lists), so the app asks our server, which proxies
-// the lookup. Only the player page + /bnsi stay on the phone.
-var API = CATALOG + '/alloha/title';
+// Alloha has no browse API, so the provider has no shelves of its own: the
+// app's catalogue supplies the cards and this provider only plays them.
+// The lookup below goes straight to Alloha from the phone — there is no
+// catalogue server in the chain any more.
+var API = 'https://api.alloha.tv/';
 var PLAYER = 'https://alloha.yani.tv/';
 var TOKEN = '04941a9a3ca3ac16e2b4327347bbc1';
 var REFERER = 'https://ru.yummyani.me/';
@@ -214,66 +211,10 @@ function getInfo() {
   };
 }
 
-function _serverItem(j) {
-  // TMDb numbers films and series separately, so one `tmdb` id can name both
-  // (155 = «Тёмный рыцарь» and «Третья планета от Солнца»). The catalogue
-  // carries the IMDb id, which is unique across both, so it is the address;
-  // TMDb is only the fallback for the few rows that have none.
-  var imdb = j.imdb_id ? String(j.imdb_id) : '';
-  var tmdb = j.tmdb_id;
-  if (!imdb && !tmdb) return null;
-  var url = imdb ? ('alloha://imdb/' + imdb) : ('alloha://tmdb/' + tmdb);
-  return {
-    id: url,
-    title: String(j.title || j.title_original || url),
-    englishTitle: j.title_original ? String(j.title_original) : null,
-    url: url,
-    cover: j.cover ? String(j.cover) : null,
-    banner: j.banner ? String(j.banner) : null,
-    type: 'movie',
-    sourceId: SOURCE_ID,
-    year: j.year ? String(j.year) : null,
-    score: j.score != null ? Math.round(Number(j.score) * 10) : null,
-    genres: j.genres || [],
-  };
-}
-
-function _serverJson(path) {
-  return _json(CATALOG + path, { 'Accept': 'application/json' }).catch(function () {
-    return null;
-  });
-}
-
-function _serverRow(kind, row, prefix) {
-  var items = [];
-  var list = (row && row.items) || [];
-  for (var i = 0; i < list.length; i++) {
-    var it = _serverItem(list[i]);
-    if (it) items.push(it);
-  }
-  return { title: prefix + String((row && row.title) || ''), items: items };
-}
-
 function getHome(opts) {
-  return Promise.all([
-    _serverJson('/home?kind=movie'),
-    _serverJson('/home?kind=tv'),
-  ]).then(function (both) {
-    var out = [];
-    var groups = [
-      { data: both[0], prefix: '' },
-      { data: both[1], prefix: 'Сериалы · ' },
-    ];
-    for (var g = 0; g < groups.length; g++) {
-      var data = groups[g].data;
-      var rows = (data && data.rows) || [];
-      for (var i = 0; i < rows.length; i++) {
-        var sec = _serverRow('', rows[i], groups[g].prefix);
-        if (sec.items.length) out.push(sec);
-      }
-    }
-    return out;
-  });
+  // No browse API on Alloha's side and no server to borrow one from: the
+  // app's catalogue draws every shelf, this source only resolves playback.
+  return Promise.resolve([]);
 }
 
 function popular(opts) {
@@ -283,29 +224,12 @@ function popular(opts) {
 function search(query, page, opts) {
   var q = String(query || '').trim();
   if (!q) return Promise.resolve([]);
-  // The TMDB showcase knows both halves and gives exact ids; Alloha's own
-  // `name` lookup is the fallback when the server is unreachable.
-  var enc = encodeURIComponent(q);
-  return Promise.all([
-    _serverJson('/catalog?kind=movie&search=' + enc + '&per_page=20'),
-    _serverJson('/catalog?kind=tv&search=' + enc + '&per_page=20'),
-  ]).then(function (both) {
-    var out = [], seen = {};
-    for (var b = 0; b < both.length; b++) {
-      var items = (both[b] && (both[b].items || both[b].results)) || [];
-      for (var i = 0; i < items.length; i++) {
-        var it = _serverItem(items[i]);
-        if (!it || seen[it.url]) continue;
-        seen[it.url] = 1;
-        out.push(it);
-      }
-    }
-    if (out.length) return out;
-    return _api({ name: q }).then(function (d) {
-      var one = d ? _item(d) : null;
-      return one ? [one] : [];
-    }).catch(function () { return []; });
-  });
+  // Alloha's `name` lookup is the whole search now: it answers with its
+  // closest hit, which is exactly what a title match needs.
+  return _api({ name: q }).then(function (d) {
+    var one = d ? _item(d) : null;
+    return one ? [one] : [];
+  }).catch(function () { return []; });
 }
 
 function _showLink(url) {
@@ -382,7 +306,7 @@ function _sameTitle(a, b) {
 function getDetail(url, opts) {
   var show = _showLink(url);
   return _lookupFor(show).then(function (d) {
-    if (!d || !d.name) throw new Error('Alloha: title not found');
+    if (!d || !d.name) throw new Error('Этого фильма нет в доступных источниках');
     // A name lookup is a guess; refuse a guess that does not look like the
     // title we asked for, so the player does not silently open another show.
     if (show.kind === 'name' &&
@@ -513,7 +437,7 @@ function _resolve(show) {
   var hit = _sessionCache[key];
   if (hit && _now() - hit.at < SESSION_TTL) return Promise.resolve(hit.sources);
   return _lookupFor(show).then(function (d) {
-    if (!d || !d.name) throw new Error('Alloha: title not found');
+    if (!d || !d.name) throw new Error('Этого фильма нет в доступных источниках');
     var page = _playerUrl(d, show);
     var ph = {
       'User-Agent': UA,

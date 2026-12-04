@@ -459,7 +459,7 @@ class SourceCatalogueHomeContentState
       else if (_sources.isEmpty)
         _emptyState(
           icon: Icons.extension_off_rounded,
-          title: 'No sources available',
+          title: context.l10n.noSourcesAvailable,
           message: 'Install a source to browse its catalogue here.',
           action: _openSources,
           actionLabel: 'Browse sources',
@@ -490,7 +490,7 @@ class SourceCatalogueHomeContentState
         children: [
           _emptyState(
             icon: Icons.cloud_off_outlined,
-            title: 'Could not load this catalogue',
+            title: context.l10n.searchCatalogueFailed,
             message: 'Check your connection and try again.',
             action: () => _load(reset: true),
             actionLabel: 'Try again',
@@ -505,7 +505,7 @@ class SourceCatalogueHomeContentState
         children: [
           _emptyState(
             icon: Icons.movie_filter_outlined,
-            title: 'No titles to show',
+            title: context.l10n.noTitlesToShow,
             message: 'This source did not return any home lists.',
             action: () => _load(reset: true),
             actionLabel: 'Refresh',

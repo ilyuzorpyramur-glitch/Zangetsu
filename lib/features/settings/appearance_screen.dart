@@ -500,7 +500,7 @@ class _AppearanceScreenState extends State<AppearanceScreen> {
               ),
               _switchTile(
                 icon: Icons.title_rounded,
-                title: 'Title artwork',
+                title: context.l10n.titleArtwork,
                 subtitle:
                     'Show the official title logo instead of plain text on Detail',
                 value: ThemeController.titleLogo,
@@ -555,7 +555,7 @@ class _AppearanceScreenState extends State<AppearanceScreen> {
             children: [
               _switchTile(
                 icon: Icons.swap_vert_rounded,
-                title: 'Reverse episode list always on',
+                title: context.l10n.reverseEpisodeListAlways,
                 subtitle:
                     'Every detail screen opens newest-first; the list button still flips it for that visit',
                 value: DetailPrefs.reverseEpisodesDefault,

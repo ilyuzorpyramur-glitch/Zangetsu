@@ -333,6 +333,14 @@ class WatchHistory {
       'malId': e.malId,
     });
     if (flush) {
+      // Force the box to disk at the moments that must survive a kill: pause,
+      // stop, episode change, player close. Hive otherwise writes on a short
+      // delay, and this phone's power manager freezes (or kills) the app right
+      // after playback — the write then never lands, and a truncated box is
+      // quarantined empty on the next launch.
+      try {
+        await _box.flush();
+      } catch (_) {/* best-effort: a flush failure must not stop playback */}
       await _pushToCloud(key, e, profileId, force: true);
     } else {
       _pushToCloud(key, e, profileId);

@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
+import '../../l10n/l10n.dart';
 import '../app_mode.dart';
 import '../di/injector.dart';
+import 'global_messenger.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_text.dart';
 import '../tv/tv_back_button.dart';
@@ -42,7 +44,7 @@ PreferredSizeWidget settingsAppBar(
     actions: actions,
     leading: showBack && !tvBack && onBack != null
         ? IconButton(
-            tooltip: 'Back',
+            tooltip: rootNavigatorKey.currentContext?.l10n.back ?? 'Назад',
             onPressed: onBack,
             icon: const Icon(Icons.arrow_back),
           )

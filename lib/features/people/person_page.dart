@@ -6,6 +6,7 @@ import '../../core/di/injector.dart';
 import '../../core/metadata/people_service.dart';
 import '../detail/open_related.dart';
 import '../../core/models/person.dart';
+import '../../core/zmode/zmode_ids.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text.dart';
 import '../../core/ui/app_toast.dart';
@@ -50,6 +51,17 @@ class _PersonPageState extends State<PersonPage> {
     // A film/series has a TMDb id: open our own catalogue page for it rather
     // than searching a source by its Russian title. A credit we do not carry
     // stays informational — there is no page behind it.
+    // A drama's row id is its identity in our catalogue; a work the catalogue
+    // does not hold stays informational.
+    if (w.catalogueTitleId != null) {
+      return openCatalogueRow(
+        context,
+        title: w.title,
+        cover: w.cover,
+        kind: ZKind.dorama,
+        rowId: w.catalogueTitleId!,
+      );
+    }
     if (w.tmdbId != null && !w.inCatalogue) {
       showAppToast(context, 'Этого тайтла нет в каталоге');
       return Future<void>.value();
@@ -183,7 +195,9 @@ class _PersonPageState extends State<PersonPage> {
 
   /// A film/TV actor (TMDB) rather than an anime character or staff member:
   /// a few section names differ.
-  bool get isFilmPerson => widget.person.source == PersonSource.tmdb;
+  bool get isFilmPerson =>
+      widget.person.source == PersonSource.tmdb ||
+      widget.person.source == PersonSource.dorama;
 
   /// TMDB has no awards at all and Wikidata does not always know the person;
   /// the section then says so in a line instead of disappearing or guessing.
@@ -453,7 +467,8 @@ class _PersonPageState extends State<PersonPage> {
   );
 
   Widget _workCard(PersonWork w) {
-    final known = w.inCatalogue || w.tmdbId == null;
+    final known =
+        w.inCatalogue || (w.tmdbId == null && w.catalogueTitleId == null);
     return Opacity(
       // Not in our catalogue: still part of the filmography, but there is
       // nothing to open, so it reads a little quieter than the rest.

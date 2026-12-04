@@ -1,3 +1,8 @@
+import '../../features/home/cubit/home_rows_composer.dart';
+import 'anilist_catalogue.dart';
+import 'mal_catalogue.dart';
+import 'simkl_catalogue.dart';
+import 'tmdb_catalogue.dart';
 import 'zmode_ids.dart';
 
 /// One way Home can be composed: a metadata provider paired with a browse
@@ -36,11 +41,48 @@ class HomeLayout {
 
 /// Every arrangement the app can hold, in picker order.
 ///
-/// Skeleton build: every one of these was a metadata provider's Discover rows
-/// (AniList, MyAnimeList, TMDB, Simkl) and the providers are gone, so there is
-/// nothing to arrange. The Home rows editor shows its empty state until our own
-/// catalogue registers its layouts here.
-List<HomeLayout> allHomeLayouts() => const [];
+/// Anime, manga and novel come from AniList or MyAnimeList; movies and series
+/// from TMDB or Simkl. Only one side of each pair is live at a time (the
+/// metadata provider setting decides), but all of them are listed: arranging
+/// the one you are about to switch to shouldn't require switching first.
+List<HomeLayout> allHomeLayouts() => [
+  for (final kind in const [ZKind.anime, ZKind.manga, ZKind.novel]) ...[
+    HomeLayout(
+      key: layoutKeyFor(sourceId: '', zModeOn: true, browseKind: kind),
+      provider: 'AniList',
+      kind: kind,
+      sectionTitles: AniListCatalogue.rowTitles(kind),
+    ),
+    HomeLayout(
+      key: layoutKeyFor(
+        sourceId: '',
+        zModeOn: true,
+        browseKind: kind,
+        malPreferred: true,
+      ),
+      provider: 'MyAnimeList',
+      kind: kind,
+      sectionTitles: MalCatalogue.rowTitles(kind),
+    ),
+  ],
+  HomeLayout(
+    key: layoutKeyFor(sourceId: '', zModeOn: true, browseKind: ZKind.movie),
+    provider: 'TMDB',
+    kind: ZKind.movie,
+    sectionTitles: TmdbCatalogue.rowTitles(),
+  ),
+  HomeLayout(
+    key: layoutKeyFor(
+      sourceId: '',
+      zModeOn: true,
+      browseKind: ZKind.movie,
+      simklPreferred: true,
+    ),
+    provider: 'Simkl',
+    kind: ZKind.movie,
+    sectionTitles: SimklCatalogue.rowTitles(),
+  ),
+];
 
 /// The layout stored under [key], or null when it isn't one of the metadata
 /// layouts (a source-backed home, which has no fixed row list).

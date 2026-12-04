@@ -341,7 +341,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get couldNotExportLogs => 'Не удалось экспортировать журналы';
 
   @override
-  String get logsShareSubject => 'Логи Аниме';
+  String get logsShareSubject => 'Логи Hataru';
 
   @override
   String get signInSubtitle =>
@@ -418,7 +418,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get presenceButtonLabel => 'Текст кнопки';
 
   @override
-  String get presenceButtonLabelHint => 'Открыто в Аниме';
+  String get presenceButtonLabelHint => 'Открыто в Hataru';
 
   @override
   String get presenceShowWhenPaused => 'Показывать во время паузы';
@@ -777,6 +777,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get myList => 'Мой список';
 
   @override
+  String get chooseList => 'Выберите список';
+
+  @override
   String get schedule => 'Расписание';
 
   @override
@@ -1025,16 +1028,37 @@ class AppLocalizationsRu extends AppLocalizations {
   String get homeRowNewEpisodes => 'Новые серии';
 
   @override
+  String get groupMoviesTv => 'Фильмы/ТВ';
+
+  @override
+  String get groupMangaComics => 'Манга/комиксы';
+
+  @override
+  String get groupNovelsBooks => 'Новеллы/книги';
+
+  @override
   String get modeStreaming => 'Стриминг';
 
   @override
-  String get modeHentai => 'Хентай';
+  String get modeHentai => 'Хентай манга';
+
+  @override
+  String get modeHentaiVideo => 'Хентай';
+
+  @override
+  String get modePorn => 'Порно';
+
+  @override
+  String get modeComics => 'Комиксы';
+
+  @override
+  String get modePornComics => 'Порно комиксы';
 
   @override
   String get modeManga => 'Манга';
 
   @override
-  String get modeNovel => 'Ранобэ';
+  String get modeNovel => 'Ранобэ/Новелла';
 
   @override
   String get relativeToday => 'Сегодня';
@@ -1095,7 +1119,7 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get bootErrorTitle => 'Аниме не удалось запустить';
+  String get bootErrorTitle => 'Hataru не удалось запустить';
 
   @override
   String get bootErrorBody =>
@@ -1109,11 +1133,11 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get resetAppDataBody =>
-      'При этом всё, что Аниме сохранил на этом устройстве, будет удалено, и оно сможет начать заново.\n\nВаша учетная запись и все, что синхронизируется с облаком, не будет затронуто — войдите в систему еще раз, и ваша библиотека вернется.';
+      'При этом всё, что Hataru сохранил на этом устройстве, будет удалено, и оно сможет начать заново.\n\nВаша учетная запись и все, что синхронизируется с облаком, не будет затронуто — войдите в систему еще раз, и ваша библиотека вернется.';
 
   @override
   String get resetAppDataDone =>
-      'Полностью закройте Аниме и откройте его снова.';
+      'Полностью закройте Hataru и откройте его снова.';
 
   @override
   String get detailsCopied => 'Детали скопированы — пришлите их нам';
@@ -1548,7 +1572,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get inAppMiniPlayerSubtitle =>
-      'Продолжайте смотреть, просматривая Аниме. Сведите пальцы, чтобы изменить размер.';
+      'Продолжайте смотреть, просматривая Hataru. Сведите пальцы, чтобы изменить размер.';
 
   @override
   String get autoPictureInPicture => 'Авто-картинка в картинке';
@@ -1756,6 +1780,42 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get newEpisodeBadges => 'Значки новых эпизодов';
+
+  @override
+  String get switchTracker => 'Сменить трекер';
+
+  @override
+  String get listSortTitle => 'По алфавиту';
+
+  @override
+  String get listSortAdded => 'По дате добавления';
+
+  @override
+  String get listSortScore => 'По рейтингу';
+
+  @override
+  String get listSortUpdated => 'По дате обновления';
+
+  @override
+  String get listSortAz => 'А → Я';
+
+  @override
+  String get listSortZa => 'Я → А';
+
+  @override
+  String get listSortNewestFirst => 'Сначала новые';
+
+  @override
+  String get listSortOldestFirst => 'Сначала старые';
+
+  @override
+  String get listSortHighFirst => 'Сначала высокие';
+
+  @override
+  String get listSortLowFirst => 'Сначала низкие';
+
+  @override
+  String get listSortRecentFirst => 'Сначала свежие';
 
   @override
   String get comingSoonShort => 'Скоро';
@@ -2381,7 +2441,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get openZangetsuOnYourNphoneAndScan =>
-      'Откройте Аниме на\nтелефоне и отсканируйте';
+      'Откройте Hataru на\nтелефоне и отсканируйте';
 
   @override
   String get noApp => 'Нет приложения?';
@@ -2441,7 +2501,7 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String
   get onTheZangetsuAppOnYourPhoneOpenNPairATVAndEnterThisCodeOrScanTheQR =>
-      'В приложении Аниме на телефоне откройте\n\"Подключение к телевизору\" и введите этот код или отсканируйте QR.';
+      'В приложении Hataru на телефоне откройте\n\"Подключение к телевизору\" и введите этот код или отсканируйте QR.';
 
   @override
   String get signingIn => 'Вход…';
@@ -2467,7 +2527,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get openZangetsuOnYourTVAndSignInWithYourPhoneToSeeIt =>
-      'Откройте Аниме на телевизоре и войдите в систему с помощью телефона, чтобы увидеть его.';
+      'Откройте Hataru на телевизоре и войдите в систему с помощью телефона, чтобы увидеть его.';
 
   @override
   String get abcd2345 => 'АВСD 2345';
@@ -2513,7 +2573,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get reopenZangetsuToSeeRestoredLibrarySources =>
-      'Снова откройте Аниме, чтобы увидеть восстановленную библиотеку и исходные коды.';
+      'Снова откройте Hataru, чтобы увидеть восстановленную библиотеку и исходные коды.';
 
   @override
   String get saveToAFile => 'Сохранить в файл';
@@ -2604,7 +2664,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get connectionsPerDownload => 'Подключений за загрузку';
 
   @override
-  String get novels => 'Ранобэ';
+  String get novels => 'Ранобэ/Новелла';
 
   @override
   String get noDownloadsMatchYourSearch =>
@@ -2844,7 +2904,7 @@ class AppLocalizationsRu extends AppLocalizations {
       'Откройте собственные настройки этого источника (например, сервер, язык)';
 
   @override
-  String get addZangetsuRepo => 'Добавить репозиторий Аниме';
+  String get addZangetsuRepo => 'Добавить репозиторий Hataru';
 
   @override
   String get theProviderWillBeRemovedFromYourInstalledSources =>
@@ -3839,7 +3899,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get contentShows => 'сериалы';
 
   @override
-  String get contentHentai => 'хентай';
+  String get contentHentai => 'хентай манга';
 
   @override
   String get contentManga => 'манга';
@@ -4041,7 +4101,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get connectionsBlurb =>
-      'Синхронизируйте ход просмотра и статус списка со своими учетными записями. Аниме синхронизируется со всеми тремя; фильмы и сериалы синхронизируются с Simkl.';
+      'Синхронизируйте ход просмотра и статус списка со своими учетными записями. Hataru синхронизируется со всеми тремя; фильмы и сериалы синхронизируются с Simkl.';
 
   @override
   String get connectDiscord => 'Подключить Discord';
@@ -4070,7 +4130,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get appIconBlurb =>
-      'Значок на главном экране. Аниме закрывается, когда вы его меняете — Android должен поменять запись в панели запуска.';
+      'Значок на главном экране. Hataru закрывается, когда вы его меняете — Android должен поменять запись в панели запуска.';
 
   @override
   String useTheIcon(String label) {
@@ -4079,7 +4139,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get useTheIconBody =>
-      'Аниме закроется, и Android сможет применить новый значок. После этого откройте его снова с главного экрана.\n\nЕсли у вас есть Hataru в папке или доке, возможно, вам придется добавить его еще раз.';
+      'Hataru закроется, и Android сможет применить новый значок. После этого откройте его снова с главного экрана.\n\nЕсли у вас есть Hataru в папке или доке, возможно, вам придется добавить его еще раз.';
 
   @override
   String get animRise => 'Подъём';
@@ -4173,7 +4233,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get backupScreenBlurb =>
-      'Сохраните свои источники, список и настройки — в файл на вашем устройстве или в свою учетную запись Аниме. Восстановление только добавляет вещи обратно; он никогда не удаляет то, что у вас уже есть.';
+      'Сохраните свои источники, список и настройки — в файл на вашем устройстве или в свою учетную запись Hataru. Восстановление только добавляет вещи обратно; он никогда не удаляет то, что у вас уже есть.';
 
   @override
   String get includeInTheBackup => 'Включить в резервную копию';
@@ -4236,7 +4296,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get couldnTOpenInstaller =>
-      'Не удалось открыть установщик. Включите «Установить неизвестные приложения» для Аниме в настройках системы и повторите попытку.';
+      'Не удалось открыть установщик. Включите «Установить неизвестные приложения» для Hataru в настройках системы и повторите попытку.';
 
   @override
   String get downloadFailedCheckConnection =>
@@ -4401,7 +4461,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get lnreader => 'LNReader';
 
   @override
-  String get zangetsu => 'Аниме';
+  String get zangetsu => 'Hataru';
 
   @override
   String get cloudStream => 'CloudStream';
@@ -4951,7 +5011,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get mangaDownloads => 'Загрузки манги';
 
   @override
-  String get novelDownloads => 'Загрузки ранобэ';
+  String get novelDownloads => 'Загрузки ранобэ/новелл';
 
   @override
   String get downloadingSection => 'Скачивание';
@@ -5580,7 +5640,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get listKindManga => 'Манга';
 
   @override
-  String get listKindNovel => 'Ранобэ';
+  String get listKindNovel => 'Ранобэ/Новелла';
 
   @override
   String get listKindAnimeDesc => 'Смотрю, завершаю, планирую';
@@ -5627,7 +5687,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get searchManga => 'Поиск манги';
 
   @override
-  String get searchNovels => 'Поиск ранобэ';
+  String get searchNovels => 'Поиск ранобэ и новелл';
 
   @override
   String get adultCatalogue => 'Взрослые названия в каталоге';
@@ -5713,7 +5773,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get keepDownloadsPrivateSubtitle =>
-      'Новые загрузки видео остаются внутри Аниме, а не в папке «Загрузки». Они удаляются при удалении Hataru. Главы и экспорт не затрагиваются.';
+      'Новые загрузки видео остаются внутри Hataru, а не в папке «Загрузки». Они удаляются при удалении Hataru. Главы и экспорт не затрагиваются.';
 
   @override
   String get mangaPageTranslationTitle => 'Перевести страницу';
@@ -5855,7 +5915,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get mangaTranslationRestartRequiredMessage =>
-      'Закройте и снова откройте Аниме, чтобы завершить настройку оптического распознавания символов на устройстве, а затем повторите попытку.';
+      'Закройте и снова откройте Hataru, чтобы завершить настройку оптического распознавания символов на устройстве, а затем повторите попытку.';
 
   @override
   String get mangaTranslationSearchLanguages => 'Поиск языков';
@@ -6511,7 +6571,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get detailBestMatch => 'ЛУЧШЕЕ СОВПАДЕНИЕ';
 
   @override
-  String get communityJoinTitle => 'Присоединяйтесь к сообществу Аниме';
+  String get communityJoinTitle => 'Присоединяйтесь к сообществу Hataru';
 
   @override
   String get communityJoinBody => 'Обновления, запросы и помощь — заходите.';
@@ -6885,4 +6945,179 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get searchDoramas => 'Поиск дорам';
+
+  @override
+  String get profilesTitle => 'Профили';
+
+  @override
+  String get profileDefault => 'Профиль по умолчанию';
+
+  @override
+  String get profileRemoveAvatar => 'Убрать аватар';
+
+  @override
+  String get profileRemoveLock => 'Снять блокировку профиля';
+
+  @override
+  String get profileLocked => 'Профиль заблокирован';
+
+  @override
+  String get profileAskOnLaunch => 'Спрашивать, кто смотрит, при запуске';
+
+  @override
+  String get episodeWhereToWatch => 'Где смотреть';
+
+  @override
+  String get noSourcesAvailable => 'Источники недоступны';
+
+  @override
+  String get noTitlesToShow => 'Нет тайтлов для показа';
+
+  @override
+  String get tryMoreSources => 'Попробовать другие источники';
+
+  @override
+  String get titleArtwork => 'Арт тайтла';
+
+  @override
+  String get reverseEpisodeListAlways =>
+      'Список серий всегда в обратном порядке';
+
+  @override
+  String get navbarArtworkBlurb => 'Смягчает арт под стеклянной панелью';
+
+  @override
+  String get rowPopularThisMonth => 'Популярное за месяц';
+
+  @override
+  String get rowAllTimeFavorites => 'Лучшее за всё время';
+
+  @override
+  String get readerCustomColorFilter => 'Свой цветовой фильтр';
+
+  @override
+  String get readerColorFilterBlend => 'Режим наложения фильтра';
+
+  @override
+  String get sourceDeepTest =>
+      'Глубокий тест (открывает тайтл из каждого источника)';
+
+  @override
+  String get closeLabel => 'Закрыть';
+
+  @override
+  String get goBackLabel => 'Назад';
+
+  @override
+  String get profileLockedTitle => 'Профиль заблокирован';
+
+  @override
+  String get profileAskOnLaunchHint =>
+      'Выключено — приложение сразу открывает активный профиль, даже если на нём стоит PIN.';
+
+  @override
+  String get profileAddProfileHint =>
+      'Создать ещё один профиль в этом аккаунте';
+
+  @override
+  String profilesMaxReached(int n) {
+    return 'Достигнут предел: $n профилей';
+  }
+
+  @override
+  String get profilePickUp => 'Продолжите с того места, где остановились.';
+
+  @override
+  String profileReadyForNext(String name) {
+    return 'Готовы к следующему просмотру, $name?';
+  }
+
+  @override
+  String get profileAddShort => 'Добавить';
+
+  @override
+  String get profilePlain => 'Профиль';
+
+  @override
+  String profileEditTooltip(String name) {
+    return 'Изменить: $name';
+  }
+
+  @override
+  String get resetCodeSent =>
+      'Код отправлен на почту. Введите его ниже и новый пароль.';
+
+  @override
+  String get resetCodeNotMailed =>
+      'Почта на сервере пока не настроена — попросите код у владельца.';
+
+  @override
+  String get resetCode => 'Код из письма';
+
+  @override
+  String get newPassword => 'Новый пароль';
+
+  @override
+  String get resetDone => 'Пароль изменён. Теперь можно войти.';
+
+  @override
+  String get resetWrongCode => 'Неверный или истёкший код';
+
+  @override
+  String get commentsEmpty => 'Комментариев пока нет — напишите первым.';
+
+  @override
+  String get commentHint => 'Написать комментарий…';
+
+  @override
+  String get commentSend => 'Отправить';
+
+  @override
+  String get commentReply => 'Ответить';
+
+  @override
+  String commentReplyHint(String name) {
+    return 'Ответ $name';
+  }
+
+  @override
+  String get commentDeleted => 'Комментарий удалён';
+
+  @override
+  String get commentDelete => 'Удалить';
+
+  @override
+  String get commentReport => 'Пожаловаться';
+
+  @override
+  String get commentReported =>
+      'Жалоба отправлена — комментарий скроется после нескольких жалоб';
+
+  @override
+  String get commentSignInPrompt => 'Войдите, чтобы писать комментарии';
+
+  @override
+  String get commentGuestRead =>
+      'Читать могут все, писать — только с аккаунтом.';
+
+  @override
+  String get commentFailed => 'Не удалось отправить комментарий';
+
+  @override
+  String get contentHentaiVideo => 'хентай-видео';
+
+  @override
+  String get contentPorn => 'видео';
+
+  @override
+  String get contentComics => 'комиксы';
+
+  @override
+  String get contentPornComics => 'порно комиксы';
+
+  @override
+  String get nsfwBadge => '+18';
+
+  @override
+  String get nsfwOnlyAdults => 'Только для взрослых';
 }

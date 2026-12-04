@@ -4249,7 +4249,7 @@ class _MangaReaderScreenState extends State<MangaReaderScreen>
                           ),
                           readerSheetRow(
                             icon: Icons.palette_outlined,
-                            label: 'Custom color filter',
+                            label: context.l10n.readerCustomColorFilter,
                             trailing: Switch(
                               value: prefs.customColorFilter,
                               activeThumbColor: AppColors.accent,
@@ -4291,7 +4291,7 @@ class _MangaReaderScreenState extends State<MangaReaderScreen>
                               ),
                             readerSheetRow(
                               icon: Icons.layers_outlined,
-                              label: 'Color filter blend mode',
+                              label: context.l10n.readerColorFilterBlend,
                               child: ReaderSegmentedControl(
                                 options: const [
                                   (value: 'default', label: 'Default'),
@@ -4619,7 +4619,7 @@ class _MangaReaderScreenState extends State<MangaReaderScreen>
         headers: page.headers ?? const {},
       );
       final bytes = await file.readAsBytes();
-      final name = 'Zangetsu_${DateTime.now().millisecondsSinceEpoch}';
+      final name = 'Hataru_${DateTime.now().millisecondsSinceEpoch}';
       try {
         await Gal.putImageBytes(bytes, name: name);
       } on GalException {

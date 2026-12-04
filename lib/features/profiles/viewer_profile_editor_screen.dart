@@ -643,7 +643,7 @@ class _ViewerProfileEditorScreenState extends State<ViewerProfileEditorScreen> {
                                   ),
                                   if (_photoUrl != null)
                                     IconButton.filledTonal(
-                                      tooltip: 'Remove avatar',
+                                      tooltip: context.l10n.profileRemoveAvatar,
                                       onPressed: _uploading
                                           ? null
                                           : () => setState(
@@ -678,7 +678,7 @@ class _ViewerProfileEditorScreenState extends State<ViewerProfileEditorScreen> {
                       textCapitalization: TextCapitalization.words,
                       textInputAction: TextInputAction.next,
                       onChanged: (_) => setState(() {}),
-                      decoration: _fieldDecoration(label: 'Name'),
+                      decoration: _fieldDecoration(label: context.l10n.name),
                     ),
                     const SizedBox(height: 12),
                     TextField(
@@ -796,7 +796,7 @@ class _ViewerProfileEditorScreenState extends State<ViewerProfileEditorScreen> {
                 children: [
                   SettingsTile(
                     icon: Icons.child_care_rounded,
-                    title: 'Kids profile',
+                    title: context.l10n.profileKidsProfile,
                     subtitle: 'Hide adult-rated catalogue titles',
                     trailing: Switch.adaptive(
                       value: _isKids,
@@ -812,7 +812,7 @@ class _ViewerProfileEditorScreenState extends State<ViewerProfileEditorScreen> {
                 children: [
                   SettingsTile(
                     icon: Icons.lock_rounded,
-                    title: 'Profile lock',
+                    title: context.l10n.profileLock,
                     subtitle: _locked
                         ? 'PIN required to open this profile'
                         : 'Ask for a PIN before opening this profile',

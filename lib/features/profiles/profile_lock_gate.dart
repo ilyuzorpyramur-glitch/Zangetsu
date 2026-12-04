@@ -10,7 +10,6 @@ import '../../core/profiles/viewer_profile.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text.dart';
 import '../../l10n/l10n.dart';
-import '../auth/auth_screens.dart' show LoginScreen;
 
 /// Reuses authentication only for the active profile. Switching back to a
 /// locked profile requires biometric/PIN verification again.
@@ -28,12 +27,6 @@ Future<bool> ensureProfileUnlocked(
     if (!await store.isLocked(profile.id)) return true;
   } catch (error) {
     if (context.mounted) {
-      if (error is ProfileLockException && error.code == 'sign_in_required') {
-        await Navigator.of(
-          context,
-        ).push<void>(MaterialPageRoute(builder: (_) => const LoginScreen()));
-        return false;
-      }
       ScaffoldMessenger.maybeOf(
         context,
       )?.showSnackBar(SnackBar(content: Text(_lockErrorText(context, error))));
@@ -843,7 +836,7 @@ class _PinSetupSheetState extends State<_PinSetupSheet> {
   Future<void> _remove() async {
     if (_busy || _hasLock != true) return;
     final removed = await _askPin(
-      title: 'Remove profile lock',
+      title: context.l10n.profileRemoveLock,
       button: 'Remove lock',
       confirm: (pin) async {
         if (!await widget.locks.verify(widget.profileId, pin)) {

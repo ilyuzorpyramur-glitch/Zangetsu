@@ -1680,7 +1680,7 @@
 			}
 		}
 	},
-	"useTheIconBody": "Anime va se fermer pour permettre à Android d'appliquer la nouvelle icône. Rouvrez-la ensuite depuis votre écran d'accueil.\n\nSi Zangetsu se trouve dans un dossier ou le dock, vous devrez peut-être l'y ajouter à nouveau.",
+	"useTheIconBody": "Hataru va se fermer pour permettre à Android d'appliquer la nouvelle icône. Rouvrez-la ensuite depuis votre écran d'accueil.\n\nSi Hataru se trouve dans un dossier ou le dock, vous devrez peut-être l'y ajouter à nouveau.",
 	"animRise": "Augmenter",
 	"animRiseDesc": "Lève et s'estompe",
 	"animFade": "Disparaître",

@@ -9,10 +9,10 @@ import 'reader_chrome.dart';
 /// Ranobe translation settings, shared by Settings → Reader and the novel
 /// reader's own sheet.
 ///
-/// Translation runs on the VPS: the chapter is sent to our API, Gemini
-/// translates it there and the result is cached, so the phone never stores an
-/// AI key. That is why this sheet has no provider/key fields — only what the
-/// reader needs to decide when to ask the server.
+/// Translation runs through Google: the chapter is sent to our API, translated
+/// there and the finished text comes back at once, cached both on the server
+/// and on the phone. That is why this sheet has no provider/key fields — only
+/// what the reader needs to decide when to ask.
 void showNovelTranslationSettings(BuildContext context, ReaderPrefs prefs) {
   showModalBottomSheet<void>(
     context: context,
@@ -27,8 +27,8 @@ void showNovelTranslationSettings(BuildContext context, ReaderPrefs prefs) {
 
         return readerSheetBody(
           context: ctx,
-          title: 'Перевод ранобэ',
-          subtitle: 'Выполняется на сервере Hataru',
+          title: 'Перевод ранобэ/новеллы',
+          subtitle: 'Google переводит главу по запросу, текст приходит готовым',
           children: [
             readerSheetSection('Перевод'),
             readerSheetGroup([
@@ -59,7 +59,7 @@ void showNovelTranslationSettings(BuildContext context, ReaderPrefs prefs) {
                 icon: Icons.cloud_outlined,
                 label: 'Где переводится',
                 trailing: Text(
-                  'сервер · Gemini',
+                  'Google',
                   style: AppText.caption.copyWith(
                     color: AppColors.textSecondary,
                   ),
@@ -69,9 +69,9 @@ void showNovelTranslationSettings(BuildContext context, ReaderPrefs prefs) {
             Padding(
               padding: const EdgeInsets.fromLTRB(4, 10, 4, 0),
               child: Text(
-                'Главу переводит сервер и запоминает результат: повторное '
-                'открытие не тратит время. Кнопка перевода — значок «перевод» '
-                'в верхней панели читалки ранобэ.',
+                'Глава переводится через Google по нажатию кнопки «перевод» в '
+                'верхней панели читалки, готовый текст приходит сразу и '
+                'остаётся на телефоне: повторное открытие работает без сети.',
                 style: AppText.caption.copyWith(
                   color: AppColors.textSecondary,
                 ),

@@ -36,6 +36,7 @@ Future<void> openRelatedTitle(
   int? anilistId,
   int? tmdbId,
   bool tmdbIsTv = false,
+  int? doramaId,
   required String? sourceId,
   required bool fromReadingPage,
 }) async {
@@ -45,6 +46,7 @@ Future<void> openRelatedTitle(
     anilistId: anilistId,
     tmdbId: tmdbId,
     tmdbIsTv: tmdbIsTv,
+    doramaId: doramaId,
   );
   if (canonical != null && isReading != fromReadingPage) {
     Navigator.of(context).push(
@@ -131,6 +133,23 @@ Future<void> openRelatedTitle(
   }
 }
 
+/// Open a row of our own catalogue by its id — a drama on an actor's page or
+/// in a drama's Relations tab. A drama has no AniList or TMDb id: the row id
+/// on the server *is* its identity, and the card resolves it the same way the
+/// catalogue list does.
+Future<void> openCatalogueRow(
+  BuildContext context, {
+  required String title,
+  String? cover,
+  required ZKind kind,
+  required int rowId,
+}) async {
+  final canonical = ZCanonical(kind, '$rowId');
+  await Navigator.of(context).push(
+    DetailScreen.route(_metaItem(canonical, title: title, cover: cover)),
+  );
+}
+
 /// Open a title we already know by id — a work from an actor's filmography —
 /// straight on its catalogue page, with no source search in between.
 ///
@@ -195,7 +214,12 @@ ZCanonical? _canonicalFor({
   int? anilistId,
   int? tmdbId,
   bool tmdbIsTv = false,
+  int? doramaId,
 }) {
+  // A drama's identity is the row on our own server (`zm://dorama/<id>`).
+  if (doramaId != null) {
+    return ZCanonical(ZKind.dorama, '$doramaId');
+  }
   if (malId != null) {
     // MAL's manga and anime ids are separate sequences, so the flag is what
     // makes the number mean anything. Novels live under manga on AniList and
@@ -230,7 +254,11 @@ MediaItem _metaItem(
   cover: cover,
   url: ZmodeIds.showUrl(c),
   type: switch (c.kind) {
-    ZKind.manga || ZKind.hentai => ProviderType.manga,
+    ZKind.manga ||
+    ZKind.hentai ||
+    ZKind.comics ||
+    ZKind.pornComics => ProviderType.manga,
+    ZKind.hentaiVideo || ZKind.porn => ProviderType.movie,
     ZKind.novel || ZKind.book => ProviderType.novel,
     // ProviderType has no `tv`: series and films are both `movie` there, and
     // tmdbIsTv carries the distinction.

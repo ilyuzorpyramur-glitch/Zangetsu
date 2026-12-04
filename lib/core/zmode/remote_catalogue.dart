@@ -30,8 +30,8 @@ class RemoteCatalogue {
           Dio(
             BaseOptions(
               baseUrl: baseUrl ?? defaultBaseUrl,
-              connectTimeout: const Duration(seconds: 10),
-              receiveTimeout: const Duration(seconds: 20),
+              connectTimeout: const Duration(seconds: 8),
+              receiveTimeout: const Duration(seconds: 15),
               headers: {'Accept': 'application/json'},
             ),
           );
@@ -41,6 +41,35 @@ class RemoteCatalogue {
   static const String defaultBaseUrl = 'https://82-22-53-78.sslip.io';
 
   final Dio _dio;
+
+  /// Answers kept in memory so going back to a screen does not ask the server
+  /// again for the same bytes. The server itself caches for 60 s, so a client
+  /// cache of the same order only removes the round-trip — it cannot show
+  /// older data than a fresh request would.
+  final _memo = _TtlMemo();
+  final _detailMemo = _TtlMemo(ttl: const Duration(seconds: 120));
+
+  /// GET with one retry on a dropped/slow connection. A phone on a train loses
+  /// the first attempt often enough that a silent retry is worth more than a
+  /// red error card; a 4xx/5xx is not retried.
+  Future<Response<T>> _getWithRetry<T>(
+    String path, {
+    Map<String, dynamic>? query,
+    Options? options,
+  }) async {
+    for (var attempt = 0; ; attempt++) {
+      try {
+        return await _dio.get<T>(path, queryParameters: query, options: options);
+      } on DioException catch (e) {
+        final retryable = e.type == DioExceptionType.connectionTimeout ||
+            e.type == DioExceptionType.receiveTimeout ||
+            e.type == DioExceptionType.connectionError ||
+            e.type == DioExceptionType.sendTimeout;
+        if (!retryable || attempt >= 1) rethrow;
+        await Future<void>.delayed(const Duration(milliseconds: 350));
+      }
+    }
+  }
 
   /// The 18+ half of the catalogue is asked for only when the owner turned
   /// the adult-catalogue switch on in Settings → Privacy (and the active
@@ -65,6 +94,10 @@ class RemoteCatalogue {
   static String _kindName(ZKind kind) => switch (kind) {
     ZKind.manga => 'manga',
     ZKind.hentai => 'hentai',
+    ZKind.hentaiVideo => 'hentai_video',
+    ZKind.porn => 'porn',
+    ZKind.comics => 'comics',
+    ZKind.pornComics => 'porn_comics',
     ZKind.novel => 'novel',
     ZKind.book => 'book',
     ZKind.movie => 'movie_tv',
@@ -74,9 +107,16 @@ class RemoteCatalogue {
   };
 
   static ProviderType _providerType(ZKind kind) => switch (kind) {
-    ZKind.manga || ZKind.hentai => ProviderType.manga,
+    ZKind.manga ||
+    ZKind.hentai ||
+    ZKind.comics ||
+    ZKind.pornComics => ProviderType.manga,
     ZKind.novel || ZKind.book => ProviderType.novel,
-    ZKind.movie || ZKind.tv || ZKind.dorama => ProviderType.movie,
+    ZKind.movie ||
+    ZKind.tv ||
+    ZKind.dorama ||
+    ZKind.hentaiVideo ||
+    ZKind.porn => ProviderType.movie,
     _ => ProviderType.anime,
   };
 
@@ -89,7 +129,12 @@ class RemoteCatalogue {
         'tv' => ZKind.tv,
         'dorama' => ZKind.dorama,
         'manga' => ZKind.manga,
+        'ranobe' => ZKind.novel,
         'hentai' => ZKind.hentai,
+        'hentai_video' => ZKind.hentaiVideo,
+        'porn' => ZKind.porn,
+        'comics' => ZKind.comics,
+        'porn_comics' => ZKind.pornComics,
         'book' => ZKind.book,
         'anime' => ZKind.anime,
         _ => browse,
@@ -104,7 +149,18 @@ class RemoteCatalogue {
     final kind = _itemKind(j, browse);
     // Books are addressed by our own catalogue row id: their showcase is
     // Flibusta's, and that book has no AniList/TMDb id to key on.
-    if (kind == ZKind.book || kind == ZKind.hentai || kind == ZKind.dorama) {
+    // A ranobe is a row of our own catalogue as well: the showcase is
+    // RanobeLib's and neither it nor RanobeDB carries an AniList id, so
+    // addressing the card by `al:0` asked the server for a title that does
+    // not exist and the whole ranobe section opened empty.
+    if (kind == ZKind.book ||
+        kind == ZKind.hentai ||
+        kind == ZKind.hentaiVideo ||
+        kind == ZKind.porn ||
+        kind == ZKind.comics ||
+        kind == ZKind.pornComics ||
+        kind == ZKind.dorama ||
+        kind == ZKind.novel) {
       // A gallery/book/drama is one row of our own catalogue and has no
       // AniList or TMDb id, so the row id is its identity.
       final rowId = (j['id'] as num?)?.toInt() ?? 0;
@@ -153,10 +209,15 @@ class RemoteCatalogue {
 
   Future<List<HomeSection>> home({ZKind kind = ZKind.anime}) async {
     try {
-      final r = await _dio.get<Map<String, dynamic>>(
-        '/api/v1/home',
-        queryParameters: {'kind': _kindName(kind), if (_nsfw) 'nsfw': 1},
-      );
+      final key = 'home:${_kindName(kind)}:$_nsfw';
+      final memo = _memo.get(key) as Map<String, dynamic>?;
+      final r = memo != null
+          ? Response<Map<String, dynamic>>(requestOptions: RequestOptions(path: '/api/v1/home'), data: memo)
+          : await _getWithRetry<Map<String, dynamic>>(
+              '/api/v1/home',
+              query: {'kind': _kindName(kind), if (_nsfw) 'nsfw': 1},
+            );
+      if (memo == null) _memo.put(key, r.data);
       final rows = (r.data?['rows'] as List?) ?? const [];
       return [
         for (final row in rows.cast<Map<String, dynamic>>())
@@ -198,25 +259,28 @@ class RemoteCatalogue {
     ZKind kind = ZKind.anime,
   }) async {
     try {
-      final r = await _dio.get<Map<String, dynamic>>(
-        '/api/v1/catalog',
-        queryParameters: {
-          if (search != null && search.trim().isNotEmpty)
-            'search': search.trim(),
-          if (genre != null) 'genre': genre,
-          if (formatCode != null) 'format': formatCode,
-          if (statusCode != null) 'status': statusCode,
-          if (seasonCode != null) 'season': seasonCode,
-          if (year != null) 'year': year,
-          if (minScore != null) 'min_score': minScore,
-          'kind': _kindName(kind),
-          if (_nsfw) 'nsfw': 1,
-          if (row != null && row.isNotEmpty) 'row': row,
-          'sort': sort,
-          'page': page,
-          'per_page': perPage,
-        },
-      );
+      final query = {
+        if (search != null && search.trim().isNotEmpty)
+          'search': search.trim(),
+        if (genre != null) 'genre': genre,
+        if (formatCode != null) 'format': formatCode,
+        if (statusCode != null) 'status': statusCode,
+        if (seasonCode != null) 'season': seasonCode,
+        if (year != null) 'year': year,
+        if (minScore != null) 'min_score': minScore,
+        'kind': _kindName(kind),
+        if (_nsfw) 'nsfw': 1,
+        if (row != null && row.isNotEmpty) 'row': row,
+        'sort': sort,
+        'page': page,
+        'per_page': perPage,
+      };
+      final key = 'catalog:$query';
+      final memo = _memo.get(key) as Map<String, dynamic>?;
+      final r = memo != null
+          ? Response<Map<String, dynamic>>(requestOptions: RequestOptions(path: '/api/v1/catalog'), data: memo)
+          : await _getWithRetry<Map<String, dynamic>>('/api/v1/catalog', query: query);
+      if (memo == null) _memo.put(key, r.data);
       final items = [
         for (final it
             in (r.data?['items'] as List? ?? const [])
@@ -234,10 +298,14 @@ class RemoteCatalogue {
   /// genres with counts) — the filter sheet reads its options from here, so a
   /// format added to the catalogue appears without an app update.
   Future<Map<String, dynamic>> filters({ZKind kind = ZKind.anime}) async {
-    final r = await _dio.get<Map<String, dynamic>>(
+    final key = 'filters:${_kindName(kind)}:$_nsfw';
+    final memo = _memo.get(key) as Map<String, dynamic>?;
+    if (memo != null) return memo;
+    final r = await _getWithRetry<Map<String, dynamic>>(
       '/api/v1/filters',
-      queryParameters: {'kind': _kindName(kind), if (_nsfw) 'nsfw': 1},
+      query: {'kind': _kindName(kind), if (_nsfw) 'nsfw': 1},
     );
+    _memo.put(key, r.data ?? const {});
     return r.data ?? const {};
   }
 
@@ -415,26 +483,36 @@ class RemoteCatalogue {
 
   /// One catalogue row by our own id — how a book card is addressed.
   Future<Map<String, dynamic>?> titleById(int id) async {
-    final r = await _dio.get<Map<String, dynamic>>('/api/v1/titles/$id');
+    final key = 'row:$id';
+    final hit = _detailMemo.get(key) as Map<String, dynamic>?;
+    if (hit != null) return hit;
+    final r = await _getWithRetry<Map<String, dynamic>>('/api/v1/titles/$id');
+    if (r.data != null) _detailMemo.put(key, r.data);
     return r.data;
   }
 
   Future<Map<String, dynamic>?> title(int anilistId) async {
-    final r = await _dio.get<Map<String, dynamic>>(
+    final key = 'al:$anilistId';
+    final hit = _detailMemo.get(key) as Map<String, dynamic>?;
+    if (hit != null) return hit;
+    final r = await _getWithRetry<Map<String, dynamic>>(
       '/api/v1/titles/by-anilist/$anilistId',
     );
+    if (r.data != null) _detailMemo.put(key, r.data);
     return r.data;
   }
 
   /// A film or a series by its TMDb id — the identity the «Фильмы/ТВ» tab
   /// uses, because that catalogue came from TMDB.
   Future<Map<String, dynamic>?> titleByTmdb(int tmdbId, {ZKind? kind}) async {
-    final r = await _dio.get<Map<String, dynamic>>(
+    final key = 'tmdb:$tmdbId:${kind?.name}';
+    final hit = _detailMemo.get(key) as Map<String, dynamic>?;
+    if (hit != null) return hit;
+    final r = await _getWithRetry<Map<String, dynamic>>(
       '/api/v1/titles/by-tmdb/$tmdbId',
-      queryParameters: kind == null
-          ? null
-          : {'kind': kind == ZKind.tv ? 'tv' : 'movie'},
+      query: kind == null ? null : {'kind': kind == ZKind.tv ? 'tv' : 'movie'},
     );
+    if (r.data != null) _detailMemo.put(key, r.data);
     return r.data;
   }
 
@@ -451,18 +529,32 @@ class RemoteCatalogue {
     }
   }
 
+  /// A drama actor's page (MyDramaList), built by our own catalogue.
+  Future<Map<String, dynamic>?> mdlPerson(int personId) async {
+    try {
+      final r = await _dio.get<Map<String, dynamic>>(
+        '/api/v1/people/mdl/$personId',
+      );
+      return r.data;
+    } catch (_) {
+      return null;
+    }
+  }
+
   /// Same title, addressed by its MAL id (the schedule's fallback identity).
   Future<Map<String, dynamic>?> titleByMal(int malId, {ZKind? kind}) async {
     // MAL numbers anime and manga separately: a manga relation opening its
     // prequel must say so, or the catalogue answers with the anime that shares
     // the number (or with nothing).
-    final r = await _dio.get<Map<String, dynamic>>(
+    final key = 'mal:$malId:${kind?.name}';
+    final hit = _detailMemo.get(key) as Map<String, dynamic>?;
+    if (hit != null) return hit;
+    final r = await _getWithRetry<Map<String, dynamic>>(
       '/api/v1/titles/by-mal/$malId',
       // The catalogue knows two modes: a novel lives under manga there.
-      queryParameters: kind == null
-          ? null
-          : {'kind': kind == ZKind.anime ? 'anime' : 'manga'},
+      query: kind == null ? null : {'kind': kind == ZKind.anime ? 'anime' : 'manga'},
     );
+    if (r.data != null) _detailMemo.put(key, r.data);
     return r.data;
   }
 
@@ -539,6 +631,10 @@ class RemoteCatalogue {
       airedLabel: j['aired_label'] as String?,
       nextEpisodeLabel: j['next_episode_label'] as String?,
       trailerUrl: j['trailer_url'] as String?,
+      // Which language the trailer is in: the catalogue prefers Russian and
+      // falls back to English, and the hero says so when it had to.
+      trailerLanguage: j['trailer_language'] as String?,
+      trailerIsEnglish: (j['trailer_is_english'] as bool?) ?? false,
       malId: (j['id_mal'] as num?)?.toInt(),
       airingAt: DateTime.tryParse((j['next_airing_at'] as String?) ?? ''),
       nextEpisode: (j['next_episode'] as num?)?.toInt(),
@@ -551,14 +647,10 @@ class RemoteCatalogue {
             name: ((c['name'] ?? '') as String),
             role: c['character'] as String?,
             photo: c['image'] as String?,
-            person: (c['tmdb_person_id'] as num?) == null
-                ? null
-                : PersonRef(
-                    id: (c['tmdb_person_id'] as num).toInt(),
-                    source: PersonSource.tmdb,
-                    name: ((c['name'] ?? '') as String),
-                    photo: c['image'] as String?,
-                  ),
+            // «главная роль» / «второстепенная роль» — the server reads it
+            // off TMDb's billing order; the card prints it under the character.
+            roleType: c['role_type'] as String?,
+            person: _castPerson(c),
           ),
         for (final c in chars)
           CastMember(
@@ -590,11 +682,74 @@ class RemoteCatalogue {
             // The catalogue tags every relation with its own kind: a manga
             // card's "Адаптация" is the anime, and the anime card's is the
             // manga. Without this the row opened a manga as if it were a film.
-            isReading: (r['kind'] as String?) == 'manga',
+            // 'ranobe' counts as reading too: a novel's relation is another
+            // novel or its comic, never something watched.
+            isReading: (r['kind'] as String?) == 'manga' ||
+                (r['kind'] as String?) == 'ranobe',
+            // A drama's relation: its row id in our catalogue is the only
+            // identity it has (the source of the relation list is MDL, which
+            // has no AniList or TMDb numbers to give).
+            doramaId: (r['title_id'] as num?)?.toInt(),
+            year: (r['year'] as num?)?.toInt(),
           ),
       ],
-      synonyms: const [],
+      // The names a Russian source may know this work by (romaji, English,
+      // native, AniList synonyms). Search-only: the card still prints `title`.
+      synonyms: (j['alt_titles'] as List?)?.cast<String>() ?? const [],
     );
+  }
+
+  /// Tell the catalogue "this title is this slug on that source".
+  ///
+  /// MangaLib and MangaBuff geoblock our server, so the phone is what searches
+  /// them; the server keeps the answer so the next open (this device or
+  /// another) gets a ready `mangalib://manga/<slug>` link instead of searching
+  /// again. Best-effort: a failed report must not break reading.
+  Future<void> reportMangaSource({
+    required int anilistId,
+    required String sourceId,
+    required String slug,
+    String? titleOnSource,
+    int? year,
+  }) async {
+    try {
+      await _dio.post(
+        '/api/v1/manga/source-map',
+        data: {
+          'anilist_id': anilistId,
+          'source_id': sourceId,
+          'slug': slug,
+          'title_on_source': titleOnSource,
+          'year': year,
+          'confidence': 1.0,
+        },
+      );
+    } catch (e) {
+      debugPrint('[manga] source-map report failed ($sourceId/$slug): $e');
+    }
+  }
+
+  /// Who the cast row opens: a film actor (TMDb) or a drama actor (MDL).
+  static PersonRef? _castPerson(Map<String, dynamic> c) {
+    final tmdb = (c['tmdb_person_id'] as num?)?.toInt();
+    if (tmdb != null) {
+      return PersonRef(
+        id: tmdb,
+        source: PersonSource.tmdb,
+        name: ((c['name'] ?? '') as String),
+        photo: c['image'] as String?,
+      );
+    }
+    final mdl = (c['mdl_person_id'] as num?)?.toInt();
+    if (mdl != null) {
+      return PersonRef(
+        id: mdl,
+        source: PersonSource.dorama,
+        name: ((c['name'] ?? '') as String),
+        photo: c['image'] as String?,
+      );
+    }
+    return null;
   }
 
   static String? _roleRu(String? role) => switch (role) {
@@ -603,4 +758,30 @@ class RemoteCatalogue {
     'BACKGROUND' => 'Фоновый',
     _ => role,
   };
+}
+
+/// Tiny TTL memo for catalogue reads. Bounded so a long browsing session
+/// cannot grow it without limit; the oldest key goes first.
+class _TtlMemo {
+  _TtlMemo({this.ttl = const Duration(seconds: 60)});
+
+  final Duration ttl;
+  final _map = <String, (DateTime, Object?)>{};
+
+  Object? get(String key) {
+    final hit = _map[key];
+    if (hit == null) return null;
+    if (DateTime.now().difference(hit.$1) > ttl) {
+      _map.remove(key);
+      return null;
+    }
+    return hit.$2;
+  }
+
+  void put(String key, Object? value) {
+    if (_map.length >= 100) _map.remove(_map.keys.first);
+    _map[key] = (DateTime.now(), value);
+  }
+
+  void clear() => _map.clear();
 }

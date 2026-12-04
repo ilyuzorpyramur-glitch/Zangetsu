@@ -409,9 +409,7 @@ class _BackupScreenState extends State<BackupScreen> {
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
                 child: Text(
-                  'Save your sources, list and settings — to a file on your '
-                  'device or to your Zangetsu account. Restoring only adds '
-                  'things back; it never deletes what you already have.',
+                  context.l10n.backupScreenBlurb,
                   style: AppText.caption,
                 ),
               ),

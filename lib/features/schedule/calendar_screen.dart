@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text.dart';
 import '../../core/zmode/catalogue_card.dart';
+import '../../core/zmode/local_calendar.dart';
 import '../../core/zmode/remote_catalogue.dart';
 import '../../l10n/l10n.dart';
 import 'schedule_screen.dart' show openCanonical;
@@ -28,7 +29,7 @@ class CalendarScreen extends StatefulWidget {
 }
 
 class _CalendarScreenState extends State<CalendarScreen> {
-  late final RemoteCatalogue _remote = widget.remote ?? RemoteCatalogue();
+  late final LocalCalendarService _local = LocalCalendarService();
   static final DateFormat _key = DateFormat('yyyy-MM-dd');
   static final DateFormat _monthKey = DateFormat('yyyy-MM');
 
@@ -57,7 +58,9 @@ class _CalendarScreenState extends State<CalendarScreen> {
       _error = null;
     });
     try {
-      final cal = await _remote.calendar(key);
+      final cal = widget.remote != null
+          ? await widget.remote!.calendar(key)
+          : await _local.month(key);
       if (!mounted) return;
       setState(() {
         _calendar = cal;

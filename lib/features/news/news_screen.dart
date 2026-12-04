@@ -10,8 +10,10 @@ import '../../core/di/injector.dart';
 import '../../core/mode/content_mode.dart';
 import '../../core/mode/content_mode_cubit.dart';
 import '../../core/trailer/trailer_service.dart';
+import '../../core/zmode/local_news.dart';
 import '../../core/zmode/news_item.dart';
 import '../../core/zmode/remote_catalogue.dart';
+import '../../core/zmode/zmode_prefs.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text.dart';
 
@@ -34,28 +36,47 @@ class NewsScreen extends StatefulWidget {
 }
 
 /// Which chunk of the news the current tab asks for.
-String newsKindFor(ContentMode? mode) => switch (mode) {
-  ContentMode.anime => 'anime',
+///
+/// «Фильмы/ТВ» is not a [ContentMode] of its own — it is the Streaming half
+/// switched by [StreamKind]. In that half the same «Новости» tab shows Variety
+/// film news, exactly as the anime half shows Anime News Network. Series
+/// stories carry their own kind on the server and stay out of the film feed.
+String newsKindFor(ContentMode? mode, {StreamKind? stream}) => switch (mode) {
+  ContentMode.anime =>
+    (stream ?? ZModePrefs.streamKind) == StreamKind.movie ? 'movie' : 'anime',
   ContentMode.dorama => 'dorama',
   ContentMode.manga => 'manga',
   ContentMode.hentai => 'manga',
+  ContentMode.hentaiVideo => 'manga',
+  ContentMode.porn => 'manga',
+  ContentMode.comics => 'manga',
+  ContentMode.pornComics => 'manga',
   ContentMode.novel => 'novel',
   ContentMode.book => 'novel',
   null => 'all',
 };
 
-String newsKindLabel(ContentMode? mode) => switch (mode) {
-  ContentMode.anime => 'Только аниме',
+String newsKindLabel(ContentMode? mode, {StreamKind? stream}) => switch (mode) {
+  ContentMode.anime =>
+    (stream ?? ZModePrefs.streamKind) == StreamKind.movie
+        ? 'Только кино · Variety'
+        : 'Только аниме',
   ContentMode.dorama => 'Только дорамы',
   ContentMode.manga => 'Только манга',
   ContentMode.hentai => 'Только манга',
+  ContentMode.hentaiVideo => 'Только манга',
+  ContentMode.porn => 'Только манга',
+  ContentMode.comics => 'Только манга',
+  ContentMode.pornComics => 'Только манга',
   ContentMode.novel => 'Только ранобэ',
   ContentMode.book => 'Только ранобэ',
   null => 'Все новости',
 };
 
 class _NewsScreenState extends State<NewsScreen> {
-  late final RemoteCatalogue _remote = widget.remote ?? RemoteCatalogue();
+  /// The app reads the feeds itself; the widget's [remote] stays only so a
+  /// test can inject a canned feed.
+  late final LocalNewsService _local = LocalNewsService();
   final List<NewsItem> _items = [];
   bool _loading = true;
   String? _error;
@@ -68,6 +89,27 @@ class _NewsScreenState extends State<NewsScreen> {
   void initState() {
     super.initState();
     _kind = newsKindFor(_modes?.state);
+    // The «Фильмы/ТВ» half lives in ZModePrefs, not in ContentMode: switching
+    // the Streaming catalogue must switch the feed too.
+    ZModePrefs.revision.addListener(_onPrefs);
+    _load();
+  }
+
+  @override
+  void dispose() {
+    ZModePrefs.revision.removeListener(_onPrefs);
+    super.dispose();
+  }
+
+  /// The Streaming half changed (anime ↔ movies): another feed.
+  void _onPrefs() {
+    if (!mounted) return;
+    final kind = newsKindFor(_modes?.state);
+    if (kind == _kind) return;
+    setState(() {
+      _kind = kind;
+      _items.clear();
+    });
     _load();
   }
 
@@ -77,7 +119,9 @@ class _NewsScreenState extends State<NewsScreen> {
       _error = null;
     });
     try {
-      final list = await _remote.news(limit: 40, kind: _kind);
+      final list = widget.remote != null
+          ? await widget.remote!.news(limit: 40, kind: _kind)
+          : await _local.feed(limit: 40, kind: _kind);
       if (!mounted) return;
       setState(() {
         _items
@@ -230,7 +274,7 @@ class _NewsScreenState extends State<NewsScreen> {
   void _open(NewsItem item) {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => NewsArticleScreen(item: item, remote: _remote),
+        builder: (_) => NewsArticleScreen(item: item, remote: widget.remote),
       ),
     );
   }
@@ -451,7 +495,9 @@ class _NewsArticleScreenState extends State<NewsArticleScreen> {
   Future<void> _loadFull() async {
     setState(() => _loading = true);
     try {
-      final full = await (widget.remote ?? RemoteCatalogue()).newsDetail(_item.id);
+      final full = widget.remote != null
+          ? await widget.remote!.newsDetail(_item.id)
+          : await LocalNewsService().article(_item);
       if (!mounted) return;
       setState(() {
         _item = full;
@@ -500,7 +546,7 @@ class _NewsArticleScreenState extends State<NewsArticleScreen> {
           Text(
             [
               newsAge(item.publishedAt),
-              'Anime News Network',
+              item.source ?? 'Anime News Network',
               if ((item.author ?? '').isNotEmpty) item.author!,
             ].where((s) => s.isNotEmpty).join(' · '),
             style: AppText.caption,

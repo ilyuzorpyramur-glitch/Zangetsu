@@ -12,6 +12,7 @@ class _Hero extends StatelessWidget {
     required this.coverHeaders,
     required this.hasCover,
     this.trailer,
+    this.trailerIsEnglish = false,
     this.collapsed = false,
     this.onTapFullscreen,
     this.tint,
@@ -25,6 +26,10 @@ class _Hero extends StatelessWidget {
 
   /// The lookup is shared across rebuilds; only this hero listens to it.
   final Future<String?>? trailer;
+
+  /// The title had no Russian trailer and the catalogue picked the English
+  /// one: the hero says so, so the viewer knows why it is not in Russian.
+  final bool trailerIsEnglish;
 
   /// True once the hero has scrolled past — the trailer pauses while collapsed.
   final bool collapsed;
@@ -140,6 +145,40 @@ class _Hero extends StatelessWidget {
                     ),
                   );
                 },
+              ),
+            ),
+          ),
+        // «Трейлер на английском» — a quiet note on the hero, shown only when
+        // the catalogue had no Russian trailer for this title and used the
+        // English one. Last in the stack so the wash above cannot dim it.
+        if (trailerIsEnglish && trailer != null)
+          Positioned(
+            left: 16,
+            bottom: 14,
+            child: IgnorePointer(
+              child: Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                decoration: BoxDecoration(
+                  color: const Color(0x8C000000),
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.translate_rounded,
+                        size: 13, color: Colors.white70),
+                    const SizedBox(width: 6),
+                    Text(
+                      'Трейлер на английском',
+                      style: TextStyle(
+                        fontSize: 12,
+                        height: 1.1,
+                        color: Colors.white.withValues(alpha: 0.92),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),

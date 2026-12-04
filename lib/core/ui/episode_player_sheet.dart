@@ -134,7 +134,7 @@ Future<EpisodeAction?> showEpisodeActionSheet(
                 _PlayerRow(
                   icon: Icons.swap_horiz_rounded,
                   label: 'Play mirror',
-                  subtitle: 'Choose the source before it starts',
+                  subtitle: context.l10n.chooseTheSourceBeforeItStarts,
                   onTap: () =>
                       Navigator.pop(sheetContext, EpisodeAction.playMirror),
                 ),
@@ -144,7 +144,7 @@ Future<EpisodeAction?> showEpisodeActionSheet(
               if (canSurveySources && !reading)
                 _PlayerRow(
                   icon: Icons.travel_explore_rounded,
-                  label: 'Where to watch',
+                  label: context.l10n.episodeWhereToWatch,
                   subtitle: 'See which of your sources has this episode',
                   onTap: () =>
                       Navigator.pop(sheetContext, EpisodeAction.whereToWatch),
@@ -182,7 +182,7 @@ Future<EpisodeAction?> showEpisodeActionSheet(
               if (reading && canOpenInBrowser)
                 _PlayerRow(
                   icon: Icons.public_rounded,
-                  label: 'Open in browser',
+                  label: context.l10n.openInBrowser,
                   subtitle: "Read it on the source's own site",
                   onTap: () =>
                       Navigator.pop(sheetContext, EpisodeAction.openInBrowser),

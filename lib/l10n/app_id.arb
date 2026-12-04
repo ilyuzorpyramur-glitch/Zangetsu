@@ -1753,7 +1753,7 @@
 			}
 		}
 	},
-	"useTheIconBody": "Anime akan menutup diri supaya Android bisa menerapkan ikon baru. Buka lagi dari layar berandamu setelahnya.\n\nKalau Zangetsu ada di folder atau dock, kamu mungkin perlu menambahkannya lagi.",
+	"useTheIconBody": "Hataru akan menutup diri supaya Android bisa menerapkan ikon baru. Buka lagi dari layar berandamu setelahnya.\n\nKalau Hataru ada di folder atau dock, kamu mungkin perlu menambahkannya lagi.",
 	"animRise": "Naik",
 	"animRiseDesc": "Naik dan memudar masuk",
 	"animFade": "Fade",
@@ -3015,5 +3015,5 @@
 	"epubExportFailed": "Tidak bisa menyimpan EPUB",
 	"export": "Ekspor",
 	"keepDownloadsPrivate": "Jaga unduhan tetap privat",
-	"keepDownloadsPrivateSubtitle": "Unduhan video baru tetap di dalam Anime, bukan di folder Unduhan. Unduhan itu dihapus saat kamu mencopot Zangetsu. Bab dan hasil ekspor tidak terpengaruh."
+	"keepDownloadsPrivateSubtitle": "Unduhan video baru tetap di dalam Hataru, bukan di folder Unduhan. Unduhan itu dihapus saat kamu mencopot Hataru. Bab dan hasil ekspor tidak terpengaruh."
 }

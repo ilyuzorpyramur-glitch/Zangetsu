@@ -12,11 +12,8 @@ import '../../core/profiles/viewer_profile.dart';
 import '../../core/profiles/viewer_profile_avatar.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text.dart';
-import '../auth/auth_cubit.dart';
-import '../auth/auth_screens.dart' show ProfileAccountSection;
-import '../auth/pair_tv_screen.dart';
 import '../settings/settings_screen.dart';
-import '../settings/donate_screen.dart';
+import '../settings/web_page_screen.dart';
 import 'viewer_profile_editor_screen.dart';
 import 'viewer_profiles_screen.dart';
 
@@ -34,9 +31,6 @@ class ViewerProfileHomeScreen extends StatelessWidget {
       'https://custom-doodle.com/wp-content/uploads/doodle/auto-draft/one-piece-dancing-roronoa-zoro-doodle.gif';
 
   ViewerProfileStore get _profiles => sl<ViewerProfileStore>();
-
-  String? _accountPhoto() =>
-      sl.isRegistered<AuthCubit>() ? sl<AuthCubit>().state.avatarUrl : null;
 
   void _openSettings(BuildContext context) => Navigator.of(context).push<void>(
     MaterialPageRoute<void>(
@@ -82,30 +76,6 @@ class ViewerProfileHomeScreen extends StatelessWidget {
                 _openSettings(context);
               },
             ),
-            if (sl.isRegistered<AuthCubit>())
-              BlocBuilder<AuthCubit, AuthState>(
-                bloc: sl<AuthCubit>(),
-                builder: (_, state) => state.isLoggedIn
-                    ? ListTile(
-                        leading: const Icon(Icons.tv_outlined),
-                        title: Text(context.l10n.pairATV),
-                        onTap: () {
-                          Navigator.of(sheetContext).pop();
-                          Navigator.of(context).push(PairTvScreen.route());
-                        },
-                      )
-                    : const SizedBox.shrink(),
-              ),
-            ListTile(
-              leading: const Icon(Icons.favorite_outline_rounded),
-              title: Text(context.l10n.donateTitle),
-              onTap: () {
-                Navigator.of(sheetContext).pop();
-                Navigator.of(context).push<void>(
-                  MaterialPageRoute<void>(builder: (_) => const DonateScreen()),
-                );
-              },
-            ),
           ],
         ),
       ),
@@ -114,17 +84,6 @@ class ViewerProfileHomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final auth = context.select<AuthCubit, AuthState>((cubit) => cubit.state);
-    if (auth.status == AuthStatus.unknown) {
-      return Scaffold(
-        backgroundColor: AppColors.bg,
-        body: Center(child: CircularProgressIndicator(color: AppColors.accent)),
-      );
-    }
-    if (!auth.isLoggedIn) {
-      return Scaffold(backgroundColor: AppColors.bg, body: _signedOut(context));
-    }
-
     final myList = sl.isRegistered<MyListStore>() ? sl<MyListStore>() : null;
     final statuses = sl.isRegistered<ListStatusStore>()
         ? sl<ListStatusStore>()
@@ -251,47 +210,10 @@ class ViewerProfileHomeScreen extends StatelessWidget {
     );
   }
 
-  Widget _signedOut(BuildContext context) => SafeArea(
-    child: Column(
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(20, 8, 12, 0),
-          child: Row(
-            children: [
-              Text(context.l10n.profile, style: AppText.title),
-              const Spacer(),
-              IconButton(
-                tooltip: context.l10n.profileMenu,
-                onPressed: () => _openMenu(context),
-                style: IconButton.styleFrom(
-                  foregroundColor: AppColors.textPrimary,
-                  backgroundColor: AppColors.surface,
-                  shape: const CircleBorder(),
-                ),
-                icon: const Icon(Icons.more_horiz_rounded),
-              ),
-            ],
-          ),
-        ),
-        Expanded(
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 520),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: const ProfileAccountSection(),
-              ),
-            ),
-          ),
-        ),
-      ],
-    ),
-  );
-
   Widget _cover(BuildContext context, ViewerProfile profile) {
     final photo = profilePhotoForFace(
       profile: profile,
-      accountPhotoUrl: _accountPhoto(),
+      accountPhotoUrl: null,
     );
     final topInset = MediaQuery.paddingOf(context).top;
     final imageWidth =

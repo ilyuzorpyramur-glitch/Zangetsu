@@ -1,10 +1,10 @@
 // RanobeLib — the novel source for Hataru.
 //
 // The catalogue server keeps the title, the matched RanobeLib slug and the
-// translation cache; the phone asks our API for the chapter list and for the
-// chapter HTML, and never touches the site itself. A chapter that is not
-// Russian comes back already translated (server-side Gemini), so the reader
-// gets plain HTML either way.
+// chapter text; the phone asks our API for the chapter list and for the
+// chapter HTML, and never touches the site itself. The text comes back
+// untranslated: the reader translates it paragraph by paragraph on the phone
+// and keeps the result in a local cache.
 //
 //   ranobelib://title/<slug>                     title → /api/v1/ranobe/chapters
 //   ranobelib://chapter/<slug>/<vol>/<num>:<br>  chapter → /api/v1/ranobe/chapter
@@ -64,12 +64,17 @@ async function getDetail(url) {
   var episodes = [];
   for (var i = 0; i < chapters.length; i++) {
     var c = chapters[i];
+    // Most titles have a single branch and the server reports its id as
+    // null. Encoding that as the word "null" produced a url the chapter
+    // parser could not read (every such chapter died with "Couldn't load
+    // this chapter"), so a missing branch is simply left out.
+    var branch = c.branch === null || c.branch === undefined ? '' : String(c.branch);
     episodes.push({
       id: c.id,
       title: _label(c),
       number: _num(c.number),
       url: 'ranobelib://chapter/' + slug + '/' + encodeURIComponent(c.volume) +
-           '/' + encodeURIComponent(c.number) + ':' + c.branch,
+           '/' + encodeURIComponent(c.number) + (branch ? ':' + branch : ''),
       scanlator: c.team || 'RanobeLib',
     });
   }
@@ -89,7 +94,8 @@ async function getEpisodes(url) {
 }
 
 async function getHtmlContent(name, url) {
-  var m = String(url || '').match(/^ranobelib:\/\/chapter\/([^/]+)\/([^/]+)\/([^:]+):(\d+)/);
+  // The branch segment is optional: single-branch titles carry none.
+  var m = String(url || '').match(/^ranobelib:\/\/chapter\/([^/?#]+)\/([^/?#]+)\/([^:/?#]+)(?::(\d+))?/);
   if (!m) throw new Error('ranobelib: bad chapter url ' + url);
   var slug = decodeURIComponent(m[1]);
   var volume = decodeURIComponent(m[2]);
@@ -98,8 +104,11 @@ async function getHtmlContent(name, url) {
   var d = await _json(API + '/api/v1/ranobe/chapter?slug=' + encodeURIComponent(slug) +
     '&volume=' + encodeURIComponent(volume) +
     '&number=' + encodeURIComponent(number) +
-    '&branch=' + encodeURIComponent(branch) +
-    '&translate=1&target=ru');
+    (branch ? '&branch=' + encodeURIComponent(branch) : '') +
+    // Raw text: the reader translates paragraphs on the phone and caches
+    // them locally. The server-side translator stays as the fallback for a
+    // network where Google is unreachable.
+    '&translate=0');
   var html = d.html || '';
   if (!html) throw new Error('RanobeLib: пустая глава');
   return html;

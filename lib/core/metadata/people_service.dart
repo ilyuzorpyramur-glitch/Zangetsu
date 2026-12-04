@@ -1,215 +1,329 @@
 import 'package:dio/dio.dart';
 
 import '../models/person.dart';
-import '../zmode/remote_catalogue.dart';
 
+/// Loads person pages — anime characters + voice actors/staff from AniList,
+/// movie/TV people from TMDB. Read-only, best-effort: any miss/failure returns
+/// null and the page shows its error state. The TMDB api_key is attached by the
+/// shared Dio interceptor (initDependencies), so TMDB calls need no key here.
 class PeopleService {
-  /// [dio] exists for tests (a client whose adapter answers with a canned
-  /// catalogue payload). In the app the service builds its own client against
-  /// the catalogue's public URL — the shared Dio has no base URL and an 8 s
-  /// budget meant for source extractors.
-  PeopleService({Dio? dio}) : _remote = RemoteCatalogue(dio: dio);
+  PeopleService(this._dio);
+  final Dio _dio;
 
-  final RemoteCatalogue _remote;
+  static const String _anilist = 'https://graphql.anilist.co';
+  static const String _tmdbBase = 'https://api.themoviedb.org/3';
+  static const String _img = 'https://image.tmdb.org/t/p';
 
-  /// A character card, or a voice actor's page (the seiyuu chips open these).
-  Future<PersonProfile?> load(PersonRef ref) async {
+  Future<PersonProfile?> load(PersonRef ref) {
     switch (ref.source) {
       case PersonSource.anilistCharacter:
-        return _character(ref);
+        return _character(ref.id);
       case PersonSource.anilistStaff:
-        return _staff(ref);
+        return _staff(ref.id);
       case PersonSource.tmdb:
-        return _tmdb(ref);
+        return _tmdbPerson(ref.id);
+      case PersonSource.dorama:
+        // Drama actors come from MyDramaList, which this build does not
+        // scrape; the page shows its own empty state.
+        return Future<PersonProfile?>.value(null);
     }
   }
 
-  /// A film/TV actor's page: the catalogue assembles it on the server from
-  /// TMDB and Wikidata (`/api/v1/people/{tmdb_id}`) — the phone never calls
-  /// either source itself.
-  Future<PersonProfile?> _tmdb(PersonRef ref) async {
-    final j = await _remote.person(ref.id);
-    if (j == null) return null;
-    final original = (j['name_original'] as String?)?.trim();
-    final name = (j['name'] as String?)?.trim();
+  // ── AniList ─────────────────────────────────────────────────────────────────
+
+  Future<Map<String, dynamic>?> _gql(
+    String query,
+    Map<String, dynamic> vars,
+  ) async {
+    try {
+      final res = await _dio.post<dynamic>(
+        _anilist,
+        data: {'query': query, 'variables': vars},
+        options: Options(
+          headers: const {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+          },
+          validateStatus: (s) => s != null && s < 500,
+        ),
+      );
+      final data = res.data;
+      if (data is Map && data['data'] is Map) {
+        return Map<String, dynamic>.from(data['data'] as Map);
+      }
+    } catch (_) {}
+    return null;
+  }
+
+  Future<PersonProfile?> _character(int id) async {
+    const q =
+        'query(\$id:Int){ Character(id:\$id){ '
+        'name{ full native } image{ large } description(asHtml:false) '
+        // No type filter: a manga character's appearances ARE manga, and
+        // pinning this to ANIME left every reading character empty.
+        'media(sort:[POPULARITY_DESC],perPage:25){ edges{ characterRole '
+        'node{ idMal type title{ romaji english } coverImage{ large } } '
+        'voiceActors(language:JAPANESE){ id name{ full } image{ large } } } } } }';
+    final d = await _gql(q, {'id': id});
+    final c = d?['Character'];
+    if (c is! Map) return null;
+
+    final works = <PersonWork>[];
+    final vaById = <int, PersonRef>{};
+    final edges = (c['media'] is Map) ? c['media']['edges'] : null;
+    if (edges is List) {
+      for (final e in edges) {
+        if (e is! Map) continue;
+        final node = e['node'];
+        final title = _aniTitle(node);
+        if (title != null) {
+          works.add(
+            PersonWork(
+              title: title,
+              romaji: _aniRomaji(node),
+              cover: _aniImage(node, 'coverImage'),
+              subtitle: _titleCase(e['characterRole'] as String?),
+              malId: _aniMalId(node),
+              isReading: node['type'] == 'MANGA',
+            ),
+          );
+        }
+        final vas = e['voiceActors'];
+        if (vas is List) {
+          for (final v in vas) {
+            final ref = _staffRef(v);
+            if (ref != null) vaById.putIfAbsent(ref.id, () => ref);
+          }
+        }
+      }
+    }
     return PersonProfile(
-      name: (name != null && name.isNotEmpty) ? name : ref.name,
-      // The Latin spelling under the Russian one: an actor is searched for by
-      // both, and the header has room for one extra line.
-      nativeName:
-          (original != null &&
-              original.isNotEmpty &&
-              original.toLowerCase() != (name ?? '').toLowerCase())
-          ? original
-          : null,
-      photo: (j['image'] as String?) ?? ref.photo,
-      description: j['description'] as String?,
-      subtitle: (j['role'] as String?)?.trim(),
-      traits: _facts(j['traits']),
-      socials: _socials(j['socials']),
-      awards: _awards(j['awards']),
-      awardsNote: (j['awards_note'] as String?)?.trim(),
-      works: [
-        for (final w
-            in (j['works'] as List? ?? const []).cast<Map<String, dynamic>>())
-          PersonWork(
-            title: (w['title'] ?? '') as String,
-            cover: w['cover'] as String?,
-            subtitle: [
-              if (((w['year'] as String?) ?? '').isNotEmpty) w['year'],
-              if (((w['role'] as String?) ?? '').isNotEmpty) w['role'],
-            ].join(' · '),
-            tmdbId: (w['tmdb_id'] as num?)?.toInt(),
-            tmdbIsTv: (w['media_type'] as String?) == 'tv',
-            inCatalogue: (w['in_catalogue'] as bool?) ?? false,
-          ),
-      ],
+      name: _aniName(c) ?? 'Character',
+      nativeName: _aniNative(c),
+      photo: _aniImage(c, 'image'),
+      description: _plain(c['description'] as String?),
+      subtitle: 'Character',
+      works: works,
+      related: vaById.values.toList(),
     );
   }
 
-  Future<PersonProfile?> _character(PersonRef ref) async {
-    final j = await _remote.character(ref.id, fromTitle: ref.fromTitle);
-    if (j == null) return null;
-    final works = (j['works'] as List? ?? const [])
-        .cast<Map<String, dynamic>>();
-    final seiyuu = <PersonRef>[];
-    for (final s
-        in (j['seiyuu'] as List? ?? const []).cast<Map<String, dynamic>>()) {
-      final ru = (s['name_ru'] as String?)?.trim();
-      final orig = (s['name'] as String?)?.trim();
-      final native = (s['native'] as String?)?.trim();
-      final label = (ru != null && ru.isNotEmpty) ? ru : (orig ?? '');
-      if (label.isEmpty) continue;
-      final id = (s['id'] as num?)?.toInt();
-      if (id == null) {
-        // No AniList id: nothing to open, but the name still belongs on the
-        // card — keep it as a plain (untappable) chip.
-        seiyuu.add(
-          PersonRef(
-            id: 0,
-            source: PersonSource.anilistStaff,
-            name: native != null && native.isNotEmpty
-                ? '$label ($native)'
-                : label,
+  Future<PersonProfile?> _staff(int id) async {
+    const q =
+        'query(\$id:Int){ Staff(id:\$id){ '
+        'name{ full native } image{ large } description(asHtml:false) '
+        'primaryOccupations '
+        'characterMedia(sort:[POPULARITY_DESC],perPage:25){ edges{ '
+        'characters{ name{ full } } '
+        'node{ idMal type title{ romaji english } coverImage{ large } } } } '
+        // What this person MADE, as opposed to characterMedia's "who they
+        // voiced". A manga author voices nobody, so characterMedia comes back
+        // empty for them and their page had nothing on it — staffMedia is the
+        // field that answers "show me everything they wrote".
+        'staffMedia(sort:[POPULARITY_DESC],perPage:25){ edges{ staffRole '
+        'node{ idMal type title{ romaji english } coverImage{ large } } } } } }';
+    final d = await _gql(q, {'id': id});
+    final s = d?['Staff'];
+    if (s is! Map) return null;
+
+    final works = <PersonWork>[];
+    final seenTitles = <String>{};
+    final edges = (s['characterMedia'] is Map)
+        ? s['characterMedia']['edges']
+        : null;
+    if (edges is List) {
+      for (final e in edges) {
+        if (e is! Map) continue;
+        final title = _aniTitle(e['node']);
+        if (title == null) continue;
+        String? character;
+        final chars = e['characters'];
+        if (chars is List && chars.isNotEmpty && chars.first is Map) {
+          final n = (chars.first as Map)['name'];
+          if (n is Map) character = n['full'] as String?;
+        }
+        if (!seenTitles.add(title)) continue;
+        works.add(
+          PersonWork(
+            title: title,
+            romaji: _aniRomaji(e['node']),
+            cover: _aniImage(e['node'], 'coverImage'),
+            subtitle: character,
+            malId: _aniMalId(e['node']),
+            isReading: e['node']['type'] == 'MANGA',
           ),
         );
-        continue;
       }
-      seiyuu.add(
-        PersonRef(
-          id: id,
-          source: PersonSource.anilistStaff,
-          name: native != null && native.isNotEmpty
-              ? '$label ($native)'
-              : label,
-          photo: s['image'] as String?,
-        ),
-      );
     }
-    return PersonProfile(
-      name: (j['name'] ?? ref.name) as String,
-      nativeName: j['name_native'] as String?,
-      photo: (j['image'] as String?) ?? ref.photo,
-      description: j['description'] as String?,
-      traits: _facts(j['traits']),
-      seiyuu: seiyuu,
-      subtitle: 'Персонаж',
-      works: [
-        for (final w in works)
+
+    // Then the things they worked ON, deduped against the above so someone who
+    // both voiced and directed a title isn't listed twice.
+    final staffEdges = (s['staffMedia'] is Map)
+        ? s['staffMedia']['edges']
+        : null;
+    if (staffEdges is List) {
+      for (final e in staffEdges) {
+        if (e is! Map) continue;
+        final title = _aniTitle(e['node']);
+        if (title == null || !seenTitles.add(title)) continue;
+        works.add(
           PersonWork(
-            title: (w['title'] ?? '') as String,
-            romaji: w['romaji'] as String?,
-            cover: w['cover'] as String?,
-            subtitle: (w['format'] as String?) ?? '',
-            malId: (w['mal_id'] as num?)?.toInt(),
-            anilistId: (w['anilist_id'] as num?)?.toInt(),
-            isReading: switch (w['format_code'] ?? w['format']) {
-              'MANGA' || 'NOVEL' || 'ONE_SHOT' => true,
-              _ => false,
-            },
+            title: title,
+            romaji: _aniRomaji(e['node']),
+            cover: _aniImage(e['node'], 'coverImage'),
+            subtitle: e['staffRole'] as String?,
+            malId: _aniMalId(e['node']),
+            isReading: e['node']['type'] == 'MANGA',
           ),
-      ],
+        );
+      }
+    }
+
+    final occ = s['primaryOccupations'];
+    final subtitle = (occ is List && occ.isNotEmpty) ? '${occ.first}' : null;
+    return PersonProfile(
+      name: _aniName(s) ?? 'Staff',
+      nativeName: _aniNative(s),
+      photo: _aniImage(s, 'image'),
+      description: _plain(s['description'] as String?),
+      subtitle: subtitle,
+      works: works,
     );
   }
 
-  Future<PersonProfile?> _staff(PersonRef ref) async {
-    final j = await _remote.staff(ref.id);
-    if (j == null) return null;
-    final roles = <PersonRef>[];
-    for (final r
-        in (j['roles'] as List? ?? const []).cast<Map<String, dynamic>>()) {
-      final id = (r['anilist_id'] as num?)?.toInt();
-      final name = (r['name'] as String?)?.trim();
-      if (id == null || name == null || name.isEmpty) continue;
-      roles.add(
-        PersonRef(
-          id: id,
-          source: PersonSource.anilistCharacter,
-          name: name,
-          photo: r['image'] as String?,
-        ),
-      );
-    }
-    final works = (j['works'] as List? ?? const [])
-        .cast<Map<String, dynamic>>();
-    return PersonProfile(
-      name: (j['name'] ?? ref.name) as String,
-      nativeName: j['name_native'] as String?,
-      photo: (j['image'] as String?) ?? ref.photo,
-      description: j['description'] as String?,
-      traits: _facts(j['traits']),
-      socials: _socials(j['socials']),
-      // The badge under the name: the server sends the person's own role
-      // («Сэйю», «Мангака», «Автор»). Every Japanese profile used to be called
-      // «Сэйю», so the mangaka's page named her a voice actor.
-      subtitle: personRoleLabel(j),
-      awards: _awards(j['awards']),
-      related: roles,
-      works: [
-        for (final w in works)
-          PersonWork(
-            title: (w['title'] ?? '') as String,
-            romaji: w['romaji'] as String?,
-            cover: w['cover'] as String?,
-            subtitle: [
-              if ((w['role'] as String?)?.isNotEmpty == true) w['role'],
-              if ((w['format'] as String?)?.isNotEmpty == true) w['format'],
-            ].join(' · '),
-            malId: (w['mal_id'] as num?)?.toInt(),
-            anilistId: (w['anilist_id'] as num?)?.toInt(),
-            isReading: switch (w['format_code'] ?? w['format']) {
-              'MANGA' || 'NOVEL' || 'ONE_SHOT' => true,
-              _ => false,
-            },
-          ),
-      ],
+  PersonRef? _staffRef(dynamic v) {
+    if (v is! Map || v['id'] == null) return null;
+    final n = v['name'];
+    final name = (n is Map) ? n['full'] as String? : null;
+    if (name == null || name.isEmpty) return null;
+    return PersonRef(
+      id: (v['id'] as num).toInt(),
+      source: PersonSource.anilistStaff,
+      name: name,
+      photo: _aniImage(v, 'image'),
     );
   }
 
-  static List<PersonFact> _facts(Object? raw) => [
-    for (final f in ((raw as List?) ?? const []).cast<Map<String, dynamic>>())
-      if (((f['label'] as String?) ?? '').trim().isNotEmpty)
-        PersonFact.fromJson(f),
-  ];
+  String? _aniName(Map m) =>
+      (m['name'] is Map) ? m['name']['full'] as String? : null;
+  String? _aniNative(Map m) {
+    final n = (m['name'] is Map) ? m['name']['native'] as String? : null;
+    return (n != null && n.isNotEmpty) ? n : null;
+  }
 
-  static List<PersonAward> _awards(Object? raw) => [
-    for (final a in ((raw as List?) ?? const []).cast<Map<String, dynamic>>())
-      if (((a['title'] as String?) ?? '').trim().isNotEmpty)
-        PersonAward.fromJson(a),
-  ];
+  String? _aniTitle(dynamic node) {
+    if (node is! Map || node['title'] is! Map) return null;
+    final t = node['title'] as Map;
+    final title = (t['english'] ?? t['romaji']) as String?;
+    return (title != null && title.isNotEmpty) ? title : null;
+  }
 
-  static List<PersonSocial> _socials(Object? raw) => [
-    for (final f in ((raw as List?) ?? const []).cast<Map<String, dynamic>>())
-      if (((f['url'] as String?) ?? '').trim().isNotEmpty)
-        PersonSocial.fromJson(f),
-  ];
-}
+  String? _aniRomaji(dynamic node) {
+    if (node is! Map || node['title'] is! Map) return null;
+    final r = (node['title'] as Map)['romaji'] as String?;
+    return (r != null && r.isNotEmpty) ? r : null;
+  }
 
-/// The badge under a person's name: whatever the server worked out from the
-/// person's own occupations («Сэйю», «Мангака», «Автор»), falling back to the
-/// old language guess for older servers.
-String personRoleLabel(Map<String, dynamic> j) {
-  final role = (j['role'] as String?)?.trim();
-  if (role != null && role.isNotEmpty) return role;
-  return (j['language'] as String?) == 'Japanese' ? 'Сэйю' : 'Создатель';
+  String? _aniImage(dynamic m, String key) {
+    if (m is! Map || m[key] is! Map) return null;
+    final img = (m[key] as Map)['large'] ?? (m[key] as Map)['medium'];
+    return (img is String && img.isNotEmpty) ? img : null;
+  }
+
+  int? _aniMalId(dynamic node) =>
+      (node is Map) ? (node['idMal'] as num?)?.toInt() : null;
+
+  // ── TMDB ────────────────────────────────────────────────────────────────────
+
+  Future<PersonProfile?> _tmdbPerson(int id) async {
+    final person = await _get('$_tmdbBase/person/$id');
+    if (person == null) return null;
+    final name = person['name'] as String?;
+    if (name == null || name.isEmpty) return null;
+
+    final works = <PersonWork>[];
+    final credits = await _get('$_tmdbBase/person/$id/combined_credits');
+    final castList = credits?['cast'];
+    if (castList is List) {
+      final sorted = castList.whereType<Map>().toList()
+        ..sort(
+          (a, b) => ((b['popularity'] as num?) ?? 0).compareTo(
+            (a['popularity'] as num?) ?? 0,
+          ),
+        );
+      for (final c in sorted.take(30)) {
+        final title = (c['title'] ?? c['name']) as String?;
+        if (title == null || title.isEmpty) continue;
+        final poster = c['poster_path'] as String?;
+        works.add(
+          PersonWork(
+            title: title,
+            cover: (poster != null && poster.isNotEmpty)
+                ? '$_img/w342$poster'
+                : null,
+            subtitle: _tmdbRole(c),
+          ),
+        );
+      }
+    }
+    final profile = person['profile_path'] as String?;
+    return PersonProfile(
+      name: name,
+      photo: (profile != null && profile.isNotEmpty)
+          ? '$_img/w300$profile'
+          : null,
+      description: (person['biography'] as String?)?.trim().isEmpty ?? true
+          ? null
+          : (person['biography'] as String).trim(),
+      subtitle: person['known_for_department'] as String?,
+      works: works,
+    );
+  }
+
+  Future<Map<String, dynamic>?> _get(String url) async {
+    try {
+      final res = await _dio.get<dynamic>(
+        url,
+        options: Options(validateStatus: (s) => s != null && s < 500),
+      );
+      final data = res.data;
+      if (data is Map) return Map<String, dynamic>.from(data);
+    } catch (_) {}
+    return null;
+  }
+
+  // ── Text helpers ────────────────────────────────────────────────────────────
+
+  /// TMDB never says Main or Supporting — the closest it gives is billing
+  /// `order` (position in the credits), so top-billed reads as Main and the
+  /// rest as Supporting. The played character's name is kept after it, so
+  /// nothing shown today is lost; a credit with no order keeps today's
+  /// name-only line exactly.
+  static String? _tmdbRole(Map c) {
+    final played = c['character'] as String?;
+    final hasName = played != null && played.isNotEmpty;
+    final order = (c['order'] as num?)?.toInt();
+    if (order == null) return hasName ? played : null;
+    final role = order <= 2 ? 'Main' : 'Supporting';
+    return hasName ? '$role · $played' : role;
+  }
+
+  static String? _titleCase(String? s) {
+    if (s == null || s.isEmpty) return null;
+    final t = s.replaceAll('_', ' ').toLowerCase();
+    return t[0].toUpperCase() + t.substring(1);
+  }
+
+  /// Strip AniList's light HTML/markdown so the bio renders as plain text.
+  static String? _plain(String? s) {
+    if (s == null || s.trim().isEmpty) return null;
+    var out = s
+        .replaceAll(RegExp(r'<br\s*/?>', caseSensitive: false), '\n')
+        .replaceAll(RegExp(r'<[^>]+>'), '')
+        .replaceAll(RegExp(r'~!|!~'), '') // AniList spoiler markers
+        .replaceAll('__', '')
+        .replaceAll(RegExp(r'\n{3,}'), '\n\n')
+        .trim();
+    return out.isEmpty ? null : out;
+  }
 }

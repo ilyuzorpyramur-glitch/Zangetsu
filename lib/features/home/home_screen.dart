@@ -89,6 +89,8 @@ import '../../core/zmode/source_matcher.dart';
 import '../../core/zmode/metadata_repository.dart';
 import '../../core/zmode/playback_resolver.dart';
 import '../../core/zmode/zmode_ids.dart';
+import '../../core/zmode/zmode_module.dart';
+import '../shell/mode_bar.dart';
 import 'cubit/home_cubit.dart';
 import 'cubit/home_rows_composer.dart';
 import 'home_screen_tv.dart';
@@ -861,6 +863,16 @@ class _HomeViewState extends State<_HomeView> {
             ),
           ];
 
+          final nsfwChip = StreamBuilder<ContentMode>(
+            stream: sl<ContentModeCubit>().stream,
+            initialData: sl<ContentModeCubit>().state,
+            builder: (_, snap) => (snap.data?.isNsfw ?? false)
+                ? const Padding(
+                    padding: EdgeInsetsDirectional.only(end: 8),
+                    child: NsfwSectionChip(),
+                  )
+                : const SizedBox.shrink(),
+          );
           return Padding(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
             child: splitEdgeHeader
@@ -868,7 +880,7 @@ class _HomeViewState extends State<_HomeView> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Row(children: [const Spacer(), ...actions]),
+                      Row(children: [nsfwChip, const Spacer(), ...actions]),
                       ValueListenableBuilder<int>(
                         valueListenable: ZModePrefs.revision,
                         builder: (context, _, _) {
@@ -901,6 +913,7 @@ class _HomeViewState extends State<_HomeView> {
                   )
                 : Row(
                     children: [
+                      nsfwChip,
                       const Spacer(),
                       const _IncognitoChip(),
                       ...actions,
@@ -1160,6 +1173,9 @@ class _HomeViewState extends State<_HomeView> {
     LocalContinueHomeRow() => throw StateError(
       'Continue is rendered as a sliver',
     ),
+    // Streaming-service shelves belong to the server catalogue this build no
+    // longer has; the row type stays for the persisted layout.
+    StreamingServicesHomeRow() => const SizedBox.shrink(),
     ProviderHomeRow(:final section) => _sectionRow(section),
     TrackerContinueHomeRow(:final items, :final trackerName) =>
       TrackerContinueSection(
@@ -1316,7 +1332,16 @@ class _HomeViewState extends State<_HomeView> {
       context,
       MaterialPageRoute(
         builder: (_) =>
-            HistoryScreen(initialIndex: sl<ContentModeCubit>().state.index),
+            HistoryScreen(
+              initialIndex: switch (sl<ContentModeCubit>().state) {
+                ContentMode.manga ||
+                ContentMode.hentai ||
+                ContentMode.comics ||
+                ContentMode.pornComics => 1,
+                ContentMode.novel || ContentMode.book => 2,
+                _ => 0,
+              },
+            ),
       ),
     ).then((_) {
       if (mounted) setState(() {});
@@ -1369,7 +1394,10 @@ class _HomeViewState extends State<_HomeView> {
                 }
               : null,
           filterKind: section.more?.sourceId == ZmodeIds.sourceId
-              ? ZKind.anime
+              ? browseKindFor(
+                  sl<ContentModeCubit>().state,
+                  ZModePrefs.streamKind,
+                )
               : null,
           // The grid starts from the row's own question, so the filter sheet
           // shows «Формат: Фильмы» on the films row instead of "anything", and
@@ -1521,6 +1549,12 @@ class _HomeViewState extends State<_HomeView> {
                           // The drama tab is our own catalogue, like hentai:
                           // there is no installed source it could lack.
                           ContentMode.dorama => false,
+                          // An 18+ video/clip or a comic card comes from our
+                          // catalogue too; the reader/player is bundled.
+                          ContentMode.hentaiVideo => false,
+                          ContentMode.porn => false,
+                          ContentMode.comics => false,
+                          ContentMode.pornComics => false,
                           ContentMode.novel => !sourceIdMatchesContentMode(
                             activeId,
                             ContentMode.novel,
@@ -1969,6 +2003,10 @@ class _NoSourcesGuide extends StatelessWidget {
       ContentMode.dorama => (Icons.theater_comedy_outlined, 'dramas'),
       ContentMode.manga => (Icons.auto_stories_rounded, 'manga'),
       ContentMode.hentai => (Icons.local_fire_department_rounded, 'hentai'),
+      ContentMode.hentaiVideo => (Icons.animation_rounded, 'hentai'),
+      ContentMode.porn => (Icons.explicit_rounded, 'videos'),
+      ContentMode.comics => (Icons.auto_stories_rounded, 'comics'),
+      ContentMode.pornComics => (Icons.import_contacts_rounded, 'comics'),
       ContentMode.novel => (Icons.menu_book_rounded, 'novels'),
       ContentMode.book => (Icons.library_books_rounded, 'books'),
     };

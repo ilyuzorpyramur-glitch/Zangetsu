@@ -21,6 +21,26 @@ ContentMode libraryKindForTracker(Tracker? tracker, ContentMode preferred) {
   return kinds.contains(preferred) ? preferred : kinds.first;
 }
 
+/// The three group tabs of My List, narrowed to what a tracker actually holds:
+/// its video list, its reading lists, or both. The own list always shows all
+/// three — an empty one says so rather than hiding where the titles went.
+List<ContentGroup> libraryGroupsForTracker(Tracker? tracker) => [
+  for (final group in ContentGroup.values)
+    if (tracker == null ||
+        (group == ContentGroup.moviesTv
+            ? trackerSupportsVideo(tracker)
+            : tracker.supportsReading))
+      group,
+];
+
+/// The group a list opens on: the one holding [preferred], else the first the
+/// tracker has.
+ContentGroup libraryGroupForTracker(Tracker? tracker, ContentMode preferred) {
+  final groups = libraryGroupsForTracker(tracker);
+  final wanted = contentGroupOf(preferred);
+  return groups.contains(wanted) ? wanted : groups.first;
+}
+
 /// Picks one entry from the already-filtered library view, or null when it is
 /// empty. The optional [random] keeps the choice deterministic in tests.
 T? pickRandomLibraryEntry<T>(List<T> entries, {Random? random}) {

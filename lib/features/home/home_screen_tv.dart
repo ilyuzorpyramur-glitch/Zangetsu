@@ -723,6 +723,10 @@ class _HomeScreenTvState extends State<HomeScreenTv> {
             ),
             ContentMode.hentai => false,
             ContentMode.dorama => false,
+            ContentMode.hentaiVideo => false,
+            ContentMode.porn => false,
+            ContentMode.comics => false,
+            ContentMode.pornComics => false,
             ContentMode.novel => !sourceIdMatchesContentMode(
               activeId,
               ContentMode.novel,
@@ -1120,6 +1124,10 @@ class _TvNoSourcesGuide extends StatelessWidget {
       ContentMode.dorama => (Icons.theater_comedy_outlined, 'dramas'),
       ContentMode.manga => (Icons.auto_stories_rounded, 'manga'),
       ContentMode.hentai => (Icons.local_fire_department_rounded, 'hentai'),
+      ContentMode.hentaiVideo => (Icons.animation_rounded, 'hentai'),
+      ContentMode.porn => (Icons.explicit_rounded, 'videos'),
+      ContentMode.comics => (Icons.auto_stories_rounded, 'comics'),
+      ContentMode.pornComics => (Icons.import_contacts_rounded, 'comics'),
       ContentMode.novel => (Icons.menu_book_rounded, 'novels'),
       ContentMode.book => (Icons.library_books_rounded, 'books'),
     };

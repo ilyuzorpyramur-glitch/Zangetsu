@@ -1,11 +1,13 @@
 import 'dart:async';
 
+import '../auth/auth_cubit.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../core/tracker/tracker_item_url.dart';
 import '../../core/zmode/metadata_provider_prefs.dart';
+import '../../core/app_config.dart';
 import '../../core/app_mode.dart';
 import '../../core/di/injector.dart';
 import '../../core/mode/content_mode.dart';
@@ -43,7 +45,6 @@ import '../../core/models/provider_info.dart';
 import '../../core/ui/states.dart';
 import '../../core/ui/tracker_entry_sheet.dart';
 import '../../core/ui/tracker_badge.dart';
-import '../auth/auth_cubit.dart';
 import '../auth/auth_screens.dart';
 import '../detail/detail_screen.dart';
 import 'cubit/my_list_cubit.dart';
@@ -462,7 +463,7 @@ class _MyListViewState extends State<_MyListView> with WidgetsBindingObserver {
         // avatar did not — it says the same thing in less space and reads.
         final who = active?.viewerName;
         final title = active == null
-            ? 'Zangetsu List'
+            ? kAppName
             : (who == null || who.isEmpty
                   ? active.displayName
                   : '${active.displayName} · $who');
@@ -471,11 +472,16 @@ class _MyListViewState extends State<_MyListView> with WidgetsBindingObserver {
         final subtitle = active == null
             ? l10n.yourSavedTitles
             : switch (_selectedKind(context)) {
-                ContentMode.manga || ContentMode.hentai => l10n.yourSavedMangaList,
+                ContentMode.manga ||
+                ContentMode.hentai ||
+                ContentMode.comics ||
+                ContentMode.pornComics => l10n.yourSavedMangaList,
                 ContentMode.novel => l10n.yourSavedNovelList,
                 ContentMode.book => l10n.yourSavedBookList,
-                ContentMode.anime || ContentMode.dorama =>
-                  l10n.yourSavedAnimeList,
+                ContentMode.anime ||
+                ContentMode.dorama ||
+                ContentMode.hentaiVideo ||
+                ContentMode.porn => l10n.yourSavedAnimeList,
               };
         return Padding(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
@@ -555,7 +561,7 @@ class _MyListViewState extends State<_MyListView> with WidgetsBindingObserver {
                     const SizedBox(width: 8),
                     _pillIcon(
                       Icons.swap_horiz_rounded,
-                      'Switch tracker',
+                      l10n.switchTracker,
                       () => _openTrackerSwitch(context),
                       active: active != null,
                     ),
@@ -697,7 +703,7 @@ class _MyListViewState extends State<_MyListView> with WidgetsBindingObserver {
                     size: 18,
                   )
                 : null,
-            child: Text(listSortLabel(option)),
+            child: Text(listSortLabel(context.l10n, option)),
           ),
       ],
       builder: (context, controller, _) => IconButton(
@@ -994,16 +1000,22 @@ class _MyListViewState extends State<_MyListView> with WidgetsBindingObserver {
         : (widget.pinnedKind ?? sl<ContentModeCubit>().state),
   );
 
+  /// The three group tabs of the list: Movies/TV, Manga/Comics, Novels/Books.
+  ///
+  /// Ten kind tabs put the whole section row on this screen and cut every
+  /// label off; the groups filter the same saved titles by provider type, so
+  /// nothing saved is lost or has to be re-added — an old entry lands in its
+  /// group on its own.
   Widget _kindTabs(BuildContext context) {
-    final kinds = libraryKindsForTracker(
-      context.read<TrackerListCubit>().state.tracker,
-    );
-    final selected = _selectedKind(context);
+    final tracker = context.read<TrackerListCubit>().state.tracker;
+    final groups = libraryGroupsForTracker(tracker);
+    final selectedKind = _selectedKind(context);
+    final selected = libraryGroupForTracker(tracker, selectedKind);
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 2, 16, 10),
       child: LayoutBuilder(
         builder: (context, c) {
-          final segW = (c.maxWidth - 8) / kinds.length;
+          final segW = (c.maxWidth - 8) / groups.length;
           return Container(
             height: 46,
             padding: const EdgeInsets.all(4),
@@ -1018,12 +1030,12 @@ class _MyListViewState extends State<_MyListView> with WidgetsBindingObserver {
                   duration: const Duration(milliseconds: 220),
                   curve: Curves.easeOutCubic,
                   alignment: Alignment(
-                    kinds.length == 1
+                    groups.length == 1
                         ? 0
                         : -1 +
                               2 *
-                                  (kinds.indexOf(selected) /
-                                      (kinds.length - 1)),
+                                  (groups.indexOf(selected) /
+                                      (groups.length - 1)),
                     0,
                   ),
                   child: Container(
@@ -1036,12 +1048,13 @@ class _MyListViewState extends State<_MyListView> with WidgetsBindingObserver {
                 ),
                 Row(
                   children: [
-                    for (final k in kinds)
+                    for (final g in groups)
                       Expanded(
                         child: GestureDetector(
                           behavior: HitTestBehavior.opaque,
                           onTap: () => setState(() {
-                            if (selected.isReading != k.isReading) {
+                            final k = g.defaultMode;
+                            if (selectedKind.isReading != k.isReading) {
                               _customListFilter = null;
                             }
                             _kind = k;
@@ -1050,11 +1063,13 @@ class _MyListViewState extends State<_MyListView> with WidgetsBindingObserver {
                           }),
                           child: Center(
                             child: Text(
-                              contentModeLabel(context.l10n, k),
+                              contentGroupLabel(context.l10n, g),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                               style: AppText.body.copyWith(
                                 fontSize: 13.5,
                                 fontWeight: FontWeight.w700,
-                                color: selected == k
+                                color: g == selected
                                     ? Colors.white
                                     : AppColors.textSecondary,
                               ),
@@ -1228,12 +1243,21 @@ class _MyListViewState extends State<_MyListView> with WidgetsBindingObserver {
     // Narrow by mode FIRST: the status tabs' counts and which tabs even appear
     // are both derived from this, so counting raw `entries` showed anime totals
     // (and anime-only status tabs) while in manga/novel mode.
-    // The kind tab decides, not the app's current mode — the point of the
-    // tabs is seeing all three without leaving the mode you're browsing in.
-    // A tracker screen has no tabs and keeps following the app mode.
-    final mode = _selectedKind(context);
+    // The group tab decides, not the app's current section — the point of the
+    // tabs is seeing all three groups without leaving the section you're
+    // browsing in. Filtering by the GROUP (not the section it opens on) is
+    // what keeps every video title visible even when the app was left on
+    // «Порно» or «Дорамы»: those sections match only the movie type, while the
+    // group covers anime and movie alike. A tracker screen has no tabs and
+    // keeps following the app mode.
+    final selectedKind = _selectedKind(context);
+    final group = libraryGroupForTracker(
+      context.read<TrackerListCubit>().state.tracker,
+      selectedKind,
+    );
+    final mode = group.defaultMode;
     final modeEntries = live
-        .where((e) => mode.matchesProvider(e.item.type))
+        .where((e) => group.matchesProvider(e.item.type))
         .toList();
 
     final presentStatuses = tabOrder
@@ -1288,7 +1312,7 @@ class _MyListViewState extends State<_MyListView> with WidgetsBindingObserver {
       // under Manga and Novel as an empty tab.
       if (isMyList)
         for (final c in (_cats?.all() ?? const <ListCategory>[]).where(
-          _categoryFitsKind(categoryCounts),
+          _categoryFitsKind(categoryCounts, mode),
         ))
           LibraryTab(
             id: 'cat:${c.id}',
@@ -1571,7 +1595,11 @@ class _MyListViewState extends State<_MyListView> with WidgetsBindingObserver {
         .where((c) => c.id == id)
         .map((c) => c.kind)
         .firstOrNull;
-    if (made != null && made != k.name) _categoryFilter = null;
+    final madeMode = contentModeNamed(made);
+    if (madeMode != null &&
+        contentGroupOf(madeMode) != contentGroupOf(k)) {
+      _categoryFilter = null;
+    }
   }
 
   /// Whether [c] earns a tab for the kind currently on screen.
@@ -1585,13 +1613,23 @@ class _MyListViewState extends State<_MyListView> with WidgetsBindingObserver {
   /// they are empty everywhere. That last rule is why a new category used to
   /// appear in all three modes, and it is left alone here so the categories
   /// already on people's devices do not look deleted from two of them.
-  bool Function(ListCategory) _categoryFitsKind(Map<String, int> counts) {
+  bool Function(ListCategory) _categoryFitsKind(
+    Map<String, int> counts,
+    ContentMode mode,
+  ) {
     final cats = _cats;
     return (c) {
       if (cats == null) return false;
       if (_categoryFilter == c.id) return true;
       final madeIn = c.kind;
-      if (madeIn != null) return madeIn == _kind.name;
+      if (madeIn != null) {
+        // Compare the group, not the exact section: a category made under
+        // «Хентай манга» is a manga category and must stay reachable now that
+        // one group tab covers every manga/comics section.
+        final made = contentModeNamed(madeIn);
+        return made != null &&
+            contentGroupOf(made) == contentGroupOf(mode);
+      }
       if ((counts[c.id] ?? 0) > 0) return true;
       return (_categoryCounts?.total(c.id) ?? 0) == 0;
     };
@@ -1600,40 +1638,6 @@ class _MyListViewState extends State<_MyListView> with WidgetsBindingObserver {
   // ── Empty / sign-in ────────────────────────────────────────────────────────
 
   Widget _empty(BuildContext context) {
-    final auth = context.watch<AuthCubit>().state;
-    if (!auth.isLoggedIn) {
-      return Center(
-        child: Padding(
-          padding: const EdgeInsets.all(32),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Icon(
-                Icons.bookmark_outline,
-                size: 56,
-                color: AppColors.textTertiary,
-              ),
-              const SizedBox(height: 16),
-              Text(
-                context.l10n.signInToBuildYourList,
-                style: AppText.body,
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 20),
-              SizedBox(
-                width: 180,
-                child: PrimaryButton(
-                  label: context.l10n.signIn,
-                  onPressed: () => Navigator.of(context).push(
-                    MaterialPageRoute(builder: (_) => const LoginScreen()),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      );
-    }
     return EmptyState(
       icon: Icons.bookmark_outline,
       message: myListEmptyMessage(context.l10n, sl<ContentModeCubit>().state),
@@ -1648,10 +1652,15 @@ class _MyListViewState extends State<_MyListView> with WidgetsBindingObserver {
 String myListFilteredEmptyMessage(AppLocalizations l10n, ContentMode mode) =>
     switch (mode) {
       ContentMode.anime => l10n.nothingHereInThisFilter,
-      ContentMode.manga || ContentMode.hentai => l10n.noMangaHereInThisFilter,
+      ContentMode.manga ||
+      ContentMode.hentai ||
+      ContentMode.comics ||
+      ContentMode.pornComics => l10n.noMangaHereInThisFilter,
       ContentMode.novel => l10n.noNovelsHereInThisFilter,
       ContentMode.book => l10n.noBooksHereInThisFilter,
-      ContentMode.dorama => l10n.nothingHereInThisFilter,
+      ContentMode.dorama ||
+      ContentMode.hentaiVideo ||
+      ContentMode.porn => l10n.nothingHereInThisFilter,
     };
 
 /// EmptyState message for a genuinely empty My List (nothing saved yet, of
@@ -1659,8 +1668,13 @@ String myListFilteredEmptyMessage(AppLocalizations l10n, ContentMode mode) =>
 String myListEmptyMessage(AppLocalizations l10n, ContentMode mode) =>
     switch (mode) {
       ContentMode.anime => l10n.titlesYouAddAppearHere,
-      ContentMode.manga || ContentMode.hentai => l10n.mangaYouAddAppearHere,
+      ContentMode.manga ||
+      ContentMode.hentai ||
+      ContentMode.comics ||
+      ContentMode.pornComics => l10n.mangaYouAddAppearHere,
       ContentMode.novel => l10n.novelsYouAddAppearHere,
       ContentMode.book => l10n.booksYouAddAppearHere,
-      ContentMode.dorama => l10n.titlesYouAddAppearHere,
+      ContentMode.dorama ||
+      ContentMode.hentaiVideo ||
+      ContentMode.porn => l10n.titlesYouAddAppearHere,
     };

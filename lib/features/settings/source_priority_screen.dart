@@ -300,7 +300,7 @@ class _SourcePriorityScreenState extends State<SourcePriorityScreen> {
               ),
               _iconButton(
                 icon: Icons.add_rounded,
-                semanticLabel: 'Try more sources',
+                semanticLabel: context.l10n.tryMoreSources,
                 onTap: () => _setCap(kind, _cap + 1),
               ),
             ],

@@ -3,6 +3,7 @@ import 'package:dio/dio.dart';
 import '../metadata/tmdb.dart';
 import '../error/network_failure.dart';
 import 'schedule_models.dart';
+import '../zmode/simkl_catalogue.dart';
 
 /// Maps a TMDB results array to entries; drops title-less or poster-and-date-less rows.
 List<ComingSoonEntry> parseTmdbResults(List<dynamic> results,
@@ -68,6 +69,10 @@ List<ComingSoonEntry> parseSimklCalendar(List<dynamic> rows,
     // The calendar carries every id too, and it's a few hundred rows of
     // things about to air — exactly what people open. Costs nothing to keep,
     // saves a lookup when one of them is tapped.
+    SimklCatalogue.rememberSimklId(
+      tmdbId,
+      ids is Map ? (ids['simkl_id'] ?? ids['simkl']) : null,
+    );
 
     final title = (raw['title'] as String? ?? '').trim();
     if (title.isEmpty) continue;
@@ -181,8 +186,6 @@ class ComingSoonService {
   bool lastFailureOffline = false;
 
   Future<List<ComingSoonEntry>> upcoming() async {
-    // Skeleton build: coming-soon came from TMDB/Simkl, both removed.
-    return const [];
     lastFailureOffline = false;
     final cached = _cache;
     if (cached != null && DateTime.now().difference(_cachedAt!) < _cacheTtl) {
