@@ -14,6 +14,7 @@ import 'package:media_kit/media_kit.dart';
 import 'package:media_kit_video/media_kit_video.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../../core/i18n/episode_ru.dart';
 import '../../core/i18n/meta_ru.dart';
 import '../../core/i18n/title_ru.dart';
 import '../../core/zmode/season_chain.dart';
@@ -154,7 +155,10 @@ part 'detail_skeleton.dart';
 
 part 'detail_screen_tv.dart';
 
-Future<void> _changeEpisodeVersion(BuildContext context, String category) async {
+Future<void> _changeEpisodeVersion(
+  BuildContext context,
+  String category,
+) async {
   final switched = await context.read<DetailCubit>().setCategory(category);
   if (!switched && context.mounted) {
     showAppToast(context, context.l10n.somethingWentWrong);
@@ -392,7 +396,12 @@ SearchScreen detailTitleSearchScreen({
 );
 
 class DetailScreen extends StatelessWidget {
-  const DetailScreen({super.key, required this.item, this.prefer, this.autoPlay = false});
+  const DetailScreen({
+    super.key,
+    required this.item,
+    this.prefer,
+    this.autoPlay = false,
+  });
   final MediaItem item;
 
   /// Start playback as soon as the episode list is resolved. Used by the
@@ -562,7 +571,11 @@ class _DetailViewState extends State<_DetailView>
     final old = _tabController;
     if (old != null && old.length == count) return;
     final index = old == null ? 0 : old.index.clamp(0, count - 1);
-    _tabController = TabController(length: count, vsync: this, initialIndex: index);
+    _tabController = TabController(
+      length: count,
+      vsync: this,
+      initialIndex: index,
+    );
     _tabCount = count;
     if (old != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) => old.dispose());
@@ -1492,7 +1505,8 @@ class _DetailViewState extends State<_DetailView>
     // 403. The site's own embed player does play, and the app already carries
     // a native WebView for source pages — open that instead of a doomed
     // player attempt. The card, its metadata and the catalogue stay ours.
-    if (index >= 0 && index < episodes.length &&
+    if (index >= 0 &&
+        index < episodes.length &&
         (episodes[index].url.startsWith('eporner://'))) {
       final id = episodes[index].url.split('/').last;
       if (id.isNotEmpty && !id.startsWith('http')) {
@@ -1807,8 +1821,10 @@ class _DetailViewState extends State<_DetailView>
         }
       }
       if (found) {
-        fraction =
-            ((index + permille / 1000) / chapters.length).clamp(0.0, 1.0);
+        fraction = ((index + permille / 1000) / chapters.length).clamp(
+          0.0,
+          1.0,
+        );
       }
     }
     Navigator.of(context).push(
@@ -1897,9 +1913,9 @@ class _DetailViewState extends State<_DetailView>
 
   /// Push the in-app trailer player — a direct mp4 from our catalogue.
   void _openTrailer(String video) {
-    Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => TrailerScreen(videoUrl: video)),
-    );
+    Navigator.of(
+      context,
+    ).push(MaterialPageRoute(builder: (_) => TrailerScreen(videoUrl: video)));
   }
 
   /// Netflix-style download label for the FIRST episode of the current season,
@@ -2637,7 +2653,6 @@ class _DetailViewState extends State<_DetailView>
     if (statusStr.isNotEmpty) metaParts.add(statusStr);
     final metaLine = metaParts.take(3).join('  ·  ');
 
-
     // ── Starring / Creators (Genres fallback) muted lines ───────────────────
     // Prefer enriched cast (AniList/TMDB) when available, else the provider's.
     final castNames = state.cast.isNotEmpty
@@ -2865,8 +2880,12 @@ class _DetailViewState extends State<_DetailView>
                     loading: false,
                     label: 'Слушать',
                     icon: Icons.headphones_rounded,
-                    onPressed: () =>
-                        _openAudiobook(audioRef, eps, detail, _readingSourceId(detail)),
+                    onPressed: () => _openAudiobook(
+                      audioRef,
+                      eps,
+                      detail,
+                      _readingSourceId(detail),
+                    ),
                   ),
                 ),
             ],
@@ -2884,70 +2903,64 @@ class _DetailViewState extends State<_DetailView>
             curve: Curves.easeOut,
             alignment: Alignment.topCenter,
             child: Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 18, 16, 0),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        if ((cleanSynopsis(detail.description) ?? '').isNotEmpty)
-                          _Description(
-                            text: cleanSynopsis(detail.description) ?? '',
-                            malId: detail.malId,
-                            tmdbId: detail.tmdbId,
-                            tmdbIsTv: detail.tmdbIsTv,
-                            expanded: _descOpen,
-                            onToggle: () => setState(
-                              () => _descOpen = !_descOpen,
-                            ),
-                          )
-                        else
-                          GestureDetector(
-                            onTap: () =>
-                                setState(() => _descOpen = !_descOpen),
-                            behavior: HitTestBehavior.opaque,
-                            child: Text(
-                              _descOpen ? 'Свернуть' : 'Подробнее',
-                              style: AppText.caption.copyWith(
-                                color: AppColors.accent,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                          ),
-                        if (_descOpen) ...[
-                          const SizedBox(height: 8),
-                          DetailsCard(
-                            statusStr: statusStr,
-                            reading: isReading,
-                            genres: detail.genres,
-                            studios: detail.studios,
-                            studioCredits: detail.studioCredits,
-                            authorPeople: detail.authorPeople,
-                            episodeCount: eps.length,
-                            isMovie: detail.isFilm,
-                            year: detail.year,
-                            detail: detail,
-                            onOpenPerson: (ref) => Navigator.of(context).push(
-                              PersonPage.route(
-                                ref,
-                                sourceId: widget.item.sourceId,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: 12),
-                          GestureDetector(
-                            onTap: () => setState(() => _descOpen = false),
-                            behavior: HitTestBehavior.opaque,
-                            child: Text(
-                              'Свернуть',
-                              style: AppText.caption.copyWith(
-                                color: AppColors.accent,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ],
+              padding: const EdgeInsets.fromLTRB(16, 18, 16, 0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if ((cleanSynopsis(detail.description) ?? '').isNotEmpty)
+                    _Description(
+                      text: cleanSynopsis(detail.description) ?? '',
+                      malId: detail.malId,
+                      tmdbId: detail.tmdbId,
+                      tmdbIsTv: detail.tmdbIsTv,
+                      expanded: _descOpen,
+                      onToggle: () => setState(() => _descOpen = !_descOpen),
+                    )
+                  else
+                    GestureDetector(
+                      onTap: () => setState(() => _descOpen = !_descOpen),
+                      behavior: HitTestBehavior.opaque,
+                      child: Text(
+                        _descOpen ? 'Свернуть' : 'Подробнее',
+                        style: AppText.caption.copyWith(
+                          color: AppColors.accent,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
                     ),
-                  ),
+                  if (_descOpen) ...[
+                    const SizedBox(height: 8),
+                    DetailsCard(
+                      statusStr: statusStr,
+                      reading: isReading,
+                      genres: detail.genres,
+                      studios: detail.studios,
+                      studioCredits: detail.studioCredits,
+                      authorPeople: detail.authorPeople,
+                      episodeCount: eps.length,
+                      isMovie: detail.isFilm,
+                      year: detail.year,
+                      detail: detail,
+                      onOpenPerson: (ref) => Navigator.of(context).push(
+                        PersonPage.route(ref, sourceId: widget.item.sourceId),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    GestureDetector(
+                      onTap: () => setState(() => _descOpen = false),
+                      behavior: HitTestBehavior.opaque,
+                      child: Text(
+                        'Свернуть',
+                        style: AppText.caption.copyWith(
+                          color: AppColors.accent,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
           ),
         ),
 

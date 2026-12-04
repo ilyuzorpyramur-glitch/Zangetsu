@@ -1342,7 +1342,7 @@ class _TvEpisodeListState extends State<_TvEpisodeList> {
       );
     } else {
       listView = ListenableBuilder(
-        listenable: MetaRu.instance,
+        listenable: EpisodeRu.instance,
         builder: (context, _) => ListView.builder(
           padding: const EdgeInsets.only(bottom: 32),
           itemCount: visible.length,
@@ -1370,10 +1370,12 @@ class _TvEpisodeListState extends State<_TvEpisodeList> {
                 : ep.title;
             // Episode names arrive in English from AniList/TMDB/AniZip: queue
             // the machine translation so the row turns Russian when it lands.
-            if (displayTitle.isNotEmpty) MetaRu.instance.request(displayTitle);
+            if (displayTitle.isNotEmpty) {
+              EpisodeRu.instance.request(displayTitle);
+            }
             final translated = displayTitle.isEmpty
                 ? ''
-                : MetaRu.instance.text(displayTitle);
+                : EpisodeRu.instance.text(displayTitle);
             final heading = translated.isNotEmpty
                 ? '$epNum. $translated'
                 : 'Серия $epNum';
@@ -1468,10 +1470,10 @@ Future<void> showTvEpisodeDescriptionDialog(
   final srcTitle = (displayTitle ?? ep.title).trim();
   final titleText =
       episodeDisplayTitle(ep, sourceTitle: srcTitle, number: epNum) ?? '';
-  if (titleText.isNotEmpty) MetaRu.instance.request(titleText);
+  if (titleText.isNotEmpty) EpisodeRu.instance.request(titleText);
   final translatedTitle = titleText.isEmpty
       ? ''
-      : MetaRu.instance.text(titleText);
+      : EpisodeRu.instance.text(titleText);
   final genericLabel = l10n.episodeLabel(epNum);
   final heading =
       translatedTitle.isNotEmpty &&
@@ -1483,7 +1485,7 @@ Future<void> showTvEpisodeDescriptionDialog(
       : l10n.noDescriptionAvailable;
   // Episode synopses ship in English; the machine translation runs on top of
   // them as well as on the names.
-  MetaRu.instance.request(desc);
+  EpisodeRu.instance.request(desc);
 
   return showDialog<void>(
     context: context,
@@ -1523,7 +1525,7 @@ class _TvEpisodeDescriptionDialogState
     final height = MediaQuery.sizeOf(context).height * 0.65;
 
     return ListenableBuilder(
-      listenable: MetaRu.instance,
+      listenable: EpisodeRu.instance,
       builder: (context, _) => Dialog(
         backgroundColor: AppColors.surface,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
@@ -1554,7 +1556,7 @@ class _TvEpisodeDescriptionDialogState
                 const SizedBox(height: 10),
                 Expanded(
                   child: _TvSynopsisScroll(
-                    description: MetaRu.instance.text(widget.description),
+                    description: EpisodeRu.instance.text(widget.description),
                     onReachEnd: () => _closeFocus.requestFocus(),
                   ),
                 ),

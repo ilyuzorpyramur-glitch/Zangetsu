@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 
+import '../../core/models/media_item.dart' show normalizeTitle;
 import '../../core/schedule/schedule_models.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text.dart';
@@ -19,18 +20,31 @@ String _fmtTime(DateTime d, String locale) => DateFormat.jm(locale).format(d);
 ) {
   final diff = airs.difference(now);
   if (diff.isNegative) {
-    return (text: l10n.scheduleAired, bg: Colors.black54, fg: AppColors.textSecondary);
+    return (
+      text: l10n.scheduleAired,
+      bg: Colors.black54,
+      fg: AppColors.textSecondary,
+    );
   }
   if (diff.inMinutes < 60) {
     return (text: l10n.scheduleSoon, bg: AppColors.accent, fg: Colors.white);
   }
   if (diff.inHours < 24) {
-    return (text: l10n.scheduleInHours(diff.inHours), bg: Colors.black54, fg: Colors.white);
+    return (
+      text: l10n.scheduleInHours(diff.inHours),
+      bg: Colors.black54,
+      fg: Colors.white,
+    );
   }
-  return (text: l10n.scheduleInDays(diff.inDays), bg: Colors.black54, fg: Colors.white);
+  return (
+    text: l10n.scheduleInDays(diff.inDays),
+    bg: Colors.black54,
+    fg: Colors.white,
+  );
 }
 
-String _monthDay(DateTime d, String locale) => DateFormat.yMMMd(locale).format(d);
+String _monthDay(DateTime d, String locale) =>
+    DateFormat.yMMMd(locale).format(d);
 
 /// TV Schedule: D-pad "New & Hot" — focusable top chips (Anime / Movies & TV /
 /// My List), a day-chip row for the anime tabs, and a horizontal rail of big
@@ -94,20 +108,16 @@ class _ScheduleScreenTvState extends State<ScheduleScreenTv> {
                     onTap: () => setState(() => _tab = 1),
                     child: _Chip(label: l10n.moviesTV, selected: _tab == 1),
                   ),
-                  const SizedBox(width: 12),
-                  TvFocusable(
-                    variant: TvFocusVariant.float,
-                    scale: 1.0,
-                    borderRadius: 20,
-                    onTap: () => setState(() => _tab = 2),
-                    child: _Chip(label: l10n.myList, selected: _tab == 2),
-                  ),
                 ],
               ),
             ),
             const SizedBox(height: 16),
             if (showDays) ...[
-              _DayChipRow(days: days, selectedDay: _selectedDay, onSelect: (d) => setState(() => _selectedDay = d)),
+              _DayChipRow(
+                days: days,
+                selectedDay: _selectedDay,
+                onSelect: (d) => setState(() => _selectedDay = d),
+              ),
               const SizedBox(height: 8),
             ],
             Expanded(child: _body(state)),
@@ -120,18 +130,25 @@ class _ScheduleScreenTvState extends State<ScheduleScreenTv> {
   Widget _body(ScheduleState state) {
     final l10n = context.l10n;
     if (_tab == 1) {
+      // Owner: the calendar shows every FILM, but only the anime and doramas
+      // the viewer actually follows — a TV entry survives only when its title
+      // is in the library.
+      final followed = state.followed;
+      final entries = [
+        for (final e in state.comingSoon)
+          if (!e.isTv || followed.titles.contains(normalizeTitle(e.title))) e,
+      ];
       return state.loadingSoon
           ? Center(child: CircularProgressIndicator(color: AppColors.accent))
-          : _MoviesRail(entries: state.comingSoon);
+          : _MoviesRail(entries: entries);
     }
-    final byDay = _tab == 2 ? state.myListByDay : state.airingByDay;
+    // Anime (and the dorama rail it includes) comes from the library only.
+    final byDay = state.myListByDay;
     return state.loadingAiring
         ? Center(child: CircularProgressIndicator(color: AppColors.accent))
         : _AiringRail(
             entries: byDay[_selectedDay] ?? const <AiringEntry>[],
-            emptyMessage: _tab == 2
-                ? l10n.noneOfFollowedAirOnThisDay
-                : l10n.nothingAiringOnThisDay,
+            emptyMessage: l10n.noneOfFollowedAirOnThisDay,
           );
   }
 }
@@ -145,19 +162,31 @@ class _Chip extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
     decoration: BoxDecoration(
-      color: selected ? AppColors.accent.withValues(alpha: 0.18) : AppColors.surface2,
+      color: selected
+          ? AppColors.accent.withValues(alpha: 0.18)
+          : AppColors.surface2,
       borderRadius: BorderRadius.circular(20),
-      border: Border.all(color: selected ? AppColors.accent : Colors.transparent, width: 2),
+      border: Border.all(
+        color: selected ? AppColors.accent : Colors.transparent,
+        width: 2,
+      ),
     ),
     child: Text(
       label,
-      style: AppText.headline.copyWith(color: selected ? AppColors.accent : AppColors.textSecondary, fontSize: 15),
+      style: AppText.headline.copyWith(
+        color: selected ? AppColors.accent : AppColors.textSecondary,
+        fontSize: 15,
+      ),
     ),
   );
 }
 
 class _DayChipRow extends StatelessWidget {
-  const _DayChipRow({required this.days, required this.selectedDay, required this.onSelect});
+  const _DayChipRow({
+    required this.days,
+    required this.selectedDay,
+    required this.onSelect,
+  });
   final List<DateTime> days;
   final DateTime selectedDay;
   final ValueChanged<DateTime> onSelect;
@@ -186,10 +215,7 @@ class _DayChipRow extends StatelessWidget {
                 scale: 1.0,
                 borderRadius: 20,
                 onTap: () => onSelect(d),
-                child: _Chip(
-                  label: label,
-                  selected: selected,
-                ),
+                child: _Chip(label: label, selected: selected),
               ),
             ),
           );
@@ -246,7 +272,12 @@ class _MoviesRail extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (entries.isEmpty) {
-      return Center(child: Text(context.l10n.couldnTLoadComingSoonPullToRefresh, style: AppText.caption));
+      return Center(
+        child: Text(
+          context.l10n.couldnTLoadComingSoonPullToRefresh,
+          style: AppText.caption,
+        ),
+      );
     }
     final l10n = context.l10n;
     final locale = Localizations.localeOf(context).toString();
@@ -254,7 +285,9 @@ class _MoviesRail extends StatelessWidget {
       count: entries.length,
       builder: (context, i) {
         final e = entries[i];
-        final date = e.releaseDate != null ? ' · ${_monthDay(e.releaseDate!, locale)}' : '';
+        final date = e.releaseDate != null
+            ? ' · ${_monthDay(e.releaseDate!, locale)}'
+            : '';
         return _PosterTile(
           title: e.title,
           imageUrl: e.posterUrl,
@@ -283,7 +316,10 @@ class _Rail extends StatelessWidget {
         itemCount: count,
         itemBuilder: (context, i) => Padding(
           padding: const EdgeInsetsDirectional.only(end: 16),
-          child: Align(alignment: Alignment.topCenter, child: builder(context, i)),
+          child: Align(
+            alignment: Alignment.topCenter,
+            child: builder(context, i),
+          ),
         ),
       ),
     );
@@ -343,14 +379,24 @@ class _PosterTile extends StatelessWidget {
                         ),
                       ),
                       if (imageUrl != null)
-                        Image.network(imageUrl!, fit: BoxFit.cover, errorBuilder: (_, _, _) => const SizedBox.shrink()),
+                        Image.network(
+                          imageUrl!,
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                        ),
                       if (pill != null)
                         Positioned(
                           left: 6,
                           top: 6,
                           child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
-                            decoration: BoxDecoration(color: pill!.bg, borderRadius: BorderRadius.circular(999)),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 7,
+                              vertical: 3,
+                            ),
+                            decoration: BoxDecoration(
+                              color: pill!.bg,
+                              borderRadius: BorderRadius.circular(999),
+                            ),
                             child: Text(
                               pill!.text,
                               style: AppText.caption.copyWith(
@@ -368,7 +414,12 @@ class _PosterTile extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 6),
-          Text(subtitle, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.caption.copyWith(fontSize: 11)),
+          Text(
+            subtitle,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: AppText.caption.copyWith(fontSize: 11),
+          ),
         ],
       ),
     );
