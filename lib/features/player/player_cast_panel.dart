@@ -194,8 +194,8 @@ class _CastRemotePanelState extends State<_CastRemotePanel> {
                                             color: Colors.white,
                                           ),
                                           tooltip: isPlaying
-                                              ? 'Pause'
-                                              : 'Play',
+                                              ? 'Пауза'
+                                              : 'Играть',
                                           onPressed: () => isPlaying
                                               ? castCtrl.pause()
                                               : castCtrl.play(),

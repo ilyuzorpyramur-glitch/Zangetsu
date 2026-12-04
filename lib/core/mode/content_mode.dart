@@ -93,9 +93,12 @@ bool sourceIdMatchesContentMode(String sourceId, ContentMode mode) {
   return switch (mode) {
     ContentMode.anime =>
       !sourceId.startsWith('mihon:') && !sourceId.startsWith('lnr:'),
-    // Dramas live only in our own catalogue: the server holds the MDL
-    // showcase and the Kodik/Alloha links, no third-party extension.
-    ContentMode.dorama => sourceId == 'zm',
+    // Dramas used to live only in our own catalogue. The catalogue now
+    // comes from TMDB on the phone, so playback is the ordinary video sweep:
+    // Kodik and Alloha both carry Asian dramas, and the rest of the video
+    // extensions are free to answer too.
+    ContentMode.dorama =>
+      !sourceId.startsWith('mihon:') && !sourceId.startsWith('lnr:'),
     // Our own catalogue ('zm') serves manga too: with Zangetsu Mode on the
     // reading mode must not be forced onto a third-party extension just
     // because the id does not start with 'mihon:'.

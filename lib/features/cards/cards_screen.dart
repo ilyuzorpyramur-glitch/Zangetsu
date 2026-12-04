@@ -1,8 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:media_kit/media_kit.dart';
-import 'package:media_kit_video/media_kit_video.dart';
 
 import '../../core/di/injector.dart';
 import '../../core/models/media_item.dart';
@@ -80,10 +78,7 @@ class _CardsScreenState extends State<CardsScreen> {
     if (_appending) return;
     _appending = true;
     try {
-      final list = await _deck(
-        limit: 16,
-        seed: _seed + 1 + _cards.length,
-      );
+      final list = await _deck(limit: 16, seed: _seed + 1 + _cards.length);
       if (!mounted) return;
       setState(() {
         final seen = {for (final c in _cards) c.item.id};
@@ -109,10 +104,7 @@ class _CardsScreenState extends State<CardsScreen> {
               child: Row(
                 children: [
                   Expanded(
-                    child: Text(
-                      context.l10n.cards,
-                      style: AppText.title,
-                    ),
+                    child: Text(context.l10n.cards, style: AppText.title),
                   ),
                   IconButton(
                     tooltip: context.l10n.cardsRefresh,
@@ -134,9 +126,7 @@ class _CardsScreenState extends State<CardsScreen> {
 
   Widget _body() {
     if (_loading) {
-      return Center(
-        child: CircularProgressIndicator(color: AppColors.accent),
-      );
+      return Center(child: CircularProgressIndicator(color: AppColors.accent));
     }
     if (_error != null) {
       return _Message(
@@ -156,9 +146,8 @@ class _CardsScreenState extends State<CardsScreen> {
       cards: _cards,
       onNeedMore: _append,
       onLike: _addToList,
-      onOpen: (card) => Navigator.of(context).push(
-        DetailScreen.route(card.item),
-      ),
+      onOpen: (card) =>
+          Navigator.of(context).push(DetailScreen.route(card.item)),
     );
   }
 
@@ -236,6 +225,9 @@ class _CardStackState extends State<_CardStack>
   CatalogueCard get _top => widget.cards[_index];
 
   void _advance({required bool liked}) {
+    // A refill can land between the gesture and this call; never index past
+    // the deck, or the tap that was already in flight throws.
+    if (_index >= widget.cards.length) return;
     final card = _top;
     if (liked) widget.onLike(card);
     setState(() {
@@ -265,9 +257,7 @@ class _CardStackState extends State<_CardStack>
   @override
   Widget build(BuildContext context) {
     if (_index >= widget.cards.length) {
-      return Center(
-        child: CircularProgressIndicator(color: AppColors.accent),
-      );
+      return Center(child: CircularProgressIndicator(color: AppColors.accent));
     }
     final size = MediaQuery.sizeOf(context);
     return Column(
@@ -312,7 +302,11 @@ class _CardStackState extends State<_CardStack>
                         setState(() => _drag = Offset.zero);
                       }
                     },
-                    onTap: () => widget.onOpen(_top),
+                    onTap: () {
+                      if (_index < widget.cards.length) {
+                        widget.onOpen(widget.cards[_index]);
+                      }
+                    },
                     child: Transform.translate(
                       offset: offset,
                       child: Transform.rotate(
@@ -326,7 +320,10 @@ class _CardStackState extends State<_CardStack>
                               ? (_drag.dx / (size.width * 0.28)).clamp(0.0, 1.0)
                               : 0,
                           skipHint: _drag.dx < -24
-                              ? (-_drag.dx / (size.width * 0.28)).clamp(0.0, 1.0)
+                              ? (-_drag.dx / (size.width * 0.28)).clamp(
+                                  0.0,
+                                  1.0,
+                                )
                               : 0,
                         ),
                       ),
@@ -363,64 +360,13 @@ class _CardFace extends StatefulWidget {
 }
 
 class _CardFaceState extends State<_CardFace> {
-  static const Duration _posterHold = Duration(seconds: 3);
-
-  Timer? _cut;
-  Player? _player;
-  VideoController? _controller;
-  bool _showTrailer = false;
-  bool _videoReady = false;
-  bool _muted = true;
-
-  @override
-  void initState() {
-    super.initState();
-    final url = widget.card.trailerUrl;
-    if (url != null && url.isNotEmpty) {
-      _cut = Timer(_posterHold, _startTrailer);
-    }
-  }
-
-  Future<void> _startTrailer() async {
-    final url = widget.card.trailerUrl;
-    if (!mounted || url == null) return;
-    try {
-      final player = Player(
-        configuration: const PlayerConfiguration(muted: true),
-      );
-      final controller = VideoController(player);
-      await player.open(Media(url), play: true);
-      if (!mounted) {
-        await player.dispose();
-        return;
-      }
-      setState(() {
-        _player = player;
-        _controller = controller;
-        _showTrailer = true;
-      });
-      player.stream.width.listen((_) {
-        if (mounted && !_videoReady) setState(() => _videoReady = true);
-      });
-    } catch (_) {
-      // A broken trailer keeps the poster; nothing to report to the viewer.
-    }
-  }
-
-  void _toggleMute() {
-    final player = _player;
-    if (player == null) return;
-    final next = !_muted;
-    player.setVolume(next ? 0 : 100);
-    setState(() => _muted = next);
-  }
-
-  @override
-  void dispose() {
-    _cut?.cancel();
-    unawaited(_player?.dispose() ?? Future<void>.value());
-    super.dispose();
-  }
+  /// The card is deliberately still: it used to cut to the title's trailer
+  /// three seconds after it appeared, which meant a media_kit player was
+  /// created and torn down for every card the viewer swiped past. On a phone
+  /// that opened a second native player next to the warm-up pool the detail
+  /// screen keeps, and tapping a card while its trailer was opening crashed
+  /// the app. A poster is enough for a card, and it cannot take the process
+  /// down.
 
   @override
   Widget build(BuildContext context) {
@@ -438,24 +384,6 @@ class _CardFaceState extends State<_CardFace> {
             fit: StackFit.expand,
             children: [
               _Poster(item: item),
-              if (_showTrailer && _controller != null)
-                AnimatedOpacity(
-                  opacity: _videoReady ? 1 : 0,
-                  duration: const Duration(milliseconds: 450),
-                  child: FittedBox(
-                    fit: BoxFit.cover,
-                    clipBehavior: Clip.hardEdge,
-                    child: SizedBox(
-                      width: 1280,
-                      height: 720,
-                      child: Video(
-                        controller: _controller!,
-                        controls: NoVideoControls,
-                        fill: Colors.black,
-                      ),
-                    ),
-                  ),
-                ),
               const _Shade(),
               Positioned(
                 left: 18,
@@ -466,15 +394,6 @@ class _CardFaceState extends State<_CardFace> {
                 bottom: 18 + MediaQuery.paddingOf(context).bottom,
                 child: _CardText(card: card),
               ),
-              if (_showTrailer)
-                Positioned(
-                  right: 14,
-                  top: 14,
-                  child: _GlassCircle(
-                    icon: _muted ? Icons.volume_off_rounded : Icons.volume_up_rounded,
-                    onTap: _toggleMute,
-                  ),
-                ),
               if (widget.likeHint > 0)
                 _SwipeHint(
                   label: context.l10n.cardsLike,
@@ -576,10 +495,7 @@ class _CardText extends StatelessWidget {
         ),
         if (_meta != null) ...[
           const SizedBox(height: 4),
-          Text(
-            _meta!,
-            style: AppText.caption.copyWith(color: Colors.white70),
-          ),
+          Text(_meta!, style: AppText.caption.copyWith(color: Colors.white70)),
         ],
         if (genres.isNotEmpty) ...[
           const SizedBox(height: 10),
@@ -611,7 +527,9 @@ class _CardText extends StatelessWidget {
             card.description!,
             maxLines: 4,
             overflow: TextOverflow.ellipsis,
-            style: AppText.body.copyWith(color: Colors.white.withValues(alpha: 0.86)),
+            style: AppText.body.copyWith(
+              color: Colors.white.withValues(alpha: 0.86),
+            ),
           ),
         ],
         const SizedBox(height: 12),
@@ -632,29 +550,6 @@ class _CardText extends StatelessWidget {
           ],
         ),
       ],
-    );
-  }
-}
-
-class _GlassCircle extends StatelessWidget {
-  const _GlassCircle({required this.icon, required this.onTap});
-
-  final IconData icon;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: Colors.black.withValues(alpha: 0.45),
-      shape: const CircleBorder(),
-      child: InkWell(
-        customBorder: const CircleBorder(),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(9),
-          child: Icon(icon, size: 20, color: Colors.white),
-        ),
-      ),
     );
   }
 }

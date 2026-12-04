@@ -1,4 +1,5 @@
 import '../error/exceptions.dart';
+import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart' show debugPrint;
 import 'dart:async' show unawaited;
 import '../logging/app_logger.dart';
@@ -14,6 +15,8 @@ import '../models/video_source.dart';
 import '../mode/content_mode.dart';
 import '../repository/catalogue_repository.dart';
 import '../repository/source_repository.dart';
+import 'adult_catalogue.dart';
+import 'local_manga_catalogue.dart';
 import 'anilist_catalogue.dart';
 import 'anime_catalogue.dart';
 import 'mal_catalogue.dart';
@@ -22,7 +25,6 @@ import '../playback/playback_prefs.dart';
 import '../profiles/viewer_profile.dart';
 import 'metadata_filters.dart';
 import 'metadata_provider_prefs.dart';
-import 'shikimori_catalogue.dart';
 import 'simkl_catalogue.dart';
 import 'video_catalogue.dart';
 import 'match_store.dart';
@@ -48,7 +50,6 @@ class MetadataRepository implements CatalogueRepository {
     required ZKind Function() browseKind,
     List<({String id, String name})> Function(ZKind)? searchCandidates,
     MalCatalogue? mal,
-    ShikimoriCatalogue? shikimori,
     SimklCatalogue? simkl,
     MetadataProviderPrefs? providerPrefs,
     void Function(String message)? onProviderFallback,
@@ -57,7 +58,6 @@ class MetadataRepository implements CatalogueRepository {
   }) : _al = anilist,
        _tmdb = tmdb,
        _mal = mal,
-       _shiki = shikimori,
        _simkl = simkl,
        _providerPrefs = providerPrefs,
        _onFallback = onProviderFallback,
@@ -106,10 +106,6 @@ class MetadataRepository implements CatalogueRepository {
   final AniListCatalogue _al;
   final MalCatalogue? _mal;
 
-  /// The app's anime catalogue. When present it is the ONLY one: Shikimori is
-  /// the Russian database, so falling back to AniList/MAL would quietly swap
-  /// Russian titles and synopses for English ones.
-  final ShikimoriCatalogue? _shiki;
   final SimklCatalogue? _simkl;
   final MetadataProviderPrefs? _providerPrefs;
 
@@ -126,17 +122,40 @@ class MetadataRepository implements CatalogueRepository {
   /// (books, dramas, 18+). Until each has its own on-device source, they are
   /// read from there — everything else is built on the phone.
   static bool _serverOnly(ZKind k) => switch (k) {
-    ZKind.book ||
-    ZKind.dorama ||
-    ZKind.hentai ||
-    ZKind.hentaiVideo ||
-    ZKind.porn ||
-    ZKind.comics ||
-    ZKind.pornComics => true,
+    ZKind.book => true,
     _ => false,
   };
 
+  /// 18+ video is a local catalogue (Eporner); the rest of the 18+ shelves
+  /// are still being moved off the old server.
+  static bool _localAdultVideo(ZKind k) =>
+      k == ZKind.porn || k == ZKind.hentaiVideo;
+
+  /// Reading shelves served by [LocalMangaCatalogue].
+  static bool _localManga(ZKind k) =>
+      k == ZKind.hentai || k == ZKind.comics || k == ZKind.pornComics;
+
+  /// The 18+ shelves among the local ones — the only kinds the Privacy
+  /// switch and the kids profile may hide. «Комиксы» are ordinary reading.
+  static bool _nsfwLocal(ZKind k) =>
+      k == ZKind.hentai ||
+      k == ZKind.pornComics ||
+      k == ZKind.porn ||
+      k == ZKind.hentaiVideo;
+
   final RemoteCatalogue _server = RemoteCatalogue();
+
+  /// «Порно» and «Хентай» (video) are built on the phone from Eporner now;
+  /// the server rows that used to feed them died with the catalogue VPS.
+  late final AdultCatalogue _adult = AdultCatalogue(
+    sl.isRegistered<Dio>() ? sl<Dio>() : Dio(),
+  );
+
+  /// «Комиксы», «Хентай манга» and «Порно комиксы» are MangaDex shelves now;
+  /// chapters and pages still come from the bundled MangaDex provider.
+  late final LocalMangaCatalogue _manga = LocalMangaCatalogue(
+    sl.isRegistered<Dio>() ? sl<Dio>() : Dio(),
+  );
   final List<({String id, String name})> Function(ZKind) _searchCandidates;
 
   /// Exposed so [PlaybackResolver] can be registered in DI and accessed
@@ -221,7 +240,8 @@ class MetadataRepository implements CatalogueRepository {
     return _cuts[p.show.key] ?? 'sub';
   }
 
-  static bool _isTmdb(ZKind k) => k == ZKind.movie || k == ZKind.tv;
+  static bool _isTmdb(ZKind k) =>
+      k == ZKind.movie || k == ZKind.tv || k == ZKind.dorama;
 
   /// The chosen anime/manga provider, and the one that stands in for it.
   ///
@@ -231,17 +251,15 @@ class MetadataRepository implements CatalogueRepository {
   /// either. An `al:` id is the exception — MAL has nothing to look up — and
   /// [MalCatalogue.detail] throws rather than guessing, which lands us back on
   /// the original error below.
-  (AnimeCatalogue, AnimeCatalogue?) get _animeChain {
-    final shiki = _shiki;
-    // Shikimori is the Russian database for anime, but it serves no manga or
-    // novel rows and knows no manga card, so AniList stands behind it: a kind
-    // Shikimori cannot answer (or an outage) falls through to it instead of
-    // showing an empty Home.
-    if (shiki != null) return (shiki, _al);
-    final mal = _mal;
-    if (mal == null) return (_al, null);
-    return _providerPrefs?.anime == AnimeProvider.mal ? (mal, _al) : (_al, mal);
-  }
+  /// AniList is the whole anime showcase.
+  ///
+  /// The rows used to come from Shikimori with AniList behind it, so one slow
+  /// or failing Shikimori request swapped the same Home for a different set of
+  /// titles, ordering and artwork mid-session — the owner saw the showcase
+  /// "jumping" between the two databases. There is no stand-in now: the same
+  /// provider answers every row, every search and every detail page, so what
+  /// is on screen cannot change identity behind the viewer's back.
+  (AnimeCatalogue, AnimeCatalogue?) get _animeChain => (_al, null);
 
   /// Runs [op] on the chosen provider, and on the other one if that fails.
   ///
@@ -334,7 +352,6 @@ class MetadataRepository implements CatalogueRepository {
   }
 
   static String _fallbackName(AnimeCatalogue c) => switch (c) {
-    ShikimoriCatalogue() => 'Shikimori',
     MalCatalogue() => 'MyAnimeList',
     _ => 'AniList',
   };
@@ -509,10 +526,20 @@ class MetadataRepository implements CatalogueRepository {
   static bool _homeFailed(List<HomeSection> rows) => rows.isEmpty;
 
   Future<List<HomeSection>> _homeForKind(ZKind k) async {
+    if (_nsfwLocal(k) && !_adultAllowed()) return const [];
+    if (_localAdultVideo(k)) return _adult.home(k);
+    if (_localManga(k)) return _manga.home(k);
     if (_serverOnly(k)) return _server.home(kind: k);
     final rows = _isTmdb(k)
-        ? await _viaVideo((c) => c.home(), treatAsFailure: _homeFailed)
-        : await _viaAnime((c) => c.home(k), treatAsFailure: _homeFailed, kind: k);
+        ? await _viaVideo(
+            (c) => c is TmdbCatalogue ? c.home(kind: k) : c.home(),
+            treatAsFailure: _homeFailed,
+          )
+        : await _viaAnime(
+            (c) => c.home(k),
+            treatAsFailure: _homeFailed,
+            kind: k,
+          );
     for (final r in rows) {
       r.items.forEach(_remember);
     }
@@ -622,6 +649,14 @@ class MetadataRepository implements CatalogueRepository {
     if (filters != null && filters.adult && !_adultAllowed()) {
       filters = filters.copyWith(adult: false);
     }
+    if (_localAdultVideo(k)) {
+      return _adultAllowed() ? _adult.search(query, k) : const [];
+    }
+    if (_localManga(k)) {
+      return (_nsfwLocal(k) && !_adultAllowed())
+          ? const []
+          : _manga.search(query, k);
+    }
     if (_serverOnly(k)) {
       final hit = await _server.catalog(
         search: query,
@@ -633,7 +668,11 @@ class MetadataRepository implements CatalogueRepository {
     }
     final items = _isTmdb(k)
         ? await _viaVideo(
-            (c) => c.searchFiltered(query, filters: filters, page: page),
+            (c) => k == ZKind.dorama && query.trim().isNotEmpty
+                ? (c is TmdbCatalogue
+                      ? c.searchDorama(query, page: page)
+                      : c.searchFiltered(query, filters: filters, page: page))
+                : c.searchFiltered(query, filters: filters, page: page),
           )
         : await _viaAnime(
             (c) => c.searchFiltered(query, k, filters: filters, page: page),
@@ -681,7 +720,14 @@ class MetadataRepository implements CatalogueRepository {
     final rowId = more.categoryId;
     if (rowId == null || rowId.isEmpty) return const [];
     final items = switch (more.kind) {
+      'zm_adult' => await _adult.browseRow(_browseKind(), rowId, page),
+      'zm_manga_local' => await _manga.browseRow(_browseKind(), rowId, page),
       'zm_video' => await _viaVideo((c) => c.browseRow(rowId, page)),
+      'zm_dorama' => await _viaVideo(
+        (c) => c is TmdbCatalogue
+            ? c.browseDoramaRow(rowId, page)
+            : c.browseRow(rowId, page),
+      ),
       'zm_anime' => await _viaAnime(
         (c) => c.browseRow(ZKind.anime, rowId, page),
         kind: ZKind.anime,
@@ -732,16 +778,24 @@ class MetadataRepository implements CatalogueRepository {
     String? sourceId,
   }) async {
     final k = _browseKind();
+    if (_localAdultVideo(k)) {
+      return _adultAllowed() ? _adult.search(query, k) : const [];
+    }
+    if (_localManga(k)) {
+      return (_nsfwLocal(k) && !_adultAllowed())
+          ? const []
+          : _manga.search(query, k);
+    }
     if (_serverOnly(k)) {
-      final hit = await _server.catalog(
-        search: query,
-        kind: k,
-        perPage: 30,
-      );
+      final hit = await _server.catalog(search: query, kind: k, perPage: 30);
       return hit.items;
     }
     final items = _isTmdb(k)
-        ? await _viaVideo((c) => c.search(query))
+        ? await _viaVideo(
+            (c) => k == ZKind.dorama && c is TmdbCatalogue
+                ? c.searchDorama(query)
+                : c.search(query),
+          )
         : await _viaAnime((c) => c.search(query, k), kind: k);
     items.forEach(_remember);
     return items;
@@ -786,6 +840,25 @@ class MetadataRepository implements CatalogueRepository {
     return _server.detail(j, url: url, kind: c.kind);
   }
 
+  /// Metadata from MangaDex plus its chapter list from the bundled provider.
+  /// Reading needs the provider's real chapter urls — the metadata API knows
+  /// the counts but not what is actually readable.
+  Future<MediaDetail> _localMangaDetail(ZCanonical c) async {
+    final d = await _manga.detail(c);
+    final uuid = c.id.startsWith('md:') ? c.id.substring(3) : c.id;
+    try {
+      final chapters = await _src.episodes(
+        'mangadex://manga/$uuid',
+        sourceId: 'mangadex',
+      );
+      if (chapters.isEmpty) return d;
+      return d.copyWith(episodes: chapters, sourceId: 'mangadex');
+    } catch (e) {
+      debugPrint('[metadata] mangadex chapters failed: $e');
+      return d;
+    }
+  }
+
   @override
   Future<MediaDetail> detail(
     String url, {
@@ -802,6 +875,13 @@ class MetadataRepository implements CatalogueRepository {
   }) async {
     final c = ZmodeIds.parseShow(url);
     if (c == null) throw ArgumentError('not a metadata url: $url');
+    // 18+ video carries its own metadata and a ready episode; there is no
+    // source to match and no tracker data to merge.
+    if (_nsfwLocal(c.kind) && !_adultAllowed()) {
+      throw StateError('18+ выключено в настройках');
+    }
+    if (_localAdultVideo(c.kind)) return _adult.detail(c);
+    if (_localManga(c.kind)) return _localMangaDetail(c);
     final sw = Stopwatch()..start();
     final via = _isTmdb(c.kind) ? 'video' : 'anime';
     AppLogger.instance.log(

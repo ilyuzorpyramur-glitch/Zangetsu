@@ -66,9 +66,75 @@ class TmdbCatalogue implements VideoCatalogue {
   /// waits for the slowest row, not the sum of all of them. `Future.wait`
   /// keeps the results in the same order as [_rows] regardless of which
   /// finishes first.
-  Future<List<HomeSection>> home() async {
+  /// The drama shelf is a different set of TMDB queries, not a different
+  /// provider: Korean, Japanese, Chinese and Turkish series, in Russian.
+  static const _doramaRows = [
+    ('Популярные дорамы', '/discover/tv?country=KR&sort=popularity'),
+    ('Новые дорамы', '/discover/tv?country=KR&sort=first_air_date'),
+    ('Японские дорамы', '/discover/tv?country=JP&sort=popularity'),
+    ('Китайские дорамы', '/discover/tv?country=CN&sort=popularity'),
+    ('Турецкие сериалы', '/discover/tv?country=TR&sort=popularity'),
+  ];
+
+  Future<List<HomeSection>> home({ZKind? kind}) async {
+    if (kind == ZKind.dorama) {
+      final sections = await Future.wait(
+        _doramaRows.map((r) => _fetchDoramaRow(r)),
+      );
+      return [for (final s in sections) ?s];
+    }
     final sections = await Future.wait(_rows.map(_fetchRow));
     return [for (final s in sections) ?s];
+  }
+
+  Future<HomeSection?> _fetchDoramaRow((String, String) row) async {
+    final (title, spec) = row;
+    final uri = Uri.parse(spec);
+    final country = uri.queryParameters['country'] ?? 'KR';
+    final sort = uri.queryParameters['sort'] ?? 'popularity';
+    final params = <String, dynamic>{
+      'with_origin_country': country,
+      'sort_by': '$sort.desc',
+      'language': 'ru-RU',
+      'vote_count.gte': 5,
+    };
+    try {
+      final items = _items(await _get('/discover/tv', params), forcedTv: true);
+      if (items.isEmpty) return null;
+      return HomeSection(
+        title: title,
+        items: items,
+        more: BrowseMore(
+          sourceId: ZmodeIds.sourceId,
+          kind: 'zm_dorama',
+          categoryId: spec,
+        ),
+      );
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Dorama search stays on TMDB's TV namespace — a drama shelf that answers
+  /// with films is not a drama shelf.
+  Future<List<MediaItem>> searchDorama(String q, {int page = 1}) async {
+    final items = _items(
+      await _get('/search/tv', {'query': q, 'page': page, 'language': 'ru-RU'}),
+      forcedTv: true,
+    );
+    return items;
+  }
+
+  Future<List<MediaItem>> browseDoramaRow(String rowId, int page) async {
+    final uri = Uri.parse(rowId);
+    final params = <String, dynamic>{
+      'with_origin_country': uri.queryParameters['country'] ?? 'KR',
+      'sort_by': '${uri.queryParameters['sort'] ?? 'popularity'}.desc',
+      'language': 'ru-RU',
+      'vote_count.gte': 5,
+      'page': page,
+    };
+    return _items(await _get('/discover/tv', params), forcedTv: true);
   }
 
   Future<HomeSection?> _fetchRow((String, String) row) async {
@@ -485,7 +551,7 @@ class TmdbCatalogue implements VideoCatalogue {
   }
 
   Future<MediaDetail> detail(ZCanonical c) async {
-    final isTv = c.kind == ZKind.tv;
+    final isTv = c.kind == ZKind.tv || c.kind == ZKind.dorama;
     final id = c.id.split(':').last;
     final m = await _get(isTv ? '/tv/$id' : '/movie/$id', const {});
     if (m == null) throw StateError('TMDB returned nothing for $c');

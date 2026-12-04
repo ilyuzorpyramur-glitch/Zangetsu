@@ -21,7 +21,6 @@ PlayerWatchPage _page({
   String? description = 'A great episode.',
   String? nextTitle = 'The Next One',
   List<WatchPageEpisode> episodes = const [],
-  void Function()? onServer,
   VoidCallback? onBack,
   VoidCallback? onTogglePlay,
   VoidCallback? onPrevious,
@@ -34,7 +33,6 @@ PlayerWatchPage _page({
   ValueChanged<Duration>? onSeekBy,
   ValueChanged<bool>? onHoldSpeedChanged,
   int doubleTapSeconds = 10,
-  void Function()? onComments,
   void Function(bool)? onAutoplayChanged,
   void Function(int)? onOpenEpisode,
   void Function(int, bool)? onSetWatched,
@@ -84,10 +82,6 @@ PlayerWatchPage _page({
     startMinimized: startMinimized,
     minimizeRequests: minimizeRequests,
     onBack: onBack ?? () {},
-    onServer: onServer ?? () {},
-    onAudio: () {},
-    onSubtitles: () {},
-    onMore: () {},
     onOpenEpisode: onOpenEpisode ?? (_) {},
     onSetWatched: onSetWatched,
     onPlayMirror: onPlayMirror,
@@ -95,7 +89,6 @@ PlayerWatchPage _page({
     seasons: seasons,
     selectedSeason: selectedSeason,
     onSelectSeason: onSelectSeason,
-    onComments: onComments ?? () {},
     onAutoplayChanged: onAutoplayChanged ?? (_) {},
   );
 }
@@ -450,31 +443,6 @@ void main() {
     ),
   ];
 
-  testWidgets('long multiline server names stay compact and tappable', (
-    tester,
-  ) async {
-    var taps = 0;
-    await _pump(
-      tester,
-      _page(
-        serverName: 'Addon 1080p ${'release ' * 40}\nLong release description',
-        onServer: () => taps++,
-      ),
-    );
-    final label = find.textContaining('Server · Addon');
-    await tester.ensureVisible(label);
-    expect(
-      tester.getSize(label).width,
-      lessThanOrEqualTo(
-        tester.view.physicalSize.width / tester.view.devicePixelRatio * .58,
-      ),
-    );
-    await tester.tap(label);
-    expect(taps, 1);
-    expect(find.textContaining('Long release description'), findsNothing);
-    expect(tester.takeException(), isNull);
-  });
-
   testWidgets('movie keeps a playable row under a Movie heading', (
     tester,
   ) async {
@@ -636,10 +604,14 @@ void main() {
     expect(find.text('24 min'), findsOneWidget);
     expect(find.text('Light rises.'), findsOneWidget);
     expect(find.text('Show · S1 E1'), findsOneWidget);
-    expect(find.text('Server'), findsOneWidget);
     expect(find.text('A great episode.'), findsOneWidget);
-    expect(find.text('Comments'), findsOneWidget);
-    expect(find.text('Coming soon'), findsOneWidget);
+    // The owner asked for a clean episode page: the old Server / Audio /
+    // Subtitles / More chips and the comments block are gone. Those choices
+    // live in the player's own bar now.
+    expect(find.text('Server'), findsNothing);
+    expect(find.text('Audio'), findsNothing);
+    expect(find.text('Comments'), findsNothing);
+    expect(find.text('Coming soon'), findsNothing);
     // No separate Up Next section — the list is the up-next.
     expect(find.text('Up next'), findsNothing);
     expect(find.text('Episodes (2)'), findsOneWidget);
@@ -656,7 +628,8 @@ void main() {
   testWidgets('hides description and empty list gracefully', (tester) async {
     await _pump(tester, _page(description: null, nextTitle: null));
 
-    expect(find.text('Comments'), findsOneWidget);
+    expect(find.text('Comments'), findsNothing);
+    expect(find.text('Server'), findsNothing);
     expect(find.text('The Next One'), findsNothing);
     expect(find.text('1. First Light'), findsNothing);
     expect(find.textContaining('Episodes'), findsNothing);
@@ -805,18 +778,11 @@ void main() {
     expect(opened, 0);
   });
 
-  testWidgets('server and comments taps reach the parent', (tester) async {
-    var server = 0;
-    var comments = 0;
-    await _pump(
-      tester,
-      _page(onServer: () => server++, onComments: () => comments++),
-    );
-
-    await tester.tap(find.text('Server'));
-    await tester.tap(find.text('Comments'));
-    expect(server, 1);
-    expect(comments, 1);
+  testWidgets('the old Server and Comments chips are gone', (tester) async {
+    await _pump(tester, _page());
+    expect(find.text('Server'), findsNothing);
+    expect(find.text('Comments'), findsNothing);
+    expect(find.text('Субтитры'), findsNothing);
   });
 
   testWidgets('autoplay in More reports the flipped value', (tester) async {
@@ -879,11 +845,6 @@ void main() {
         onNext: () {},
         onFullscreen: () {},
         onBack: () {},
-        onServer: () {},
-        onAudio: () {},
-        onSubtitles: () {},
-        onMore: () {},
-        onComments: () {},
         onAutoplayChanged: (_) {},
       ),
     );
@@ -933,11 +894,6 @@ void main() {
         onNext: () {},
         onFullscreen: () {},
         onBack: () {},
-        onServer: () {},
-        onAudio: () {},
-        onSubtitles: () {},
-        onMore: () {},
-        onComments: () {},
         onAutoplayChanged: (_) {},
       ),
     );
@@ -983,11 +939,6 @@ void main() {
           onNext: () {},
           onFullscreen: () {},
           onBack: () {},
-          onServer: () {},
-          onAudio: () {},
-          onSubtitles: () {},
-          onMore: () {},
-          onComments: () {},
           onAutoplayChanged: (_) {},
         ),
       ),
@@ -1267,39 +1218,6 @@ void main() {
         (tester.widget<Container>(circle).decoration as BoxDecoration).color,
         Colors.black.withValues(alpha: 0.5),
       );
-    },
-  );
-  testWidgets(
-    'portrait actions scroll to the screen edges without an inset cutoff',
-    (tester) async {
-      tester.view.physicalSize = const Size(320, 844);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetDevicePixelRatio);
-      var opened = 0;
-      await _pump(tester, _page(onServer: () => opened++));
-      await tester.pump();
-      final actions = find.ancestor(
-        of: find.byIcon(Icons.dns_outlined),
-        matching: find.byType(SingleChildScrollView),
-      );
-      final viewport = tester.getRect(actions);
-      expect(viewport.left, 0);
-      expect(viewport.right, 320);
-      final before = tester.getRect(find.byIcon(Icons.dns_outlined));
-      await tester.timedDrag(
-        actions,
-        const Offset(-20, 0),
-        const Duration(milliseconds: 500),
-      );
-      await tester.pumpAndSettle();
-      expect(
-        tester.getRect(find.byIcon(Icons.dns_outlined)).left,
-        lessThan(before.left),
-      );
-      await tester.tap(find.text('Server'));
-      expect(opened, 1);
-      expect(tester.takeException(), isNull);
     },
   );
   testWidgets('mini-player seek bar uses the app accent', (tester) async {

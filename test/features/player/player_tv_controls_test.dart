@@ -46,6 +46,7 @@ Future<void> _pumpControls(
       onSeekBy: controller.seekBy,
       onSpeed: () {},
       onAudioSubs: () {},
+      onSubtitles: () {},
       onQuality: () {},
       onSources: () {},
       onFit: () {},
@@ -238,12 +239,12 @@ void main() {
       );
 
       // Play/pause button (the primary control) — shows 'Play' when paused.
-      expect(find.text('Play'), findsOneWidget);
-      expect(find.text('Speed'), findsOneWidget);
-      expect(find.text('Audio & subs'), findsOneWidget);
-      expect(find.text('Quality'), findsOneWidget);
-      expect(find.text('Sources'), findsOneWidget);
-      expect(find.text('Fit'), findsOneWidget);
+      expect(find.text('Смотреть'), findsOneWidget);
+      expect(find.text('Скорость'), findsOneWidget);
+      expect(find.text('Субтитры'), findsOneWidget);
+      expect(find.text('Качество'), findsOneWidget);
+      expect(find.text('Озвучка'), findsOneWidget);
+      expect(find.text('Кадр'), findsOneWidget);
     });
 
     testWidgets('onNext button is absent when onNext is null', (tester) async {
@@ -277,6 +278,7 @@ void main() {
                 onSeekBy: controller.seekBy,
                 onSpeed: () {},
                 onAudioSubs: () {},
+                onSubtitles: () {},
                 onQuality: () {},
                 onSources: () {},
                 onFit: () {},
@@ -298,7 +300,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Next'), findsOneWidget);
+      expect(find.text('Далее'), findsOneWidget);
     });
 
     testWidgets(
@@ -369,10 +371,10 @@ void main() {
         );
 
         // The caption Text is still visible for sighted users...
-        expect(find.text('Speed'), findsOneWidget);
+        expect(find.text('Скорость'), findsOneWidget);
         // ...but only the TvFocusable's semantics node carries the label —
         // the inner caption Text is ExcludeSemantics'd.
-        expect(find.bySemanticsLabel('Speed'), findsOneWidget);
+        expect(find.bySemanticsLabel('Скорость'), findsOneWidget);
 
         handle.dispose();
       },
@@ -475,7 +477,7 @@ void main() {
       );
       barNotifier.value = true;
       await tester.pumpAndSettle();
-      expect(find.text('Info'), findsNothing);
+      expect(find.text('Подробнее'), findsNothing);
     });
 
     testWidgets('Info button toggles via onInfo when fields picked', (
@@ -493,7 +495,7 @@ void main() {
       );
       barNotifier.value = true;
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Info'));
+      await tester.tap(find.text('Подробнее'));
       expect(infoTaps, 1);
     });
   });

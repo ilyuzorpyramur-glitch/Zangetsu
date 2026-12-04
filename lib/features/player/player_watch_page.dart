@@ -71,10 +71,6 @@ class PlayerWatchPage extends StatefulWidget {
     this.startMinimized = false,
     this.minimizeRequests,
     required this.onBack,
-    required this.onServer,
-    required this.onAudio,
-    required this.onSubtitles,
-    required this.onMore,
     required this.onOpenEpisode,
     this.onSetWatched,
     this.onPlayMirror,
@@ -167,10 +163,6 @@ class PlayerWatchPage extends StatefulWidget {
   /// minimize with the same morph as the back chevron.
   final Listenable? minimizeRequests;
   final VoidCallback onBack;
-  final VoidCallback onServer;
-  final VoidCallback onAudio;
-  final VoidCallback onSubtitles;
-  final VoidCallback onMore;
   final ValueChanged<int> onOpenEpisode;
   final void Function(int, bool)? onSetWatched;
   final ValueChanged<int>? onPlayMirror;
@@ -1360,7 +1352,6 @@ class _PlayerWatchPageState extends State<PlayerWatchPage>
                         ),
                       ],
                       const SizedBox(height: 12),
-                      _actionRow(l10n),
                       if (widget.header.description != null) ...[
                         const SizedBox(height: 12),
                         Padding(
@@ -1401,65 +1392,6 @@ class _PlayerWatchPageState extends State<PlayerWatchPage>
                     ),
                   ),
         ],
-      ),
-    );
-  }
-
-  Widget _actionRow(AppLocalizations l10n) {
-    final serverLabel = widget.serverName?.trim().isNotEmpty ?? false
-        ? 'Server · ${widget.serverName!.trim().split(RegExp(r"[\r\n]")).first}'
-        : l10n.watchServer;
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      padding: const EdgeInsetsDirectional.only(start: 16, end: 8),
-      child: Row(
-        children: [
-          _chip(Icons.dns_outlined, serverLabel, widget.onServer),
-          _chip(Icons.headphones_outlined, l10n.audio, widget.onAudio),
-          _chip(Icons.subtitles_outlined, l10n.subtitles, widget.onSubtitles),
-          _chip(Icons.more_horiz_rounded, l10n.more, widget.onMore),
-        ],
-      ),
-    );
-  }
-
-  Widget _chip(IconData icon, String label, VoidCallback onTap) {
-    return Padding(
-      padding: const EdgeInsetsDirectional.only(end: 8),
-      child: WatchPagePress(
-        child: GestureDetector(
-          onTap: onTap,
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-            decoration: BoxDecoration(
-              color: AppColors.surface2,
-              borderRadius: BorderRadius.circular(999),
-            ),
-            child: ConstrainedBox(
-              constraints: BoxConstraints(
-                maxWidth: MediaQuery.sizeOf(context).width * 0.58,
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(icon, color: Colors.white, size: 18),
-                  const SizedBox(width: 6),
-                  Flexible(
-                    child: Text(
-                      label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppText.body.copyWith(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
       ),
     );
   }

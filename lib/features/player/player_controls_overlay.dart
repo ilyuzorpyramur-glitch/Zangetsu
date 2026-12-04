@@ -12,6 +12,7 @@ class _ControlsOverlay extends StatelessWidget {
     required this.onBack,
     required this.onSpeed,
     required this.onAudioSubs,
+    required this.onSubtitles,
     required this.onQuality,
     required this.onSources,
     required this.onDubs,
@@ -56,6 +57,7 @@ class _ControlsOverlay extends StatelessWidget {
   final VoidCallback onBack;
   final VoidCallback onSpeed;
   final VoidCallback onAudioSubs;
+  final VoidCallback onSubtitles;
   final VoidCallback onQuality;
   final VoidCallback onSources;
   final VoidCallback onDubs;
@@ -406,9 +408,11 @@ class _ControlsOverlay extends StatelessWidget {
     final c = controller;
     switch (id) {
       case 'speed':
-        return (Icons.speed_rounded, 'Playback speed', onSpeed);
+        return (Icons.speed_rounded, 'Скорость', onSpeed);
       case 'tracks':
-        return (Icons.subtitles_rounded, 'Audio & subtitles', onAudioSubs);
+        return (Icons.headphones_rounded, 'Аудиодорожка', onAudioSubs);
+      case 'subs':
+        return (Icons.subtitles_rounded, 'Субтитры', onSubtitles);
       case 'quality':
         // Nothing to switch inside the stream that's playing -> no button,
         // rather than a menu of other servers pretending to be qualities.
@@ -426,43 +430,43 @@ class _ControlsOverlay extends StatelessWidget {
       case 'dubs':
         return (Icons.record_voice_over_rounded, 'Озвучка', onDubs);
       case 'more':
-        return (Icons.more_vert_rounded, 'More', () => _showMore(context));
+        return (Icons.more_vert_rounded, 'Ещё', () => _showMore(context));
       case 'episodes':
         if (onEpisodes == null) return null;
-        return (Icons.video_library_outlined, 'Episodes', onEpisodes!);
+        return (Icons.video_library_outlined, 'Серии', onEpisodes!);
       case 'fit':
-        return (_fitIcon(zoomLabel), 'Aspect ratio · $zoomLabel', onZoom);
+        return (_fitIcon(zoomLabel), 'Кадр · $zoomLabel', onZoom);
       case 'rotate':
         return (
           Icons.screen_rotation_rounded,
-          portraitMode ? 'Landscape' : 'Portrait',
+          portraitMode ? 'Альбомная' : 'Портретная',
           onRotate,
         );
       case 'decoder':
-        return (Icons.memory_rounded, 'Decoder · $decoderLabel', onDecoder);
+        return (Icons.memory_rounded, 'Декодер · $decoderLabel', onDecoder);
       case 'enhance':
         return (
           enhanceActive
               ? Icons.auto_awesome_rounded
               : Icons.auto_awesome_outlined,
-          'Anime4K enhancement',
+          'Улучшение Anime4K',
           onEnhance,
         );
       case 'colour':
-        return (Icons.palette_outlined, 'Colour', onColorProfile);
+        return (Icons.palette_outlined, 'Цвет', onColorProfile);
       case 'snapshot':
-        return (Icons.photo_camera_rounded, 'Snapshot', onScreenshot);
+        return (Icons.photo_camera_rounded, 'Кадр', onScreenshot);
       case 'sleep':
         return (
           sleepActive ? Icons.bedtime_rounded : Icons.bedtime_outlined,
-          'Sleep timer',
+          'Таймер сна',
           onSleep,
         );
       case 'pip':
         if (onPip == null) return null;
         return (
           Icons.picture_in_picture_alt_rounded,
-          'Picture-in-picture',
+          'Картинка в картинке',
           onPip!,
         );
     }

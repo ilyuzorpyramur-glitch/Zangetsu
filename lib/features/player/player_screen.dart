@@ -2487,8 +2487,9 @@ class _PlayerScreenState extends State<PlayerScreen> {
       left: p.playerBarLeft ?? PlayerControlsConfig.defaultLeft,
       right: p.playerBarRight ?? PlayerControlsConfig.defaultRight,
     ).sanitised();
-    if (p.dubsBarAdded) return cfg;
-    unawaited(p.markDubsBarAdded());
+    if (!p.dubsBarAdded) unawaited(p.markDubsBarAdded());
+    // Always run the migration: it is idempotent and also adds the separate
+    // «Субтитры» button to a layout saved by an older build.
     return PlayerControlsConfig.withDubbing(cfg);
   }
 
@@ -3498,10 +3499,6 @@ class _PlayerScreenState extends State<PlayerScreen> {
       startMinimized: _restoredFromDock,
       minimizeRequests: _minimizeRequests,
       onBack: _minimizeAction ?? _handleCloseRequest,
-      onServer: _openSourceSheet,
-      onAudio: () => _openAudioSubsSheet(focus: AudioSubsFocus.audio),
-      onSubtitles: () => _openAudioSubsSheet(focus: AudioSubsFocus.subtitles),
-      onMore: _openWatchMorePanel,
       onSetWatched: _setWatchEpisodeWatched,
       onPlayMirror: widget.localOnly ? null : _playWatchEpisodeMirror,
       downloadButton:
@@ -4317,6 +4314,9 @@ class _PlayerScreenState extends State<PlayerScreen> {
                         onSeekBy: _c.seekBy,
                         onSpeed: _openSpeedSheet,
                         onAudioSubs: _openAudioSubsSheet,
+                        onSubtitles: () => _openAudioSubsSheet(
+                          focus: AudioSubsFocus.subtitles,
+                        ),
                         onQuality: _openQualitySheet,
                         showQuality:
                             state.qualities.isNotEmpty ||
@@ -4684,6 +4684,9 @@ class _PlayerScreenState extends State<PlayerScreen> {
                           onBack: _handlePlayerBack,
                           onSpeed: _openSpeedSheet,
                           onAudioSubs: _openAudioSubsSheet,
+                          onSubtitles: () => _openAudioSubsSheet(
+                            focus: AudioSubsFocus.subtitles,
+                          ),
                           onQuality: _openQualitySheet,
                           onSources: _openSourceSheet,
                           onDubs: _openSourceSheet,

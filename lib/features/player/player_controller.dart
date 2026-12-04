@@ -747,7 +747,7 @@ class PlayerCubit extends Cubit<PlayerState> {
       );
       if (pick == null) {
         emit(
-          state.copyWith(error: () => 'No playable sources for this episode.'),
+          state.copyWith(error: () => 'Нет рабочих источников для этой серии.'),
         );
         return;
       }
@@ -761,7 +761,7 @@ class PlayerCubit extends Cubit<PlayerState> {
       emit(
         state.copyWith(
           loadingSources: false,
-          error: () => 'Could not load sources: $e',
+          error: () => 'Не удалось загрузить источники: $e',
         ),
       );
     }
@@ -987,7 +987,7 @@ class PlayerCubit extends Cubit<PlayerState> {
     await sl<PlaybackPrefs>().setVideoShaderStyle(style);
     final p = player.platform;
     if (p is NativePlayer) await _applyShader(p);
-    _toast('Anime4K Enhancement: ${ShaderPresets.styleById(style).label}');
+    _toast('Улучшение Anime4K: ${ShaderPresets.styleById(style).label}');
   }
 
   /// Change the Anime4K GPU tier (mid/high) live and re-apply the current style.
@@ -1520,8 +1520,8 @@ class PlayerCubit extends Cubit<PlayerState> {
 
   static String? _channelLabel(int? count) => switch (count) {
     null || 0 => null,
-    1 => 'Mono',
-    2 => 'Stereo',
+    1 => 'Моно',
+    2 => 'Стерео',
     6 => '5.1',
     8 => '7.1',
     _ => '$count ch',
@@ -1756,8 +1756,8 @@ class PlayerCubit extends Cubit<PlayerState> {
     await sl<PlaybackPrefs>().setStyledSubtitles(next);
     _toast(
       next
-          ? 'Styled subtitles (libass): On — reopen this episode to apply'
-          : 'Styled subtitles (libass): Off — reopen this episode to apply',
+          ? 'Оформленные субтитры (libass): вкл. — переоткройте серию, чтобы применить'
+          : 'Оформленные субтитры (libass): выкл. — переоткройте серию, чтобы применить',
       duration: const Duration(seconds: 4),
     );
   }
@@ -1952,7 +1952,7 @@ class PlayerCubit extends Cubit<PlayerState> {
         }
         target ??= softSubs.isNotEmpty ? softSubs.first : null;
         if (target == null) {
-          _toast('No external subtitle to translate');
+          _toast('Нет внешних субтитров для перевода');
           return;
         }
         if (target.url != id) await setSoftSub(target); // select it first
@@ -1967,14 +1967,14 @@ class PlayerCubit extends Cubit<PlayerState> {
         content = resp.data ?? '';
       }
     } catch (_) {
-      _toast('Couldn\'t load the subtitle');
+      _toast('Не удалось загрузить субтитры');
       return;
     }
     if (content.trim().isEmpty) {
-      _toast('Subtitle is empty');
+      _toast('Субтитры пустые');
       return;
     }
-    _toast('Translating subtitles…');
+    _toast('Перевод субтитров…');
     try {
       var lastPct = -1;
       final srt = await SubtitleTranslateService.instance.translate(
@@ -1984,7 +1984,7 @@ class PlayerCubit extends Cubit<PlayerState> {
           final pct = (p * 100).round();
           if (pct != lastPct) {
             lastPct = pct;
-            _toast('Translating subtitles… $pct%');
+            _toast('Перевод субтитров… $pct%');
           }
         },
       );
@@ -2002,9 +2002,9 @@ class PlayerCubit extends Cubit<PlayerState> {
       );
       _wantedSubId = out.path;
       _subApplied = true;
-      _toast('Subtitles translated');
+      _toast('Субтитры переведены');
     } catch (_) {
-      _toast('Couldn\'t translate subtitles');
+      _toast('Не удалось перевести субтитры');
     }
   }
 
@@ -2199,7 +2199,7 @@ class PlayerCubit extends Cubit<PlayerState> {
     final why = sweepFailureDetail(outcomes);
     return [
       if (why == null) settled else "Couldn't resolve from $sourceName\n$why",
-      'Choose Auto Resolve to check other sources.',
+      'Включите авто-поиск, чтобы проверить другие источники.',
     ].join('\n');
   }
 
@@ -2278,7 +2278,7 @@ class PlayerCubit extends Cubit<PlayerState> {
         emit(
           state.copyWith(
             loadingSources: false,
-            error: () => 'No playable sources for this episode.',
+            error: () => 'Нет рабочих источников для этой серии.',
           ),
         );
       } else if (useProgressive) {
@@ -2296,7 +2296,7 @@ class PlayerCubit extends Cubit<PlayerState> {
         state.copyWith(
           loadingSources: false,
           error: () => e.selectedSourceName == null
-              ? _sweepError('No source has this yet', e.outcomes)
+              ? _sweepError('Пока ни у одного источника нет', e.outcomes)
               : _selectedSourceError(
                   e.selectedSourceName!,
                   '${e.selectedSourceName} did not match this title.',
@@ -2317,7 +2317,7 @@ class PlayerCubit extends Cubit<PlayerState> {
               ? _sweepError(
                   e.hadTitleMatch
                       ? "Episode ${e.episode} isn't available on any source yet"
-                      : 'No source has this yet',
+                      : 'Пока ни у одного источника нет',
                   e.outcomes,
                 )
               : _selectedSourceError(
@@ -2346,7 +2346,7 @@ class PlayerCubit extends Cubit<PlayerState> {
       emit(
         state.copyWith(
           loadingSources: false,
-          error: () => 'Could not load sources: $e',
+          error: () => 'Не удалось загрузить источники: $e',
         ),
       );
     }
@@ -2484,7 +2484,7 @@ class PlayerCubit extends Cubit<PlayerState> {
         );
     if (pick == null) {
       emit(
-        state.copyWith(error: () => 'No playable sources for this episode.'),
+        state.copyWith(error: () => 'Нет рабочих источников для этой серии.'),
       );
       return false;
     }
@@ -2773,17 +2773,17 @@ class PlayerCubit extends Cubit<PlayerState> {
     await _stopTorrent();
     if (g != _gen || isClosed) return null;
     emit(
-      state.copyWith(torrentPhase: () => 'Finding peers…', error: () => null),
+      state.copyWith(torrentPhase: () => 'Поиск раздающих…', error: () => null),
     );
     final subscription = sl<TorrentService>().events().listen((p) {
       if (g != _gen) return;
       final txt = switch (p.state) {
-        TorrentState.finding => 'Finding peers…',
+        TorrentState.finding => 'Поиск раздающих…',
         TorrentState.buffering =>
-          'Buffering ${(p.bufferPct * 100).clamp(0, 100).toStringAsFixed(0)}%'
+          'Буферизация ${(p.bufferPct * 100).clamp(0, 100).toStringAsFixed(0)}%'
               '${p.peers > 0 ? ' · ${p.peers} peers' : ''}',
         TorrentState.ready => 'Starting…',
-        TorrentState.error => 'Finding peers…',
+        TorrentState.error => 'Поиск раздающих…',
       };
       emit(state.copyWith(torrentPhase: () => txt));
     });

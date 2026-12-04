@@ -44,7 +44,11 @@ const List<PlayerControl> kPlayerControls = [
   PlayerControl('colour', 'Colour', Icons.palette_outlined),
   PlayerControl('snapshot', 'Snapshot', Icons.photo_camera_rounded),
   PlayerControl('sleep', 'Sleep timer', Icons.bedtime_outlined),
-  PlayerControl('pip', 'Picture-in-picture', Icons.picture_in_picture_alt_rounded),
+  PlayerControl(
+    'pip',
+    'Picture-in-picture',
+    Icons.picture_in_picture_alt_rounded,
+  ),
 ];
 
 /// Where a control can be put.
@@ -94,39 +98,59 @@ class PlayerControlsConfig {
 
   static const List<String> defaultTop = ['cast', 'info'];
   static const List<String> defaultLeft = [
-    'speed',
-    'tracks',
-    'dubs',
     'quality',
-    'sources',
+    'dubs',
+    'subs',
+    'tracks',
+    'speed',
     'more',
   ];
   static const List<String> defaultRight = ['episodes', 'rotate', 'fit'];
 
+  /// Layouts saved before separate «Озвучка»/«Субтитры» buttons existed get
+  /// them added; otherwise a phone that once opened the player keeps the old
+  /// bar forever and the new buttons never appear.
+  ///
   /// Puts the dubbing button next to the audio one in a layout saved before
   /// the button existed. Returns [cfg] untouched once it is placed anywhere.
   static PlayerControlsConfig withDubbing(PlayerControlsConfig cfg) {
-    if (cfg.top.contains('dubs') ||
-        cfg.left.contains('dubs') ||
-        cfg.right.contains('dubs')) {
-      return cfg;
-    }
+    var top = [...cfg.top];
+    var left = [...cfg.left];
+    var right = [...cfg.right];
+    // 'sources' was the old id of the dubbing button.
     List<String> ren(List<String> ids) => [
       for (final id in ids) id == 'sources' ? 'dubs' : id,
     ];
-    if (cfg.top.contains('sources') ||
-        cfg.left.contains('sources') ||
-        cfg.right.contains('sources')) {
-      return PlayerControlsConfig(
-        top: ren(cfg.top),
-        left: ren(cfg.left),
-        right: ren(cfg.right),
-      );
+    if (top.contains('sources') ||
+        left.contains('sources') ||
+        right.contains('sources')) {
+      top = ren(top);
+      left = ren(left);
+      right = ren(right);
     }
-    final left = [...cfg.left];
-    final at = left.indexOf('tracks');
-    left.insert(at >= 0 ? at + 1 : 0, 'dubs');
-    return PlayerControlsConfig(top: cfg.top, left: left, right: cfg.right);
+    bool placed(String id) =>
+        top.contains(id) || left.contains(id) || right.contains(id);
+    if (!placed('dubs')) {
+      final at = left.indexOf('tracks');
+      left.insert(at >= 0 ? at + 1 : 0, 'dubs');
+    }
+    if (!placed('subs')) {
+      final at = left.indexOf('dubs');
+      left.insert(at >= 0 ? at + 1 : 0, 'subs');
+    }
+    if (!placed('quality')) {
+      final at = left.indexOf('dubs');
+      left.insert(at >= 0 ? at : 0, 'quality');
+    }
+    // The player's three everyday choices lead the bottom bar, in this
+    // order — Качество, Озвучка, Субтитры.
+    final lead = [
+      for (final id in const ['quality', 'dubs', 'subs'])
+        if (left.contains(id)) id,
+    ];
+    left.removeWhere((id) => lead.contains(id));
+    left.insertAll(0, lead);
+    return PlayerControlsConfig(top: top, left: left, right: right);
   }
 
   static const PlayerControlsConfig defaults = PlayerControlsConfig(
@@ -138,9 +162,7 @@ class PlayerControlsConfig {
   /// Everything not placed anywhere, in registry order.
   List<String> get hidden => [
     for (final c in kPlayerControls)
-      if (!top.contains(c.id) &&
-          !left.contains(c.id) &&
-          !right.contains(c.id))
+      if (!top.contains(c.id) && !left.contains(c.id) && !right.contains(c.id))
         c.id,
   ];
 

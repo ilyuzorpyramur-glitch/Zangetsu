@@ -20,7 +20,6 @@ import 'mal_catalogue.dart';
 import 'metadata_provider_prefs.dart';
 import 'match_store.dart';
 import 'playback_resolver.dart';
-import 'shikimori_catalogue.dart';
 import 'simkl_catalogue.dart';
 import 'source_order_prefs.dart';
 import 'source_score_store.dart';
@@ -76,10 +75,6 @@ Future<void> registerZangetsuMode(GetIt sl) async {
       tmdb: TmdbCatalogue(TmdbCatalogue.dioGet(sl<Dio>())),
       searchCandidates: sweepCandidates,
       mal: MalCatalogue(sl<Dio>()),
-      // Anime metadata comes from Shikimori only (Russian names, synopses,
-      // characters and voice actors). AniList/MAL stay constructed for the
-      // tracker code but are never asked for this app's anime pages.
-      shikimori: ShikimoriCatalogue(sl<Dio>()),
       simkl: SimklCatalogue(sl<Dio>()),
       providerPrefs: providerPrefs,
       // Say it out loud when the chosen provider was unreachable — silently
@@ -112,7 +107,7 @@ Future<void> registerZangetsuMode(GetIt sl) async {
     CatalogueRouter(
       source: sl<SourceRepository>(),
       metadata: sl<MetadataRepository>(),
-      // Browsing is built on the device from TMDB / AniList / Shikimori —
+      // Browsing is built on the device from TMDB / AniList —
       // there is no catalogue server in the chain.
       enabled: () => true,
     ),

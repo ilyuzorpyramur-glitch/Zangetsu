@@ -177,7 +177,7 @@ String phoneMirrorLabel(VideoSource src, int i) {
   if (l != null && l.isNotEmpty) return l;
   final q = src.quality?.trim();
   if (q != null && q.isNotEmpty) return q;
-  return 'Server ${i + 1}';
+  return 'Сервер ${i + 1}';
 }
 
 Map<String, dynamic> _phoneSubtitlePayload(VideoSource source) {
@@ -2230,7 +2230,7 @@ class PhoneNativePlayer {
       return t.isNotEmpty ? t : _showTitle;
     }
     final n = ep.number;
-    final base = n == null ? '' : 'Episode ${n % 1 == 0 ? n.toInt() : n}';
+    final base = n == null ? '' : 'Серия ${n % 1 == 0 ? n.toInt() : n}';
     // Episode.title is non-nullable (episode.dart:31) but can be empty.
     final t = ep.title.trim();
     final lower = t.toLowerCase();

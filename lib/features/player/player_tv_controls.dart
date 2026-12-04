@@ -29,6 +29,7 @@ class PlayerTvControls extends StatefulWidget {
     required this.onSeekBy,
     required this.onSpeed,
     required this.onAudioSubs,
+    required this.onSubtitles,
     required this.onQuality,
     this.showQuality = true,
     required this.onSources,
@@ -37,7 +38,8 @@ class PlayerTvControls extends StatefulWidget {
     this.onNext,
     this.onInfo,
     this.showInfo = false,
-    this.infoOpen = false,    required this.playingStream,
+    this.infoOpen = false,
+    required this.playingStream,
     required this.initialPlaying,
     required this.barVisible,
     required this.onBarChange,
@@ -57,6 +59,7 @@ class PlayerTvControls extends StatefulWidget {
   // Sheet openers — reuse the existing [_PlayerScreenState] handlers verbatim.
   final VoidCallback onSpeed;
   final VoidCallback onAudioSubs;
+  final VoidCallback onSubtitles;
   final VoidCallback onQuality;
 
   /// False when the playing stream has no renditions to switch between, so the
@@ -295,13 +298,13 @@ class _PlayerTvControlsState extends State<PlayerTvControls> {
   Widget build(BuildContext context) {
     // Assemble the bottom row buttons.  onNext is omitted when null (no next ep).
     final buttons = <(IconData, String, VoidCallback)>[
-      (Icons.speed, 'Speed', widget.onSpeed),
-      (Icons.subtitles_rounded, 'Audio & subs', widget.onAudioSubs),
+      (Icons.speed, 'Скорость', widget.onSpeed),
       if (widget.showQuality)
-        (Icons.high_quality, 'Quality', widget.onQuality),
-      (Icons.video_settings, 'Sources', widget.onSources),
-      (Icons.aspect_ratio_rounded, 'Fit', widget.onFit),
-      if (widget.onNext != null) (Icons.skip_next, 'Next', widget.onNext!),
+        (Icons.high_quality, 'Качество', widget.onQuality),
+      (Icons.record_voice_over_rounded, 'Озвучка', widget.onSources),
+      (Icons.subtitles_rounded, 'Субтитры', widget.onSubtitles),
+      (Icons.aspect_ratio_rounded, 'Кадр', widget.onFit),
+      if (widget.onNext != null) (Icons.skip_next, 'Далее', widget.onNext!),
     ];
     // Info card toggle — only when the user picked fields in Settings.
     // Kept out of [buttons] because it needs the selected tint + its own
