@@ -8,16 +8,22 @@ import android.net.Uri
 import android.os.Bundle
 import android.os.Message
 import android.os.SystemClock
+import android.view.View
 import android.view.ViewGroup
+import android.view.WindowManager
 import android.webkit.CookieManager
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.Toolbar
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import eu.kanade.tachiyomi.network.AndroidCookieJar
 import eu.kanade.tachiyomi.network.NetworkHelper
 import eu.kanade.tachiyomi.util.system.setDefaultSettings
@@ -94,6 +100,17 @@ class SourceWebViewActivity : AppCompatActivity() {
 
     private var solved = false
     private var stayOpen = false
+    /**
+     * Player mode: the site's own video player, full screen, with no browser
+     * chrome at all. Used for the 18+ sections, whose catalogue only plays
+     * through the site's embed player — a toolbar and an address line made that
+     * read as "opened a browser" instead of "the video started".
+     */
+    private var playerMode = false
+    /** The page's video element while it is in HTML5 full screen. */
+    private var customView: View? = null
+    private var customViewCallback: WebChromeClient.CustomViewCallback? = null
+    private lateinit var rootLayout: FrameLayout
     /** Empty until [onCreate] has a url — [onDestroy] runs even when it hasn't. */
     private var siteHost = ""
     private lateinit var targetUrl: String
@@ -110,6 +127,7 @@ class SourceWebViewActivity : AppCompatActivity() {
         }
         targetUrl = url
         stayOpen = intent.getBooleanExtra(EXTRA_STAY_OPEN, false)
+        playerMode = intent.getBooleanExtra(EXTRA_PLAYER, false)
         val screenTitle = intent.getStringExtra(EXTRA_TITLE)
         siteHost = runCatching { Uri.parse(url).host }.getOrNull().orEmpty()
 
@@ -136,6 +154,10 @@ class SourceWebViewActivity : AppCompatActivity() {
 
         val web = WebView(this).apply {
             setDefaultSettings()
+            // The player must start on its own — there is no click target on a
+            // TV remote inside a web page, and the site's autoplay is gated on
+            // this flag.
+            settings.mediaPlaybackRequiresUserGesture = false
             // Solve under the SAME UA the source's requests actually send (the UA
             // of the request that hit the challenge), not just the app default —
             // otherwise the cf_clearance is bound to a UA the source never sends
@@ -153,25 +175,42 @@ class SourceWebViewActivity : AppCompatActivity() {
                     maybeFinishIfSolved()
                 }
             }
-            webChromeClient = PopupToSameWindowClient()
+            webChromeClient = if (playerMode) PlayerChromeClient() else PopupToSameWindowClient()
         }
         webView = web
 
-        val root = LinearLayout(this).apply {
+        val column = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            addView(
-                toolbar,
-                LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT,
-                    ViewGroup.LayoutParams.WRAP_CONTENT,
-                ),
-            )
+            if (!playerMode) {
+                addView(
+                    toolbar,
+                    LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT,
+                        ViewGroup.LayoutParams.WRAP_CONTENT,
+                    ),
+                )
+            }
             addView(
                 web,
                 LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f),
             )
         }
-        setContentView(root)
+        rootLayout = FrameLayout(this).apply {
+            setBackgroundColor(Color.BLACK)
+            addView(
+                column,
+                FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                ),
+            )
+        }
+        setContentView(rootLayout)
+
+        if (playerMode) {
+            window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+            immersive()
+        }
 
         web.loadUrl(url)
     }
@@ -241,6 +280,87 @@ class SourceWebViewActivity : AppCompatActivity() {
         NetworkHelper.lastSolveAtMs = System.currentTimeMillis()
     }
 
+    /** Full-bleed system bars, restored by the OS when the player closes. */
+    private fun immersive() {
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+        val controller = WindowInsetsControllerCompat(window, window.decorView)
+        controller.hide(WindowInsetsCompat.Type.systemBars())
+        controller.systemBarsBehavior =
+            WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+    }
+
+    /**
+     * The site's own player, with HTML5 full screen honoured.
+     *
+     * Without [onShowCustomView] a web page's `requestFullscreen()` is dropped
+     * silently, and the video stays a small box inside the page — the exact
+     * reason playback looked like a browser tab. Here the element takes the
+     * whole screen and the system bars go away.
+     */
+    private inner class PlayerChromeClient : WebChromeClient() {
+        override fun onShowCustomView(view: View, callback: CustomViewCallback) {
+            if (customView != null) {
+                callback.onCustomViewHidden()
+                return
+            }
+            customView = view
+            customViewCallback = callback
+            rootLayout.addView(
+                view,
+                FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                ),
+            )
+            webView.visibility = View.GONE
+            immersive()
+        }
+
+        override fun onHideCustomView() {
+            customView?.let { rootLayout.removeView(it) }
+            customView = null
+            webView.visibility = View.VISIBLE
+            customViewCallback?.onCustomViewHidden()
+            customViewCallback = null
+            immersive()
+        }
+
+        override fun onCreateWindow(
+            view: WebView,
+            isDialog: Boolean,
+            isUserGesture: Boolean,
+            resultMsg: Message,
+        ): Boolean {
+            // The site's player opens in a popup on some ad paths; adopt it into
+            // this same view rather than dropping it.
+            val transport = resultMsg.obj as? WebView.WebViewTransport ?: return false
+            val relay = WebView(view.context)
+            relay.webViewClient = object : WebViewClient() {
+                override fun shouldOverrideUrlLoading(
+                    relayView: WebView,
+                    request: WebResourceRequest,
+                ): Boolean {
+                    view.loadUrl(request.url.toString())
+                    relayView.post { relayView.destroy() }
+                    return true
+                }
+            }
+            transport.webView = relay
+            resultMsg.sendToTarget()
+            return true
+        }
+    }
+
+    /** Back leaves the video first, the screen second. */
+    @Deprecated("Deprecated in Java")
+    override fun onBackPressed() {
+        if (customView != null) {
+            (webView.webChromeClient as? PlayerChromeClient)?.onHideCustomView()
+            return
+        }
+        super.onBackPressed()
+    }
+
     /**
      * Follows `window.open()` / `target="_blank"` in THIS WebView.
      *
@@ -283,12 +403,16 @@ class SourceWebViewActivity : AppCompatActivity() {
         const val EXTRA_URL = "url"
         const val EXTRA_STAY_OPEN = "stay_open"
         const val EXTRA_TITLE = "title"
+        const val EXTRA_PLAYER = "player"
 
         /** Cloudflare mode's intent action — see [intentFor]. */
         const val ACTION_SOLVE = "com.spyou.watch_app.action.SOLVE_CLOUDFLARE"
 
         /** Login mode's intent action — see [intentFor]. */
         const val ACTION_LOGIN = "com.spyou.watch_app.action.SOURCE_LOGIN"
+
+        /** Player mode's intent action — see [playerIntentFor]. */
+        const val ACTION_PLAY = "com.spyou.watch_app.action.SOURCE_PLAYER"
 
         /**
          * The launch intent for [url] in one of the two modes.
@@ -319,8 +443,24 @@ class SourceWebViewActivity : AppCompatActivity() {
             putExtra(EXTRA_URL, url)
             putExtra(EXTRA_STAY_OPEN, stayOpen)
             putExtra(EXTRA_TITLE, title)
+            putExtra(EXTRA_PLAYER, false)
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
+
+        /**
+         * The launch intent for a video page in player mode: no toolbar, full
+         * screen, one per video so two clips get two screens.
+         */
+        fun playerIntentFor(context: Context, url: String, title: String? = null): Intent =
+            Intent(context, SourceWebViewActivity::class.java).apply {
+                action = ACTION_PLAY
+                data = Uri.parse(url)
+                putExtra(EXTRA_URL, url)
+                putExtra(EXTRA_STAY_OPEN, true)
+                putExtra(EXTRA_TITLE, title)
+                putExtra(EXTRA_PLAYER, true)
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
 
         private const val CLOUDFLARE_ORANGE = 0xFFF48120.toInt()
         private const val BROWSER_BLUE = 0xFF2B3350.toInt()

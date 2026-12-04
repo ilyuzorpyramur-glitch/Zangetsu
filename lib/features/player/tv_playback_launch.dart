@@ -12,6 +12,7 @@ import '../../core/platform/apple_tv.dart';
 import '../../core/playback/tv_playback_helpers.dart';
 import '../../core/playback/playback_prefs.dart';
 import '../../core/playback/resume_store.dart';
+import '../../core/repository/source_actions.dart' as source_actions;
 import '../../core/repository/source_repository.dart';
 import '../../core/tv/tv_load_error_dialog.dart';
 import '../../core/tv/tv_playback_failure.dart';
@@ -109,6 +110,23 @@ Future<void> launchTvPlayback({
     'episodes=${episodes.length} startIdx=$startIndex '
     'showUrl=$showUrl showTitle=$showTitle category=$category',
   );
+  // 18+ catalogue: Eporner signs its files to the site session, so the only
+  // reliable playback is the site's own player — opened here, in the app's
+  // full-screen shell, before any source resolution runs (which would fail on
+  // a bare signed link). Reached from the home hero as well as the detail page.
+  if (startIndex >= 0 &&
+      startIndex < episodes.length &&
+      episodes[startIndex].url.startsWith('eporner://')) {
+    final id = episodes[startIndex].url.split('/').last;
+    if (id.isNotEmpty && !id.startsWith('http')) {
+      await source_actions.openSourcePlayer(
+        'https://www.eporner.com/embed/$id/',
+        title: showTitle,
+      );
+      return;
+    }
+  }
+
   // Episode tap / Retry — drop any remembered miss and over-budget cooldowns
   // so sources that timed out on the last attempt get another chance. Auto
   // next-episode and probes keep those cooldowns; this path is intentional.

@@ -38,9 +38,13 @@ class TitleLogoService {
   // v3: prefer poster over backdrop) — otherwise an already-cached (now
   // stale) banner would be served forever instead of being re-resolved.
   static const String _bannerBoxName = 'tmdb_banner_cache_v3';
+  // v1: clean (textless) TMDB poster art per title, so poster cards show the
+  // artwork with the stylized logo on top instead of the printed title twice.
+  static const String _artBoxName = 'tmdb_poster_art_cache_v1';
 
   final Map<String, String> _mem = {}; // '' = known "no logo"
   final Map<String, String> _bannerMem = {}; // '' = known "no backdrop"
+  final Map<String, String> _artMem = {}; // '' = known "no textless art"
   final Set<String> _failedAddonLogos = {};
   final Map<String, Future<String?>> _stremioLookups = {};
   final Map<String, Future<_TmdbImages>> _tmdbLookups = {};
@@ -50,6 +54,8 @@ class TitleLogoService {
   Box<String>? _bannerBoxRef;
   Box<String> get _bannerBox =>
       _bannerBoxRef ??= Hive.box<String>(_bannerBoxName);
+  Box<String>? _artBoxRef;
+  Box<String> get _artBox => _artBoxRef ??= Hive.box<String>(_artBoxName);
 
   /// Open the persisted caches. Call once in initDependencies before use.
   ///
@@ -58,7 +64,7 @@ class TitleLogoService {
   /// splash. Both caches are disposable, so on any failure/timeout we wipe the
   /// offending one from disk and reopen fresh instead of blocking boot.
   static Future<void> init() async {
-    for (final box in [_boxName, _bannerBoxName]) {
+    for (final box in [_boxName, _bannerBoxName, _artBoxName]) {
       try {
         await openBoxSafely<String>(box).timeout(const Duration(seconds: 6));
       } catch (_) {
@@ -235,6 +241,41 @@ class TitleLogoService {
     }
   }
 
+  /// A TMDB poster with NO title text baked into it, for the cards that draw
+  /// the stylized title artwork on top: the printed name would otherwise sit
+  /// twice on the same card, and the art itself is usually cleaner. Null when
+  /// TMDB has no textless poster for the title (the card keeps its own art).
+  Future<String?> posterArtFor(MediaItem item) async {
+    if (item.sourceId == stremioSourceId) return null;
+    final previous = _posterLogoQueue;
+    final done = Completer<void>();
+    _posterLogoQueue = done.future;
+    await previous;
+    try {
+      return await _tmdbPosterArtFor(item);
+    } finally {
+      done.complete();
+    }
+  }
+
+  Future<String?> _tmdbPosterArtFor(MediaItem item) async {
+    final key = _key(item);
+    final cached = _artMem[key] ?? _artBox.get(key);
+    if (cached != null) {
+      _artMem[key] = cached;
+      return cached.isEmpty ? null : cached;
+    }
+    try {
+      final url = (await _images(item, key)).textlessPoster;
+      _artMem[key] = url ?? '';
+      if (url != null) await _artBox.put(key, url);
+      return url;
+    } catch (_) {
+      // Transient TMDB failure — don't cache a "no art" verdict.
+      return null;
+    }
+  }
+
   /// Poster grids can build many cards at once. Keep their opt-in logo
   /// lookups sequential so a large grid doesn't burst TMDB requests.
   Future<String?> logoForPoster(MediaItem item) async {
@@ -355,12 +396,41 @@ class TitleLogoService {
 
     final banner = lead(data['posters']) ?? lead(data['backdrops']);
 
-    return _TmdbImages(logo: logo, banner: banner);
+    // Textless poster: TMDB marks each poster's baked-in title language, so a
+    // poster with NO language is the clean art. Take the best-voted one — it
+    // is the same artwork people know, minus the printed name.
+    String? textless;
+    final posters = data['posters'];
+    if (posters is List) {
+      Map<dynamic, dynamic>? best;
+      var bestScore = double.negativeInfinity;
+      for (final p in posters) {
+        if (p is! Map) continue;
+        final lang = p['iso_639_1'];
+        if (lang is String && lang.isNotEmpty) continue;
+        final path = p['file_path'] as String?;
+        if (path == null || path.isEmpty) continue;
+        final score =
+            ((p['vote_average'] as num?)?.toDouble() ?? 0) +
+            ((p['vote_count'] as num?)?.toDouble() ?? 0) / 1000;
+        if (score > bestScore) {
+          bestScore = score;
+          best = p;
+        }
+      }
+      final path = best?['file_path'] as String?;
+      if (path != null && path.isNotEmpty) {
+        textless = '${Tmdb.img}/w500$path';
+      }
+    }
+
+    return _TmdbImages(logo: logo, banner: banner, textlessPoster: textless);
   }
 }
 
 class _TmdbImages {
-  const _TmdbImages({this.logo, this.banner});
+  const _TmdbImages({this.logo, this.banner, this.textlessPoster});
   final String? logo;
   final String? banner;
+  final String? textlessPoster;
 }

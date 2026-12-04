@@ -207,6 +207,17 @@ Future<void> openUrlInSourceWebView(String url, {String? title}) async {
   await MihonExtensionService.openSourceWebView(u, title: title);
 }
 
+/// Opens a video page in the full-screen player shell (no browser chrome).
+///
+/// The 18+ catalogue is the caller: Eporner signs its files to the site session,
+/// so the site's own embed player is the only reliable playback — this gives it
+/// a full-screen, chrome-less screen instead of the in-app browser.
+Future<void> openSourcePlayer(String url, {String? title}) async {
+  final u = url.trim();
+  if (!u.startsWith('http://') && !u.startsWith('https://')) return;
+  await MihonExtensionService.openSourcePlayer(u, title: title);
+}
+
 /// The web page for one chapter/episode, or null when there isn't one.
 ///
 /// Mihon and Aniyomi hand back an OPAQUE chapter key, not a URL — usually a

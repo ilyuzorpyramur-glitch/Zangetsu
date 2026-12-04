@@ -258,7 +258,7 @@ class _DetailScreenTvState extends State<DetailScreenTv> {
         episodes[index].url.startsWith('eporner://')) {
       final id = episodes[index].url.split('/').last;
       if (id.isNotEmpty && !id.startsWith('http')) {
-        await source_actions.openUrlInSourceWebView(
+        await source_actions.openSourcePlayer(
           'https://www.eporner.com/embed/$id/',
           title: detail.title,
         );

@@ -68,6 +68,10 @@ class TmdbCatalogue implements VideoCatalogue {
   /// finishes first.
   /// The drama shelf is a different set of TMDB queries, not a different
   /// provider: Korean, Japanese, Chinese and Turkish series, in Russian.
+  /// TMDB genres a drama shelf never wants: Animation (16), Reality (10764),
+  /// Talk Show (10767), News (10763), Kids (10762).
+  static const String _doramaExcludedGenres = '16,10764,10767,10763,10762';
+
   static const _doramaRows = [
     ('Популярные дорамы', '/discover/tv?country=KR&sort=popularity'),
     ('Новые дорамы', '/discover/tv?country=KR&sort=first_air_date'),
@@ -99,6 +103,11 @@ class TmdbCatalogue implements VideoCatalogue {
       'sort_by': '$sort.desc',
       'language': 'ru-RU',
       'vote_count.gte': 5,
+      // A drama shelf must hold dramas: TMDB's popular JP/KR TV lists are
+      // full of anime (16), reality (10764), talk (10767) and news (10763)
+      // shows — the owner saw a music talk show as the first «Korean drama»
+      // and anime inside «Дорамы».
+      'without_genres': _doramaExcludedGenres,
     };
     try {
       final items = _items(await _get('/discover/tv', params), forcedTv: true);
@@ -134,6 +143,7 @@ class TmdbCatalogue implements VideoCatalogue {
       'sort_by': '${uri.queryParameters['sort'] ?? 'popularity'}.desc',
       'language': 'ru-RU',
       'vote_count.gte': 5,
+      'without_genres': _doramaExcludedGenres,
       'page': page,
     };
     return _items(await _get('/discover/tv', params), forcedTv: true);

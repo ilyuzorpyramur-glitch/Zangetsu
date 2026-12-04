@@ -259,6 +259,22 @@ class MihonExtensionService {
     }
   }
 
+  /// Opens a video page in the app's own full-screen player shell: the site's
+  /// player without any browser chrome. Used for the 18+ catalogue, whose
+  /// streams only play through the site's own embed page.
+  static Future<void> openSourcePlayer(String url, {String? title}) async {
+    try {
+      await _channel.invokeMethod<void>('openSourcePlayer', {
+        'url': url,
+        'title': title,
+      });
+    } on PlatformException catch (e) {
+      debugPrint('[mihon] openSourcePlayer failed: $e');
+    } on MissingPluginException {
+      // Non-Android host — no native WebView.
+    }
+  }
+
   /// The source's own settings as data, so the app can draw them itself.
   ///
   /// Empty when the source has none. Never throws: a source that blows up while

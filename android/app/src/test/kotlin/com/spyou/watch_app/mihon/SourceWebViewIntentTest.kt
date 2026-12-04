@@ -61,6 +61,20 @@ class SourceWebViewIntentTest {
         )
     }
 
+    @Test
+    fun `a player intent is its own mode and its own task`() {
+        val player = SourceWebViewActivity.playerIntentFor(ctx, URL_A, title = "A")
+        val login = SourceWebViewActivity.intentFor(ctx, URL_A, stayOpen = true, title = "A")
+        assertFalse(player.filterEquals(login))
+        assertTrue(player.getBooleanExtra(SourceWebViewActivity.EXTRA_PLAYER, false))
+        assertTrue(player.getBooleanExtra(SourceWebViewActivity.EXTRA_STAY_OPEN, false))
+        // Two clips = two players; filterEquals ignores extras, so the url in
+        // the data is what keeps them apart.
+        assertFalse(
+            player.filterEquals(SourceWebViewActivity.playerIntentFor(ctx, URL_B, title = "B")),
+        )
+    }
+
     private companion object {
         const val URL_A = "https://www.novelupdates.com/"
         const val URL_B = "https://asuracomic.net/"

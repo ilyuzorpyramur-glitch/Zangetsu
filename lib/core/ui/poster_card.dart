@@ -253,15 +253,59 @@ bool posterTitleInside(
 class _PosterCardState extends State<PosterCard> {
   bool _pressed = false;
 
+  /// Textless TMDB art for this title, once resolved. Shown instead of the
+  /// item's own poster while the card draws stylized title artwork on top —
+  /// see [_loadCleanArt].
+  String? _cleanArt;
+  String? _cleanArtKey;
+
   @override
   void initState() {
     super.initState();
     PlaybackPrefs.posterRevision.addListener(_refresh);
+    _loadCleanArt();
   }
 
   void _refresh() {
     if (!mounted) return;
     setState(() {});
+    _loadCleanArt();
+  }
+
+  @override
+  void didUpdateWidget(PosterCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.logoItem?.id != widget.logoItem?.id ||
+        oldWidget.logoItem?.tmdbId != widget.logoItem?.tmdbId ||
+        oldWidget.imageUrl != widget.imageUrl) {
+      _cleanArt = null;
+      _cleanArtKey = null;
+      _loadCleanArt();
+    }
+  }
+
+  /// Swap the printed-title poster for TMDB's clean art when the card draws a
+  /// logo over it. Falls back to the original poster whenever TMDB has none,
+  /// so a card never goes blank because of this.
+  Future<void> _loadCleanArt() async {
+    final item = widget.logoItem;
+    if (item == null ||
+        item.sourceId == 'stremio' ||
+        (widget.imageUrl ?? '').trim().isEmpty) {
+      return;
+    }
+    if (_posterPrefs?.posterTitleStyle != PosterTitleStyle.artwork) return;
+    final key = '${item.id}|${item.tmdbId}|${item.title}';
+    if (_cleanArtKey == key) return;
+    _cleanArtKey = key;
+    if (!sl.isRegistered<TitleLogoService>()) return;
+    try {
+      final url = await sl<TitleLogoService>().posterArtFor(item);
+      if (!mounted || _cleanArtKey != key || url == null) return;
+      setState(() => _cleanArt = url);
+    } catch (_) {
+      // Clean art is a nicety; the item's own poster stays.
+    }
   }
 
   @override
@@ -304,13 +348,19 @@ class _PosterCardState extends State<PosterCard> {
     );
     final titleBoxHeight = _posterTitleHeight(MediaQuery.textScalerOf(context));
     final stremio = widget.logoItem?.sourceId == 'stremio';
+    // A card that draws title artwork on top prefers TMDB's textless poster:
+    // the printed name on the original would read twice.
+    final cleanArt =
+        _cleanArt != null && !stremio && widget.wideOverride == null
+        ? _cleanArt
+        : null;
     final artUrl = stremio
         ? stremioPosterImage(widget.logoItem!, landscape: landscapeMode)
         : widget.wideOverride == null &&
               wide &&
               widget.wideImageUrl?.isNotEmpty == true
         ? widget.wideImageUrl
-        : widget.imageUrl;
+        : (cleanArt ?? widget.imageUrl);
     final overlayTitle =
         titleInside ||
         (stremio &&

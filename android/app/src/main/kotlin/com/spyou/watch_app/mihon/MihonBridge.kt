@@ -554,6 +554,22 @@ class MihonBridge(
                     result.success(null)
                 }
 
+                "openSourcePlayer" -> {
+                    val url = call.argument<String>("url")
+                    if (url.isNullOrBlank()) {
+                        result.error("bad_args", "url is required", null)
+                        return@setMethodCallHandler
+                    }
+                    context.startActivity(
+                        SourceWebViewActivity.playerIntentFor(
+                            context,
+                            url,
+                            title = call.argument<String>("title"),
+                        ),
+                    )
+                    result.success(null)
+                }
+
                 // Twin of the Aniyomi handler: hand the source's own settings
                 // to Flutter as plain data so the app draws them itself.
                 "readSourceSettings" -> {
